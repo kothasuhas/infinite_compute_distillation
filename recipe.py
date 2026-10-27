@@ -1,0 +1,66 @@
+"""The training recipe a loop cell runs (see loop/cell.py for the contract).
+
+Baseline: AdamW logit distillation from the teacher's seed-42 initialization recipe,
+exactly the repository's adamw_logits_seed42 cell. Full-vocabulary temperature-one
+teacher cross-entropy on the teacher-sampled training prefixes in their fixed order,
+batch 4096 rows in four microbatches, AdamW (0.9, 0.95), masked weight decay 0.1,
+clipping 1, 1% warmup then cosine decay. The budget fixes the number of updates.
+"""
+
+import json
+
+from configs import all_configs
+from distribution import LMDistribution
+from experiments.true_target.data import TokenRows
+from experiments.true_target.logit_distillation import LogitDistillationLoss
+from experiments.true_target.spec import BATCH, BOS, DATA, EOS, PAYLOAD, QK_NORM, frozen_manifest
+from experiments.true_target.training_data import student_training_data
+from train import train
+
+TRAIN_FLOPS, FORWARD_FLOPS = 6, 2
+
+
+def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
+    # Every update trains the student on, and labels with the teacher, 4096 x 15 positions.
+    per_update = BATCH * PAYLOAD * (TRAIN_FLOPS + FORWARD_FLOPS) * params
+    updates = int(budget_flops // per_update)
+    target = frozen_manifest()
+    dataset, _ = student_training_data(updates * BATCH, "teacher_samples", target)
+    validation = TokenRows(DATA / "samples_tune", 4096)
+    all_configs["d8"] = type(all_configs["d8"]).from_dict(target["architecture"])
+    all_configs["d8"].bos_token_id = BOS
+    all_configs["d8"].eos_token_id = EOS
+    loss = LogitDistillationLoss()
+    output.mkdir(parents=True, exist_ok=True)
+    log = (output / "train-log.jsonl").open("a")
+
+    def record(_model, step, value):
+        if step % 50 == 0 or step == updates:
+            log.write(json.dumps({"step": step, "train_loss": float(value)}) + "\n")
+            log.flush()
+
+    def evaluated(_model, step, stats):
+        log.write(json.dumps({"step": step, **stats}) + "\n")
+        log.flush()
+
+    model = train(
+        LMDistribution("d8"), dataset, validation, learning_rate=lr, num_epochs=1.0,
+        batch_size=BATCH, num_micro_batches=BATCH // 1024, num_evals=30, weight_decay=0.1,
+        grad_norm=1.0, data_seed=None, model_seed=seed,
+        dataset_name=f"ctx16-loop-b{budget_index}", optimizer_name="adamw",
+        wandb_tags=["infinite_compute_distillation", "distill_loop", "d8", "ctx16"],
+        wandb_online=True, save_model=True, force_run=True, qk_norm=QK_NORM,
+        eval_batch_size=512, torch_compile=False, async_checkpointing=False,
+        post_backward_callback=record, post_eval_callback=evaluated,
+        training_loss_fn=loss, training_objective="teacher_cross_entropy",
+    )
+    log.close()
+    outcome = model.training_outcome
+    return {
+        "model_path": str(model.path),
+        "student_train_tokens": loss.positions,
+        "forward_tokens": loss.positions,
+        "divergent": bool(outcome.get("nonfinite")),
+        "updates": updates,
+        "completed_steps": outcome.get("completed_steps"),
+    }
