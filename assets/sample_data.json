@@ -1,0 +1,54 @@
+{
+  "context_length": 16,
+  "dtype": "uint16 little-endian",
+  "files": {
+    "samples_test/metadata.json": {
+      "bytes": 568,
+      "sha256": "9666bf37d5290a2f15edcf1ece272efc852efcdc0eea0939b9ddb95e587060ee"
+    },
+    "samples_test/tokens.bin": {
+      "bytes": 8388608,
+      "sha256": "4ae179d26e466851d3d38ae3fa96512503fcf73918e5d2f7190cedf06fc03ac6"
+    },
+    "samples_train/metadata.json": {
+      "bytes": 576,
+      "sha256": "a00935d0660b6f2bfbb782509071ac4c3ab20ffbba1c2e921d4de2f388d5b71c"
+    },
+    "samples_train/tokens.bin": {
+      "bytes": 2147483648,
+      "sha256": "978065b71a90b74392097d8c9a3e7cb2f4c66277ceb4e3ff5a7828cd8f68a2ae"
+    },
+    "samples_tune/metadata.json": {
+      "bytes": 566,
+      "sha256": "befe51f257babb42c0e3f25028d765382d8fb9c707c8f80aa1e9e3a38982105a"
+    },
+    "samples_tune/tokens.bin": {
+      "bytes": 2097152,
+      "sha256": "83b5d192500e61bf8bf254a9eb934f9717a112e670f3f21b07a77f9887cf17cf"
+    }
+  },
+  "repo_id": "kothasuhas/infinite_compute_distillation",
+  "repo_type": "dataset",
+  "revision": "c2ea3a212823721cff9d6d38cbaeaf95a7b2bd2b",
+  "splits": {
+    "test": {
+      "generated_tokens": 3932160,
+      "num_sequences": 262144,
+      "seed": 202610222
+    },
+    "train": {
+      "generated_tokens": 1006632960,
+      "num_sequences": 67108864,
+      "seed": 202610220
+    },
+    "tune": {
+      "generated_tokens": 983040,
+      "num_sequences": 65536,
+      "seed": 202610221
+    }
+  },
+  "target_sha256": {
+    "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+    "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+  }
+}

@@ -56,11 +56,23 @@ All machine-specific configuration is in [`settings.py`](settings.py), with an [
 
    An already downloaded archive can be installed with `--archive /path/to/true_target_ctx16_v1.tar.gz`. Architecture, initialization proof, and teacher provenance are checked into [`assets/`](assets). The 138 MB model and large token arrays stay outside Git history.
 
-2. **Generate the teacher sample corpus.** This is a plain PyTorch loop: each row begins at BOS, then takes 15 unconditional categorical draws with a KV cache. No vLLM or HF generation is used. Train/tune/test streams use independent seeds; the training stream has 1,006,632,960 predicted tokens. Output is resumable, hash-checked uint16 data under `$ICD_WORKDIR/data/true_target/`.
+2. **Download the exact original sample corpus** from the public [Hugging Face dataset](https://huggingface.co/datasets/kothasuhas/infinite_compute_distillation). This installs the original train/tune/test splits used in the reported experiments; it does not regenerate them. The downloader pins an immutable dataset commit and verifies all six file hashes. No HF authentication, GPU, or DCLM access is needed for downloading. The raw files use about 2.16 GB of disk space.
+
+   ```bash
+   uv run --frozen --extra data python -m scripts.fetch_data
+   ```
+
+   Default output: `$ICD_WORKDIR/data/true_target/samples_{train,tune,test}/`. To download only held-out data, use `--splits tune test`. To check an installed copy without downloading, use `--verify-only`.
+
+   The training split contains **1,006,632,960 predicted tokens**, plus independent tune/test streams. Each row is BOS + 15 unconditional categorical draws. Files are row-major little-endian uint16 arrays with 16 columns; original metadata records their seeds, shapes, sampler, and teacher hashes. The pinned revision and exact per-file checksums are in [`assets/sample_data.json`](assets/sample_data.json).
+
+   To generate a new corpus instead, the original native PyTorch KV-cache loop is also included:
 
    ```bash
    uv run --frozen --extra train python -m experiments.true_target.sample
    ```
+
+   Sampling uses no vLLM or HF generation. Existing completed splits are reused; choose a fresh work directory when intentionally generating an independent copy. Original downloads give exact sample reproducibility across machines, while resampling can differ with GPU/software arithmetic.
 
 3. **Run a smoke test or a full cell.** Method names are the same as in the plotting table.
 
@@ -125,10 +137,12 @@ The core tests cover AdamH and MuonH updates/routing, native/HF logits, exact te
 - `plotting/`: CPU-only figure code, separate from training and cluster services.
 - `results/`: measured cell metrics and reference interpolation/fits; no model weights.
 - `plots/`: central PNG collection.
-- `assets/`: exact d8 configuration, target hashes, initialization proof, and extraction provenance.
+- `assets/`: exact d8 configuration, target/data hashes, pinned dataset revision, initialization proof, and extraction provenance.
 
 AdamH is copied from DL Alchemy Assignment 2 with its pinned source hash. MuonH retains the original PyTorch updates and parameter routing. See [third-party notices](THIRD_PARTY.md). This repository starts with a fresh Git history containing only this distillation project.
 
 ## Validation of this standalone extraction
 
-Validated with both a fresh CPU-only `uv sync --frozen` environment and a fresh `--extra train` environment: all 12 completed figures regenerated, the six sweeps recovered their saved LR vertices/KL values and fitted asymptotes, five portability/reproduction tests passed, and all 15 core CPU tests passed with the teacher artifact installed. Native/HF full-prefix FP32 logits matched exactly on CPU. A separate Slurm GPU smoke job completed from this checkout: exact copying of all 75 teacher tensors, native/native held-out control KL 0, eight logit-distillation updates, 32 training teacher forwards, and a frozen teacher. All seven sweep entry points were dry-run without submitting production jobs.
+Validated with both a fresh CPU-only `uv sync --frozen` environment and a fresh `--extra train` environment: all 12 completed figures regenerated, the six sweeps recovered their saved LR vertices/KL values and fitted asymptotes, eight portability/reproduction/download tests passed, and all 15 core CPU tests passed with the teacher artifact installed. Native/HF full-prefix FP32 logits matched exactly on CPU. A separate Slurm GPU smoke job completed from this checkout: exact copying of all 75 teacher tensors, native/native held-out control KL 0, eight logit-distillation updates, 32 training teacher forwards, and a frozen teacher. All seven sweep entry points were dry-run without submitting production jobs.
+
+The exact original teacher-sample train/tune/test arrays are distributed publicly on Hugging Face, separate from the private GitHub code repository. The original DCLM corpus is needed only to rebuild the teacher, not to run student experiments.
