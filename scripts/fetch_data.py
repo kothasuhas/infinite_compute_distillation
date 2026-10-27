@@ -2,7 +2,7 @@
 import argparse
 import json
 from pathlib import Path
-from scripts.fetch_teacher import digest
+from scripts.artifact_utils import digest
 from settings import REPO, WORKDIR
 
 SPLITS = ('train', 'tune', 'test')

@@ -2,7 +2,7 @@
 
 How does a small language model approach a fixed target distribution as training compute grows? This repository contains the context-16 d8 distillation experiments, measured LR sweeps, and plotting code extracted from `hard_dl`.
 
-The target is a frozen 34.6M-parameter d8 model trained on DCLM. After it is fixed, student training and evaluation use only its samples or logits. Students have the same architecture as the teacher. The teacher checkpoint is available as a release asset, so reproducing distillation does not require DCLM.
+The target is a frozen 34.6M-parameter d8 model trained on DCLM. After it is fixed, student training and evaluation use only its samples or logits. Students have the same architecture as the teacher. The original teacher and all evaluated student checkpoints are public on [Hugging Face](https://huggingface.co/kothasuhas/infinite_compute_distillation), together with the exact tokenizer. Reproducing student experiments does not require DCLM.
 
 ## Reproduce all completed figures on a CPU
 
@@ -48,13 +48,13 @@ uv sync --frozen --extra train
 
 All machine-specific configuration is in [`settings.py`](settings.py), with an [environment example](.env.example). `ICD_WORKDIR` defaults to `~/.cache/infinite_compute_distillation` on ordinary workstations. W&B is disabled by default; set `ICD_WANDB=1` and your own `WANDB_ENTITY` to enable it.
 
-1. **Fetch the original trained target.** This repo is private, so authenticate using `gh auth login`, a Git credential helper, or `GH_TOKEN` with access to this repo. The script downloads the release asset, verifies the archive and checkpoint SHA256 values, and installs it under `$ICD_WORKDIR/ckpts/true_target_ctx16_v1`.
+1. **Fetch the original trained target** from the public [HF model repository](https://huggingface.co/kothasuhas/infinite_compute_distillation). No GitHub or HF credentials are needed. The downloader pins an immutable model revision, checks every file hash, and installs under `$ICD_WORKDIR/ckpts/true_target_ctx16_v1`.
 
    ```bash
-   uv run --frozen python -m scripts.fetch_teacher
+   uv run --frozen --extra data python -m scripts.fetch_teacher
    ```
 
-   An already downloaded archive can be installed with `--archive /path/to/true_target_ctx16_v1.tar.gz`. Architecture, initialization proof, and teacher provenance are checked into [`assets/`](assets). The 138 MB model and large token arrays stay outside Git history.
+   This includes the original 138 MB FP32 weights, exact config, frozen-teacher manifest, and matching 4096-token tokenizer. The older release archive remains supported with `--archive /path/to/true_target_ctx16_v1.tar.gz`. Architecture, initialization proof, hashes, and provenance are checked into [`assets/`](assets). Large weights stay outside Git history.
 
 2. **Download the exact original sample corpus** from the public [Hugging Face dataset](https://huggingface.co/datasets/kothasuhas/infinite_compute_distillation). This installs the original train/tune/test splits used in the reported experiments; it does not regenerate them. The downloader pins an immutable dataset commit and verifies all six file hashes. No HF authentication, GPU, or DCLM access is needed for downloading. The raw files use about 2.16 GB of disk space.
 
@@ -96,6 +96,39 @@ All machine-specific configuration is in [`settings.py`](settings.py), with an [
    ```
 
    Plotting defaults to requiring the full sweep. `--allow-partial` explicitly labels incomplete results and never supplies missing measurements.
+
+## Download evaluated student models
+
+The [public model repository](https://huggingface.co/kothasuhas/infinite_compute_distillation) contains the teacher at its root and every fully evaluated finite student checkpoint available at the publication snapshot. Students are organized under `students/<method>/<run>/`, including all measured LRs and horizons. Each includes its original weights/config, matching tokenizer, and measured evaluation metadata.
+
+```bash
+# List all published checkpoint IDs without downloading weights.
+uv run --frozen --extra data python -m scripts.fetch_models --list
+
+# Fetch the real tune-selected measured checkpoint at the 1B horizon.
+uv run --frozen --extra data python -m scripts.fetch_models \
+  --best-method adamw_logits_seed42 --tokens 1006632960
+
+# Fetch any specific checkpoint from the list.
+uv run --frozen --extra data python -m scripts.fetch_models \
+  --model adamw_logits_seed42/d8-t1006632960-lr0.006-seed42
+```
+
+Students install under `$ICD_WORKDIR/ckpts/published_students/<method>/<run>/`. The index in [`assets/models.json`](assets/models.json) pins the HF revision, every file hash, all checkpoint IDs/metrics, and the tune-selected best **measured** model per horizon. Interpolated LR vertices are estimates rather than additional trained checkpoints. Pending and divergent runs are excluded; active sweep coverage is recorded explicitly in the index.
+
+The files are also standard transformers models:
+
+```python
+from transformers import AutoModelForCausalLM, AutoTokenizer
+repo = "kothasuhas/infinite_compute_distillation"
+teacher = AutoModelForCausalLM.from_pretrained(repo)
+tokenizer = AutoTokenizer.from_pretrained(repo)
+# Pass subfolder="students/<method>/<run>" to both loaders for any student.
+```
+
+The tokenizer retains the original SentencePiece model and an equivalent fast representation, checked against the original normalizer, whitespace handling, Unicode, and literal special-token strings. Research sampling still uses the native PyTorch for-loop; downloading/loading models does not change that path.
+
+To publish newly evaluated runs to your own model repo, the auditable publisher is dry-run by default. Use `uv run --frozen --extra train python -m scripts.publish_models --repo-id YOUR_NAMESPACE/REPO --workdir /path/to/artifacts --submit --public`. It scans only evaluated finite cells and never modifies their weights.
 
 ## Slurm sweeps
 
@@ -149,6 +182,8 @@ AdamH is copied from DL Alchemy Assignment 2 with its pinned source hash. MuonH 
 
 ## Validation of this standalone extraction
 
-Validated with both a fresh CPU-only `uv sync --frozen` environment and a fresh `--extra train` environment: all 12 completed figures regenerated, the six sweeps recovered their saved LR vertices/KL values and fitted asymptotes, nine portability/reproduction/download tests passed, and all 15 core CPU tests passed with the teacher artifact installed. Native/HF full-prefix FP32 logits matched exactly on CPU. A separate Slurm GPU smoke job completed from this checkout: exact copying of all 75 teacher tensors, native/native held-out control KL 0, eight logit-distillation updates, 32 training teacher forwards, and a frozen teacher. All seven sweep entry points were dry-run without submitting production jobs.
+Validated with both a fresh CPU-only `uv sync --frozen` environment and a fresh `--extra train` environment: all 12 completed figures regenerated, the six sweeps recovered their saved LR vertices/KL values and fitted asymptotes, 13 portability/reproduction/download/tokenizer tests passed, and all 15 core CPU tests passed with the anonymously downloaded public teacher artifact installed. Native/HF full-prefix FP32 logits matched exactly on CPU. A separate Slurm GPU smoke job completed from this checkout: exact copying of all 75 teacher tensors, native/native held-out control KL 0, eight logit-distillation updates, 32 training teacher forwards, and a frozen teacher. All seven sweep entry points were dry-run without submitting production jobs.
 
 The exact teacher-sample train/tune/test arrays and prepared DCLM teacher-training/validation arrays are public on Hugging Face. Student experiments use the teacher samples; rebuilding the teacher uses the DCLM arrays. Both downloads pin revisions and verify all hashes.
+
+The public model snapshot contains the original teacher and 170 evaluated students. All 1,197 model/tokenizer/metadata files were verified against public HF file hashes. Anonymous teacher and student downloads succeeded, both loaded with standard transformers classes, and the downloaded student's FP32 logits matched the native decoder exactly on CPU.
