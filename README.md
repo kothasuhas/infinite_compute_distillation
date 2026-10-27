@@ -1,0 +1,134 @@
+# Infinite compute distillation
+
+How does a small language model approach a fixed target distribution as training compute grows? This repository contains the context-16 d8 distillation experiments, measured LR sweeps, and plotting code extracted from `hard_dl`.
+
+The target is a frozen 34.6M-parameter d8 model trained on DCLM. After it is fixed, student training and evaluation use only its samples or logits. Students have the same architecture as the teacher. The teacher checkpoint is available as a release asset, so reproducing distillation does not require DCLM.
+
+## Reproduce all completed figures on a CPU
+
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then:
+
+```bash
+git clone https://github.com/kothasuhas/infinite_compute_distillation.git
+cd infinite_compute_distillation
+uv sync --frozen
+uv run --frozen python -m scripts.plot_all
+```
+
+This regenerates all **12 completed figures** in [`plots/`](plots), using the measured runs checked into [`results/`](results). It needs no CUDA, model downloads, W&B account, Hugging Face account, or local experiment cache. A Palatino/P052 font is preferred; the scripts fall back to DejaVu Serif.
+
+Each experiment has a separate plot script:
+
+| Experiment | Plot command | Figures |
+|---|---|---|
+| AdamW, batch 4096, seed 123 | `uv run python -m scripts.plot_adamw_seed123` | [scaling](plots/adamw_seed123/scaling.png), [LR](plots/adamw_seed123/lr_sweep.png) |
+| AdamH, batch 4096 | `uv run python -m scripts.plot_adamh` | [scaling](plots/adamh/scaling.png), [LR](plots/adamh/lr_sweep.png) |
+| AdamW, batch 1024 | `uv run python -m scripts.plot_adamw_bs1024` | [scaling](plots/adamw_bs1024/scaling.png), [LR](plots/adamw_bs1024/lr_sweep.png) |
+| MuonH, batch 4096 | `uv run python -m scripts.plot_muonh` | [scaling](plots/muonh/scaling.png), [LR](plots/muonh/lr_sweep.png) |
+| AdamW, batch 4096, seed 42 | `uv run python -m scripts.plot_adamw_seed42` | [scaling](plots/adamw_seed42/scaling.png), [LR](plots/adamw_seed42/lr_sweep.png) |
+| AdamW logit distillation, batch 4096, seed 42 | `uv run python -m scripts.plot_adamw_logits_seed42` | [scaling](plots/adamw_logits_seed42/scaling.png), [LR](plots/adamw_logits_seed42/lr_sweep.png) |
+| Start at the trained teacher | `uv run python -m scripts.plot_adamw_logits_from_teacher --allow-partial` | [partial scaling](plots/adamw_logits_from_teacher/scaling.png), [partial LR](plots/adamw_logits_from_teacher/lr_sweep.png); 12/25 cells at snapshot |
+
+![Logit-distillation LR interpolation and held-out conditional KL](plots/adamw_logits_seed42/scaling.png)
+
+The left panel fits local quadratics in log LR to tune sample NLL. The right panel evaluates independent test KL at that tune-selected LR, on a **linear KL axis**. Stars are interpolation estimates, not additional trained models. Boundary minima remain explicit. The dashed scaling fit has a free KL asymptote; there is no fixed entropy-floor fit or NLL scaling panel. See [methods](docs/METHODS.md) and the [experiment report](docs/EXPERIMENT_REPORT.md).
+
+## Run training
+
+Python 3.10–3.12 and a CUDA-capable PyTorch GPU are required. The original runs used PyTorch 2.6.0, transformers 4.52.4, FP32 weights, and BF16 autocast. A 12 GB GPU sufficed for batch 4096 split into four microbatches. Sampling 1B tokens and the complete sweeps take substantial GPU time.
+
+Keep environments, caches, and generated data on scratch on a cluster:
+
+```bash
+export ICD_WORKDIR=/path/to/scratch/infinite_compute_distillation
+export UV_PROJECT_ENVIRONMENT="$ICD_WORKDIR/.venv"
+export UV_CACHE_DIR=/path/to/scratch/uv
+uv sync --frozen --extra train
+```
+
+All machine-specific configuration is in [`settings.py`](settings.py), with an [environment example](.env.example). `ICD_WORKDIR` defaults to `~/.cache/infinite_compute_distillation` on ordinary workstations. W&B is disabled by default; set `ICD_WANDB=1` and your own `WANDB_ENTITY` to enable it.
+
+1. **Fetch the original trained target.** This repo is private, so authenticate using `gh auth login`, a Git credential helper, or `GH_TOKEN` with access to this repo. The script downloads the release asset, verifies the archive and checkpoint SHA256 values, and installs it under `$ICD_WORKDIR/ckpts/true_target_ctx16_v1`.
+
+   ```bash
+   uv run --frozen python -m scripts.fetch_teacher
+   ```
+
+   An already downloaded archive can be installed with `--archive /path/to/true_target_ctx16_v1.tar.gz`. Architecture, initialization proof, and teacher provenance are checked into [`assets/`](assets). The 138 MB model and large token arrays stay outside Git history.
+
+2. **Generate the teacher sample corpus.** This is a plain PyTorch loop: each row begins at BOS, then takes 15 unconditional categorical draws with a KV cache. No vLLM or HF generation is used. Train/tune/test streams use independent seeds; the training stream has 1,006,632,960 predicted tokens. Output is resumable, hash-checked uint16 data under `$ICD_WORKDIR/data/true_target/`.
+
+   ```bash
+   uv run --frozen --extra train python -m experiments.true_target.sample
+   ```
+
+3. **Run a smoke test or a full cell.** Method names are the same as in the plotting table.
+
+   ```bash
+   uv run --frozen --extra train python -m scripts.train_one \
+     --method adamw_logits_seed42 --debug --lr 0.003
+
+   uv run --frozen --extra train python -m scripts.train_one \
+     --method adamw_logits_seed42 --tokens 62914560 --lr 0.003
+   ```
+
+   `--debug` uses eight updates. A normal run evaluates on the full tune split and independent held-out test set. `adamw_seed42` means the teacher's **original random seed**, while `adamw_logits_from_teacher` copies the teacher's **trained weights exactly**, with fresh optimizer state.
+
+4. **Export your measured runs and plot them.** Use a new output directory to retain the published snapshots.
+
+   ```bash
+   uv run --frozen python -m scripts.export_results \
+     --method adamw_logits_seed42 --output-dir results/my_run
+   uv run --frozen python -m scripts.plot_adamw_logits_seed42 \
+     --results-dir results/my_run --output-dir plots/my_run
+   ```
+
+   Plotting defaults to requiring the full sweep. `--allow-partial` explicitly labels incomplete results and never supplies missing measurements.
+
+## Slurm sweeps
+
+Local training works without Slurm. To submit on your own cluster, set `ICD_SLURM_ACCOUNT`, `ICD_SLURM_PARTITIONS`, and `ICD_SLURM_CPU_PARTITION` (and optionally `ICD_SLURM_CPU_ACCOUNT` / `ICD_SLURM_EXCLUDE`). No other user's account, paths, or node exclusions are inherited.
+
+```bash
+# Print the exact 25-cell grid; submit nothing.
+uv run --frozen --extra train python -m scripts.sweep --method adamw_logits_seed42
+
+# Submit a GPU check, a dependent sweep (at most 8 concurrent), and finalization.
+uv run --frozen --extra train python -m scripts.sweep --method adamw_logits_seed42 --submit
+```
+
+The launchers preserve readable function calls and generated `.py` / `.sbatch` files under `$ICD_WORKDIR/scripts`. Finalizers evaluate results, retry incomplete cells, expand boundary LR grids for at most two rounds, and save analysis. Follow-up runs retain final weights; an interrupted follow-up cell restarts from its initialization. Long-horizon cells launch first. Inspect saved `pipeline.json`, histories, and Slurm logs under your work directory. Finished sweep results can then be exported with the command above.
+
+## Rebuild the DCLM teacher (optional)
+
+To retrain instead of fetching the exact original teacher, provide the original tokenized 1024-token DCLM rows through `ICD_DCLM_ARROW_DIR` or `ICD_DCLM_DATASET` (default source is documented in `settings.py`; access may require HF authentication). Rows must use the same 4096-token tokenizer and start with BOS=1. The preparation script removes each original BOS, concatenates disjoint payloads, then packs BOS + 15 tokens without repetition. It can stream the needed prefix from Hugging Face if local Arrow files are unavailable.
+
+```bash
+uv run --frozen --extra train python -m experiments.true_target.data
+uv run --frozen --extra train python -m scripts.train_one --method teacher --lr 0.003
+```
+
+The recipe trains 10,000 updates, batch 4096, seed 42, on 614,400,000 DCLM payload tokens. The trained teacher is frozen only after its validation check passes. Use a fresh `ICD_WORKDIR` for a new target: existing frozen targets are immutable and are never replaced. A newly trained target may differ numerically across GPU/software versions; use the release checkpoint for comparisons to the published plots.
+
+## Tests and layout
+
+```bash
+uv run --frozen python -m unittest discover -s tests
+uv run --frozen --extra train python -m unittest discover -s experiments/true_target -p 'test_*.py'
+```
+
+The core tests cover AdamH and MuonH updates/routing, native/HF logits, exact teacher copying, fresh optimizer state, seed matching, and LR interpolation. The real-checkpoint test is skipped until the optional teacher artifact is installed.
+
+- `experiments/true_target/`: DCLM packing, native sampling, training objectives, optimizers, evaluation, and auditable sweep launchers.
+- Root training modules: only the small set of shared training/model dependencies needed by these experiments.
+- `scripts/`: one plot script per experiment, full-figure regeneration, one-cell training, sweeps, teacher installation, result export.
+- `plotting/`: CPU-only figure code, separate from training and cluster services.
+- `results/`: measured cell metrics and reference interpolation/fits; no model weights.
+- `plots/`: central PNG collection.
+- `assets/`: exact d8 configuration, target hashes, initialization proof, and extraction provenance.
+
+AdamH is copied from DL Alchemy Assignment 2 with its pinned source hash. MuonH retains the original PyTorch updates and parameter routing. See [third-party notices](THIRD_PARTY.md). This repository starts with a fresh Git history containing only this distillation project.
+
+## Validation of this standalone extraction
+
+Validated with both a fresh CPU-only `uv sync --frozen` environment and a fresh `--extra train` environment: all 12 completed figures regenerated, the six sweeps recovered their saved LR vertices/KL values and fitted asymptotes, five portability/reproduction tests passed, and all 15 core CPU tests passed with the teacher artifact installed. Native/HF full-prefix FP32 logits matched exactly on CPU. A separate Slurm GPU smoke job completed from this checkout: exact copying of all 75 teacher tensors, native/native held-out control KL 0, eight logit-distillation updates, 32 training teacher forwards, and a frozen teacher. All seven sweep entry points were dry-run without submitting production jobs.

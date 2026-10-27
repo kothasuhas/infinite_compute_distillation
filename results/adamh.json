@@ -1,0 +1,2445 @@
+{
+  "method": "adamh",
+  "reference_fits": {
+    "kl_free": {
+      "a": 0.1771109561959465,
+      "asymptote": 0.05473639897648388,
+      "beta": 0.777911355046355,
+      "leave_one_out_asymptotes": [
+        0.05933409232326714,
+        0.057479313701683944,
+        0.053234399477678704,
+        0.05452328163168526,
+        0.05329323553568016
+      ],
+      "rmse": 0.0008157653940269727
+    },
+    "kl_zero_floor": {
+      "a": 0.23824651797105845,
+      "asymptote": 0.0,
+      "beta": 0.5158913648716051,
+      "leave_one_out_asymptotes": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rmse": 0.007841718676777807
+    },
+    "nll_entropy_floor": {
+      "a": 0.2375843653015149,
+      "asymptote": 3.9194598271387804,
+      "beta": 0.5162544558515666,
+      "leave_one_out_asymptotes": [
+        3.9194598271387804,
+        3.9194598271387804,
+        3.9194598271387804,
+        3.9194598271387804,
+        3.9194598271387804
+      ],
+      "rmse": 0.007829560563032939
+    },
+    "nll_free": {
+      "a": 0.1766388154963979,
+      "asymptote": 3.974017762705804,
+      "beta": 0.7783199836336142,
+      "leave_one_out_asymptotes": [
+        3.9789053042043294,
+        3.976886608911267,
+        3.972536561738222,
+        3.9739088738467907,
+        3.9720130456801446
+      ],
+      "rmse": 0.000826652439424653
+    }
+  },
+  "reference_interpolated": [
+    {
+      "center_lr": 0.01,
+      "coefficients": {
+        "conditional_kl": [
+          0.10469343878173341,
+          0.002063153775729647,
+          0.3084559971521941
+        ],
+        "test_nll": [
+          0.10332765312455311,
+          0.0020490721563430105,
+          4.227089054333875
+        ],
+        "tune_nll": [
+          0.10392899276342936,
+          0.0020003823950245276,
+          4.230476260185243
+        ]
+      },
+      "conditional_kl": 0.308445838220519,
+      "lr": 0.009904223666926087,
+      "method": "local_quadratic_log_lr",
+      "observed_lr": 0.01,
+      "predicted_tokens": 62914560,
+      "source_lrs": [
+        0.006,
+        0.01,
+        0.015
+      ],
+      "source_runs": [
+        "d8-t62914560-lr0.006-seed123",
+        "d8-t62914560-lr0.01-seed123",
+        "d8-t62914560-lr0.015-seed123"
+      ],
+      "status": "interpolated",
+      "test_nll": 4.227078904425275,
+      "tune_nll": 4.230466634551385
+    },
+    {
+      "center_lr": 0.015,
+      "coefficients": {
+        "conditional_kl": [
+          0.06747298771764261,
+          0.027465959446982078,
+          0.2067699199428148
+        ],
+        "test_nll": [
+          0.06750187994254947,
+          0.027614145476423258,
+          4.125725178565517
+        ],
+        "tune_nll": [
+          0.06947680138133956,
+          0.027415980284071214,
+          4.129270911216736
+        ]
+      },
+      "conditional_kl": 0.20397742407475455,
+      "lr": 0.01231412619409083,
+      "method": "local_quadratic_log_lr",
+      "observed_lr": 0.015,
+      "predicted_tokens": 125829120,
+      "source_lrs": [
+        0.01,
+        0.015,
+        0.0225
+      ],
+      "source_runs": [
+        "d8-t125829120-lr0.01-seed123",
+        "d8-t125829120-lr0.015-seed123",
+        "d8-t125829120-lr0.0225-seed123"
+      ],
+      "status": "interpolated",
+      "test_nll": 4.122904569862187,
+      "tune_nll": 4.1265662819016535
+    },
+    {
+      "center_lr": 0.015,
+      "coefficients": {
+        "conditional_kl": [
+          0.03461890843082868,
+          0.013454614141965113,
+          0.14106330078914198
+        ],
+        "test_nll": [
+          0.03571105931283423,
+          0.012896791942170487,
+          4.059949404954523
+        ],
+        "tune_nll": [
+          0.033707466045121016,
+          0.012854319928460117,
+          4.064199503511191
+        ]
+      },
+      "conditional_kl": 0.1397564804386244,
+      "lr": 0.01239602096401322,
+      "method": "local_quadratic_log_lr",
+      "observed_lr": 0.015,
+      "predicted_tokens": 251658240,
+      "source_lrs": [
+        0.01,
+        0.015,
+        0.0225
+      ],
+      "source_runs": [
+        "d8-t251658240-lr0.01-seed123",
+        "d8-t251658240-lr0.015-seed123",
+        "d8-t251658240-lr0.0225-seed123"
+      ],
+      "status": "interpolated",
+      "test_nll": 4.058788654311567,
+      "tune_nll": 4.062974006906062
+    },
+    {
+      "center_lr": 0.01,
+      "coefficients": {
+        "conditional_kl": [
+          0.01627884227833533,
+          -0.0020445071122264192,
+          0.1054614490971986
+        ],
+        "test_nll": [
+          0.01663780266777537,
+          -0.0019897179705095987,
+          4.02442869216452
+        ],
+        "tune_nll": [
+          0.014095781196260737,
+          -0.0023207738657951764,
+          4.028885709121823
+        ]
+      },
+      "conditional_kl": 0.1054034611900524,
+      "lr": 0.010858049232574794,
+      "method": "local_quadratic_log_lr",
+      "observed_lr": 0.01,
+      "predicted_tokens": 503316480,
+      "source_lrs": [
+        0.006,
+        0.01,
+        0.015
+      ],
+      "source_runs": [
+        "d8-t503316480-lr0.006-seed123",
+        "d8-t503316480-lr0.01-seed123",
+        "d8-t503316480-lr0.015-seed123"
+      ],
+      "status": "interpolated",
+      "test_nll": 4.024377647203746,
+      "tune_nll": 4.0287901842399245
+    },
+    {
+      "center_lr": 0.01,
+      "coefficients": {
+        "conditional_kl": [
+          0.011052159808227583,
+          0.00418499508242643,
+          0.08474843980014062
+        ],
+        "test_nll": [
+          0.010625068715082618,
+          0.004042951842415084,
+          4.004003457579757
+        ],
+        "tune_nll": [
+          0.009024853643576932,
+          0.003692611930126229,
+          4.008115058764816
+        ]
+      },
+      "conditional_kl": 0.08435483934234404,
+      "lr": 0.00814989413117806,
+      "method": "local_quadratic_log_lr",
+      "observed_lr": 0.01,
+      "predicted_tokens": 1006632960,
+      "source_lrs": [
+        0.006,
+        0.01,
+        0.015
+      ],
+      "source_runs": [
+        "d8-t1006632960-lr0.006-seed123",
+        "d8-t1006632960-lr0.01-seed123",
+        "d8-t1006632960-lr0.015-seed123"
+      ],
+      "status": "interpolated",
+      "test_nll": 4.003621041289462,
+      "tune_nll": 4.007737341202708
+    }
+  ],
+  "required": [
+    [
+      62914560,
+      0.0003
+    ],
+    [
+      62914560,
+      0.001
+    ],
+    [
+      62914560,
+      0.003
+    ],
+    [
+      62914560,
+      0.006
+    ],
+    [
+      62914560,
+      0.01
+    ],
+    [
+      125829120,
+      0.0003
+    ],
+    [
+      125829120,
+      0.001
+    ],
+    [
+      125829120,
+      0.003
+    ],
+    [
+      125829120,
+      0.006
+    ],
+    [
+      125829120,
+      0.01
+    ],
+    [
+      251658240,
+      0.0003
+    ],
+    [
+      251658240,
+      0.001
+    ],
+    [
+      251658240,
+      0.003
+    ],
+    [
+      251658240,
+      0.006
+    ],
+    [
+      251658240,
+      0.01
+    ],
+    [
+      503316480,
+      0.0003
+    ],
+    [
+      503316480,
+      0.001
+    ],
+    [
+      503316480,
+      0.003
+    ],
+    [
+      503316480,
+      0.006
+    ],
+    [
+      503316480,
+      0.01
+    ],
+    [
+      1006632960,
+      0.0003
+    ],
+    [
+      1006632960,
+      0.001
+    ],
+    [
+      1006632960,
+      0.003
+    ],
+    [
+      1006632960,
+      0.006
+    ],
+    [
+      1006632960,
+      0.01
+    ],
+    [
+      62914560,
+      0.015
+    ],
+    [
+      125829120,
+      0.015
+    ],
+    [
+      251658240,
+      0.015
+    ],
+    [
+      503316480,
+      0.015
+    ],
+    [
+      1006632960,
+      0.015
+    ],
+    [
+      125829120,
+      0.0225
+    ],
+    [
+      251658240,
+      0.0225
+    ]
+  ],
+  "runs": [
+    {
+      "complete": true,
+      "final_validation_nll": 4.212822079658508,
+      "input_tokens": 1073741824,
+      "kind": "student",
+      "lr": 0.0003,
+      "model_seed": 123,
+      "name": "d8-t1006632960-lr0.0003-seed123",
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamh",
+        "schedule": "cos",
+        "source_commit": "069e18c52c93a0c6626b00f1c79de070ba30275f",
+        "source_sha256": "3e959f40e30de794ef2352a955cf1bf9b5c8361bb88d9839591fdd821239e35d",
+        "source_url": "https://github.com/deep-learning-alchemy/assignments/blob/069e18c52c93a0c6626b00f1c79de070ba30275f/experiments/a2/hyperball.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 16384,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 16384
+      },
+      "predicted_tokens": 1006632960,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.29031015000691696,
+          "se": 0.0004975300489093808,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.209769977570431,
+          "se": 0.0019377679856340058,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.209227195997073,
+          "se": 0.001409004683441322,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "complete": true,
+      "final_validation_nll": 4.076882774010301,
+      "input_tokens": 1073741824,
+      "kind": "student",
+      "lr": 0.001,
+      "model_seed": 123,
+      "name": "d8-t1006632960-lr0.001-seed123",
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamh",
+        "schedule": "cos",
+        "source_commit": "069e18c52c93a0c6626b00f1c79de070ba30275f",
+        "source_sha256": "3e959f40e30de794ef2352a955cf1bf9b5c8361bb88d9839591fdd821239e35d",
+        "source_url": "https://github.com/deep-learning-alchemy/assignments/blob/069e18c52c93a0c6626b00f1c79de070ba30275f/experiments/a2/hyperball.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 16384,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 16384
+      },
+      "predicted_tokens": 1006632960,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.15388326957788223,
+          "se": 0.0002954342620566049,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.073343097499674,
+          "se": 0.001901606504424184,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.0728999088394175,
+          "se": 0.0014001652172059731,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "complete": true,
+      "final_validation_nll": 4.021169321611524,
+      "input_tokens": 1073741824,
+      "kind": "student",
+      "lr": 0.003,
+      "model_seed": 123,
+      "name": "d8-t1006632960-lr0.003-seed123",
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamh",
+        "schedule": "cos",
+        "source_commit": "069e18c52c93a0c6626b00f1c79de070ba30275f",
+        "source_sha256": "3e959f40e30de794ef2352a955cf1bf9b5c8361bb88d9839591fdd821239e35d",
+        "source_url": "https://github.com/deep-learning-alchemy/assignments/blob/069e18c52c93a0c6626b00f1c79de070ba30275f/experiments/a2/hyperball.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 16384,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 16384
+      },
+      "predicted_tokens": 1006632960,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.0979181477533686,
+          "se": 0.00020697776029449528,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.017377975404997,
+          "se": 0.0018789132881983674,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.017041956525645,
+          "se": 0.0013898138691973675,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "complete": true,
+      "final_validation_nll": 4.008583748713136,
+      "input_tokens": 1073741824,
+      "kind": "student",
+      "lr": 0.006,
+      "model_seed": 123,
+      "name": "d8-t1006632960-lr0.006-seed123",
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamh",
+        "schedule": "cos",
+        "source_commit": "069e18c52c93a0c6626b00f1c79de070ba30275f",
+        "source_sha256": "3e959f40e30de794ef2352a955cf1bf9b5c8361bb88d9839591fdd821239e35d",
+        "source_url": "https://github.com/deep-learning-alchemy/assignments/blob/069e18c52c93a0c6626b00f1c79de070ba30275f/experiments/a2/hyperball.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 16384,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 16384
+      },
+      "predicted_tokens": 1006632960,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.08549461880089737,
+          "se": 0.00018506615388503073,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.004954446533702,
+          "se": 0.0018722370667113646,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.004710749553851,
+          "se": 0.0013857753823012236,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "complete": true,
+      "final_validation_nll": 4.008115058764815,
+      "input_tokens": 1073741824,
+      "kind": "student",
+      "lr": 0.01,
+      "model_seed": 123,
+      "name": "d8-t1006632960-lr0.01-seed123",
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamh",
+        "schedule": "cos",
+        "source_commit": "069e18c52c93a0c6626b00f1c79de070ba30275f",
+        "source_sha256": "3e959f40e30de794ef2352a955cf1bf9b5c8361bb88d9839591fdd821239e35d",
+        "source_url": "https://github.com/deep-learning-alchemy/assignments/blob/069e18c52c93a0c6626b00f1c79de070ba30275f/experiments/a2/hyperball.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 16384,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 16384
+      },
+      "predicted_tokens": 1006632960,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.08474843980014057,
+          "se": 0.0001838181671287292,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.004208267890135,
+          "se": 0.0018705201876884415,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.004003457579756,
+          "se": 0.0013844946861702044,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 4.011095987632871,
+      "input_tokens": 1073741824,
+      "kind": "student",
+      "lr": 0.015,
+      "model_seed": 123,
+      "name": "d8-t1006632960-lr0.015-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamh",
+        "schedule": "cos",
+        "source_commit": "069e18c52c93a0c6626b00f1c79de070ba30275f",
+        "source_sha256": "3e959f40e30de794ef2352a955cf1bf9b5c8361bb88d9839591fdd821239e35d",
+        "source_url": "https://github.com/deep-learning-alchemy/assignments/blob/069e18c52c93a0c6626b00f1c79de070ba30275f/experiments/a2/hyperball.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 16384,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 16384
+      },
+      "predicted_tokens": 1006632960,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.08826230595088091,
+          "se": 0.0001907771931497779,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.007722133943389,
+          "se": 0.0018711832781756284,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.007389515542627,
+          "se": 0.0013851223979711984,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 4.730993337929249,
+      "input_tokens": 134217728,
+      "kind": "student",
+      "lr": 0.0003,
+      "model_seed": 123,
+      "name": "d8-t125829120-lr0.0003-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamh",
+        "schedule": "cos",
+        "source_commit": "069e18c52c93a0c6626b00f1c79de070ba30275f",
+        "source_sha256": "3e959f40e30de794ef2352a955cf1bf9b5c8361bb88d9839591fdd821239e35d",
+        "source_url": "https://github.com/deep-learning-alchemy/assignments/blob/069e18c52c93a0c6626b00f1c79de070ba30275f/experiments/a2/hyperball.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 2048,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 2048
+      },
+      "predicted_tokens": 125829120,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.810859796590421,
+          "se": 0.0011373596172106894,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.730319622751267,
+          "se": 0.0020179072118851832,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.729492990836661,
+          "se": 0.0014252324832098367,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 4.370610605925322,
+      "input_tokens": 134217728,
+      "kind": "student",
+      "lr": 0.001,
+      "model_seed": 123,
+      "name": "d8-t125829120-lr0.001-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamh",
+        "schedule": "cos",
+        "source_commit": "069e18c52c93a0c6626b00f1c79de070ba30275f",
+        "source_sha256": "3e959f40e30de794ef2352a955cf1bf9b5c8361bb88d9839591fdd821239e35d",
+        "source_url": "https://github.com/deep-learning-alchemy/assignments/blob/069e18c52c93a0c6626b00f1c79de070ba30275f/experiments/a2/hyperball.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 2048,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 2048
+      },
+      "predicted_tokens": 125829120,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.4488165192687745,
+          "se": 0.0007128940489373294,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.3682763455180975,
+          "se": 0.001965205003353116,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.367047842660668,
+          "se": 0.0014101748710483911,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 4.212233547121286,
+      "input_tokens": 134217728,
+      "kind": "student",
+      "lr": 0.003,
+      "model_seed": 123,
+      "name": "d8-t125829120-lr0.003-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamh",
+        "schedule": "cos",
+        "source_commit": "069e18c52c93a0c6626b00f1c79de070ba30275f",
+        "source_sha256": "3e959f40e30de794ef2352a955cf1bf9b5c8361bb88d9839591fdd821239e35d",
+        "source_url": "https://github.com/deep-learning-alchemy/assignments/blob/069e18c52c93a0c6626b00f1c79de070ba30275f/experiments/a2/hyperball.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 2048,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 2048
+      },
+      "predicted_tokens": 125829120,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.2900148299089125,
+          "se": 0.0005025436882145175,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.209474657174724,
+          "se": 0.0019270450529562388,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.208870199705643,
+          "se": 0.0014010944431871641,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 4.151005554944277,
+      "input_tokens": 134217728,
+      "kind": "student",
+      "lr": 0.006,
+      "model_seed": 123,
+      "name": "d8-t125829120-lr0.006-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamh",
+        "schedule": "cos",
+        "source_commit": "069e18c52c93a0c6626b00f1c79de070ba30275f",
+        "source_sha256": "3e959f40e30de794ef2352a955cf1bf9b5c8361bb88d9839591fdd821239e35d",
+        "source_url": "https://github.com/deep-learning-alchemy/assignments/blob/069e18c52c93a0c6626b00f1c79de070ba30275f/experiments/a2/hyperball.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 2048,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 2048
+      },
+      "predicted_tokens": 125829120,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.22829520208151166,
+          "se": 0.00041888270004532377,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.147755029508517,
+          "se": 0.0019085113662989299,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.147023508341135,
+          "se": 0.0013958487782963788,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 4.129576809704304,
+      "input_tokens": 134217728,
+      "kind": "student",
+      "lr": 0.01,
+      "model_seed": 123,
+      "name": "d8-t125829120-lr0.01-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamh",
+        "schedule": "cos",
+        "source_commit": "069e18c52c93a0c6626b00f1c79de070ba30275f",
+        "source_sha256": "3e959f40e30de794ef2352a955cf1bf9b5c8361bb88d9839591fdd821239e35d",
+        "source_url": "https://github.com/deep-learning-alchemy/assignments/blob/069e18c52c93a0c6626b00f1c79de070ba30275f/experiments/a2/hyperball.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 2048,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 2048
+      },
+      "predicted_tokens": 125829120,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.20672612274213975,
+          "se": 0.00039022486363719474,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.126185950355648,
+          "se": 0.0018994061700568963,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.125626047038622,
+          "se": 0.0013921160974371702,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 4.129270911216736,
+      "input_tokens": 134217728,
+      "kind": "student",
+      "lr": 0.015,
+      "model_seed": 123,
+      "name": "d8-t125829120-lr0.015-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamh",
+        "schedule": "cos",
+        "source_commit": "069e18c52c93a0c6626b00f1c79de070ba30275f",
+        "source_sha256": "3e959f40e30de794ef2352a955cf1bf9b5c8361bb88d9839591fdd821239e35d",
+        "source_url": "https://github.com/deep-learning-alchemy/assignments/blob/069e18c52c93a0c6626b00f1c79de070ba30275f/experiments/a2/hyperball.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 2048,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 2048
+      },
+      "predicted_tokens": 125829120,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.2067699199428148,
+          "se": 0.00039141426211948847,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.12622974766964,
+          "se": 0.0018975583255644273,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.125725178565517,
+          "se": 0.0013921264840727223,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 4.151809256523848,
+      "input_tokens": 134217728,
+      "kind": "student",
+      "lr": 0.0225,
+      "model_seed": 123,
+      "name": "d8-t125829120-lr0.0225-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamh",
+        "schedule": "cos",
+        "source_commit": "069e18c52c93a0c6626b00f1c79de070ba30275f",
+        "source_sha256": "3e959f40e30de794ef2352a955cf1bf9b5c8361bb88d9839591fdd821239e35d",
+        "source_url": "https://github.com/deep-learning-alchemy/assignments/blob/069e18c52c93a0c6626b00f1c79de070ba30275f/experiments/a2/hyperball.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 2048,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 2048
+      },
+      "predicted_tokens": 125829120,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.2289990991750699,
+          "se": 0.0004254783043116695,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.148458926697458,
+          "se": 0.0018993249387035008,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.148019192000447,
+          "se": 0.0013912888825983857,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 4.47934478148818,
+      "input_tokens": 268435456,
+      "kind": "student",
+      "lr": 0.0003,
+      "model_seed": 123,
+      "name": "d8-t251658240-lr0.0003-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamh",
+        "schedule": "cos",
+        "source_commit": "069e18c52c93a0c6626b00f1c79de070ba30275f",
+        "source_sha256": "3e959f40e30de794ef2352a955cf1bf9b5c8361bb88d9839591fdd821239e35d",
+        "source_url": "https://github.com/deep-learning-alchemy/assignments/blob/069e18c52c93a0c6626b00f1c79de070ba30275f/experiments/a2/hyperball.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 4096,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 4096
+      },
+      "predicted_tokens": 251658240,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.5584621826909597,
+          "se": 0.000848176724890647,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.477922008731184,
+          "se": 0.001985834983117634,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.477145444891676,
+          "se": 0.0014162245533695763,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 4.244276367127895,
+      "input_tokens": 268435456,
+      "kind": "student",
+      "lr": 0.001,
+      "model_seed": 123,
+      "name": "d8-t251658240-lr0.001-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamh",
+        "schedule": "cos",
+        "source_commit": "069e18c52c93a0c6626b00f1c79de070ba30275f",
+        "source_sha256": "3e959f40e30de794ef2352a955cf1bf9b5c8361bb88d9839591fdd821239e35d",
+        "source_url": "https://github.com/deep-learning-alchemy/assignments/blob/069e18c52c93a0c6626b00f1c79de070ba30275f/experiments/a2/hyperball.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 4096,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 4096
+      },
+      "predicted_tokens": 251658240,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.32160517088021834,
+          "se": 0.0005424378405858652,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.241064998190268,
+          "se": 0.0019408033411909117,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.2404033070888545,
+          "se": 0.0014069325528625598,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 4.121455829590559,
+      "input_tokens": 268435456,
+      "kind": "student",
+      "lr": 0.003,
+      "model_seed": 123,
+      "name": "d8-t251658240-lr0.003-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamh",
+        "schedule": "cos",
+        "source_commit": "069e18c52c93a0c6626b00f1c79de070ba30275f",
+        "source_sha256": "3e959f40e30de794ef2352a955cf1bf9b5c8361bb88d9839591fdd821239e35d",
+        "source_url": "https://github.com/deep-learning-alchemy/assignments/blob/069e18c52c93a0c6626b00f1c79de070ba30275f/experiments/a2/hyperball.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 4096,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 4096
+      },
+      "predicted_tokens": 251658240,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.19816777469093694,
+          "se": 0.00036806848640622925,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.117627602552602,
+          "se": 0.0019081852849005632,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.117185383554215,
+          "se": 0.0013987223705654542,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 4.078032681718469,
+      "input_tokens": 268435456,
+      "kind": "student",
+      "lr": 0.006,
+      "model_seed": 123,
+      "name": "d8-t251658240-lr0.006-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamh",
+        "schedule": "cos",
+        "source_commit": "069e18c52c93a0c6626b00f1c79de070ba30275f",
+        "source_sha256": "3e959f40e30de794ef2352a955cf1bf9b5c8361bb88d9839591fdd821239e35d",
+        "source_url": "https://github.com/deep-learning-alchemy/assignments/blob/069e18c52c93a0c6626b00f1c79de070ba30275f/experiments/a2/hyperball.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 4096,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 4096
+      },
+      "predicted_tokens": 251658240,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.15489406987940413,
+          "se": 0.00030444219028721316,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.0743538980214,
+          "se": 0.0018938427147444183,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.07385166637323,
+          "se": 0.0013932169950389495,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 4.064529098570347,
+      "input_tokens": 268435456,
+      "kind": "student",
+      "lr": 0.01,
+      "model_seed": 123,
+      "name": "d8-t251658240-lr0.01-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamh",
+        "schedule": "cos",
+        "source_commit": "069e18c52c93a0c6626b00f1c79de070ba30275f",
+        "source_sha256": "3e959f40e30de794ef2352a955cf1bf9b5c8361bb88d9839591fdd821239e35d",
+        "source_url": "https://github.com/deep-learning-alchemy/assignments/blob/069e18c52c93a0c6626b00f1c79de070ba30275f/experiments/a2/hyperball.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 4096,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 4096
+      },
+      "predicted_tokens": 251658240,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.14129934039919334,
+          "se": 0.0002841848446094395,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.060759168579352,
+          "se": 0.0018868689804193313,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.060591173742068,
+          "se": 0.0013908920697481323,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 4.06419950351119,
+      "input_tokens": 268435456,
+      "kind": "student",
+      "lr": 0.015,
+      "model_seed": 123,
+      "name": "d8-t251658240-lr0.015-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamh",
+        "schedule": "cos",
+        "source_commit": "069e18c52c93a0c6626b00f1c79de070ba30275f",
+        "source_sha256": "3e959f40e30de794ef2352a955cf1bf9b5c8361bb88d9839591fdd821239e35d",
+        "source_url": "https://github.com/deep-learning-alchemy/assignments/blob/069e18c52c93a0c6626b00f1c79de070ba30275f/experiments/a2/hyperball.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 4096,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 4096
+      },
+      "predicted_tokens": 251658240,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.14106330078914198,
+          "se": 0.0002848690185689561,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.06052312913107,
+          "se": 0.001885914135719713,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.059949404954523,
+          "se": 0.0013893669580198667,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 4.074953055009246,
+      "input_tokens": 268435456,
+      "kind": "student",
+      "lr": 0.0225,
+      "model_seed": 123,
+      "name": "d8-t251658240-lr0.0225-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamh",
+        "schedule": "cos",
+        "source_commit": "069e18c52c93a0c6626b00f1c79de070ba30275f",
+        "source_sha256": "3e959f40e30de794ef2352a955cf1bf9b5c8361bb88d9839591fdd821239e35d",
+        "source_url": "https://github.com/deep-learning-alchemy/assignments/blob/069e18c52c93a0c6626b00f1c79de070ba30275f/experiments/a2/hyperball.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 4096,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 4096
+      },
+      "predicted_tokens": 251658240,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.15221009355444437,
+          "se": 0.0003031921410187784,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.07166992135717,
+          "se": 0.0018870897133410698,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.071049572020229,
+          "se": 0.001389464726385076,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 4.324658323079348,
+      "input_tokens": 536870912,
+      "kind": "student",
+      "lr": 0.0003,
+      "model_seed": 123,
+      "name": "d8-t503316480-lr0.0003-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamh",
+        "schedule": "cos",
+        "source_commit": "069e18c52c93a0c6626b00f1c79de070ba30275f",
+        "source_sha256": "3e959f40e30de794ef2352a955cf1bf9b5c8361bb88d9839591fdd821239e35d",
+        "source_url": "https://github.com/deep-learning-alchemy/assignments/blob/069e18c52c93a0c6626b00f1c79de070ba30275f/experiments/a2/hyperball.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 8192,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 8192
+      },
+      "predicted_tokens": 503316480,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.4028759587590116,
+          "se": 0.0006504785051496869,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.322335785600444,
+          "se": 0.001959467397451055,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.321486856022602,
+          "se": 0.0014114240833510692,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "complete": true,
+      "final_validation_nll": 4.1472603268921375,
+      "input_tokens": 536870912,
+      "kind": "student",
+      "lr": 0.001,
+      "model_seed": 123,
+      "name": "d8-t503316480-lr0.001-seed123",
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamh",
+        "schedule": "cos",
+        "source_commit": "069e18c52c93a0c6626b00f1c79de070ba30275f",
+        "source_sha256": "3e959f40e30de794ef2352a955cf1bf9b5c8361bb88d9839591fdd821239e35d",
+        "source_url": "https://github.com/deep-learning-alchemy/assignments/blob/069e18c52c93a0c6626b00f1c79de070ba30275f/experiments/a2/hyperball.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 8192,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 8192
+      },
+      "predicted_tokens": 503316480,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.22430006345888387,
+          "se": 0.000403229869119017,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.143759891826448,
+          "se": 0.0019206554110637879,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.143329309729779,
+          "se": 0.0014045584957594907,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "complete": true,
+      "final_validation_nll": 4.058257041499019,
+      "input_tokens": 536870912,
+      "kind": "student",
+      "lr": 0.003,
+      "model_seed": 123,
+      "name": "d8-t503316480-lr0.003-seed123",
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamh",
+        "schedule": "cos",
+        "source_commit": "069e18c52c93a0c6626b00f1c79de070ba30275f",
+        "source_sha256": "3e959f40e30de794ef2352a955cf1bf9b5c8361bb88d9839591fdd821239e35d",
+        "source_url": "https://github.com/deep-learning-alchemy/assignments/blob/069e18c52c93a0c6626b00f1c79de070ba30275f/experiments/a2/hyperball.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 8192,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 8192
+      },
+      "predicted_tokens": 503316480,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.1352292602536238,
+          "se": 0.00026936408856963304,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.054689088850864,
+          "se": 0.0018922760374670067,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.0543010598350975,
+          "se": 0.001395188568183788,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "complete": true,
+      "final_validation_nll": 4.033749412745237,
+      "input_tokens": 536870912,
+      "kind": "student",
+      "lr": 0.006,
+      "model_seed": 123,
+      "name": "d8-t503316480-lr0.006-seed123",
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamh",
+        "schedule": "cos",
+        "source_commit": "069e18c52c93a0c6626b00f1c79de070ba30275f",
+        "source_sha256": "3e959f40e30de794ef2352a955cf1bf9b5c8361bb88d9839591fdd821239e35d",
+        "source_url": "https://github.com/deep-learning-alchemy/assignments/blob/069e18c52c93a0c6626b00f1c79de070ba30275f/experiments/a2/hyperball.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 8192,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 8192
+      },
+      "predicted_tokens": 503316480,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.11075368269428765,
+          "se": 0.0002299777750800355,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.030213509911846,
+          "se": 0.001880715386716494,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.02978660619965,
+          "se": 0.0013900210831081013,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "complete": true,
+      "final_validation_nll": 4.028885709121823,
+      "input_tokens": 536870912,
+      "kind": "student",
+      "lr": 0.01,
+      "model_seed": 123,
+      "name": "d8-t503316480-lr0.01-seed123",
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamh",
+        "schedule": "cos",
+        "source_commit": "069e18c52c93a0c6626b00f1c79de070ba30275f",
+        "source_sha256": "3e959f40e30de794ef2352a955cf1bf9b5c8361bb88d9839591fdd821239e35d",
+        "source_url": "https://github.com/deep-learning-alchemy/assignments/blob/069e18c52c93a0c6626b00f1c79de070ba30275f/experiments/a2/hyperball.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 8192,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 8192
+      },
+      "predicted_tokens": 503316480,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.10546144909719857,
+          "se": 0.00022150148128770113,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.024921276717578,
+          "se": 0.0018776024097543525,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.02442869216452,
+          "se": 0.0013875411302649836,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 4.030262090265751,
+      "input_tokens": 536870912,
+      "kind": "student",
+      "lr": 0.015,
+      "model_seed": 123,
+      "name": "d8-t503316480-lr0.015-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamh",
+        "schedule": "cos",
+        "source_commit": "069e18c52c93a0c6626b00f1c79de070ba30275f",
+        "source_sha256": "3e959f40e30de794ef2352a955cf1bf9b5c8361bb88d9839591fdd821239e35d",
+        "source_url": "https://github.com/deep-learning-alchemy/assignments/blob/069e18c52c93a0c6626b00f1c79de070ba30275f/experiments/a2/hyperball.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 8192,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 8192
+      },
+      "predicted_tokens": 503316480,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.1073087462775888,
+          "se": 0.0002244123943649931,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.026768573820846,
+          "se": 0.0018771286883942763,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.026357218219573,
+          "se": 0.0013870245920922257,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 5.13901299983263,
+      "input_tokens": 67108864,
+      "kind": "student",
+      "lr": 0.0003,
+      "model_seed": 123,
+      "name": "d8-t62914560-lr0.0003-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamh",
+        "schedule": "cos",
+        "source_commit": "069e18c52c93a0c6626b00f1c79de070ba30275f",
+        "source_sha256": "3e959f40e30de794ef2352a955cf1bf9b5c8361bb88d9839591fdd821239e35d",
+        "source_url": "https://github.com/deep-learning-alchemy/assignments/blob/069e18c52c93a0c6626b00f1c79de070ba30275f/experiments/a2/hyperball.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 1024,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 1024
+      },
+      "predicted_tokens": 62914560,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 1.2188035576316452,
+          "se": 0.0014915479536063208,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 5.138263384860693,
+          "se": 0.0020288559692593564,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 5.136726916884527,
+          "se": 0.0014196610042088156,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 4.551803335547447,
+      "input_tokens": 67108864,
+      "kind": "student",
+      "lr": 0.001,
+      "model_seed": 123,
+      "name": "d8-t62914560-lr0.001-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamh",
+        "schedule": "cos",
+        "source_commit": "069e18c52c93a0c6626b00f1c79de070ba30275f",
+        "source_sha256": "3e959f40e30de794ef2352a955cf1bf9b5c8361bb88d9839591fdd821239e35d",
+        "source_url": "https://github.com/deep-learning-alchemy/assignments/blob/069e18c52c93a0c6626b00f1c79de070ba30275f/experiments/a2/hyperball.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 1024,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 1024
+      },
+      "predicted_tokens": 62914560,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.6314919412948257,
+          "se": 0.0009381985035962266,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.550951766357684,
+          "se": 0.0019933581429283785,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.549522437023597,
+          "se": 0.0014180249442919644,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 4.331855941563845,
+      "input_tokens": 67108864,
+      "kind": "student",
+      "lr": 0.003,
+      "model_seed": 123,
+      "name": "d8-t62914560-lr0.003-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamh",
+        "schedule": "cos",
+        "source_commit": "069e18c52c93a0c6626b00f1c79de070ba30275f",
+        "source_sha256": "3e959f40e30de794ef2352a955cf1bf9b5c8361bb88d9839591fdd821239e35d",
+        "source_url": "https://github.com/deep-learning-alchemy/assignments/blob/069e18c52c93a0c6626b00f1c79de070ba30275f/experiments/a2/hyperball.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 1024,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 1024
+      },
+      "predicted_tokens": 62914560,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.40996520199206543,
+          "se": 0.0006697115316133249,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.329425028806327,
+          "se": 0.0019468977940824495,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.3284299403458135,
+          "se": 0.0014043030058530108,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 4.256573937833309,
+      "input_tokens": 67108864,
+      "kind": "student",
+      "lr": 0.006,
+      "model_seed": 123,
+      "name": "d8-t62914560-lr0.006-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamh",
+        "schedule": "cos",
+        "source_commit": "069e18c52c93a0c6626b00f1c79de070ba30275f",
+        "source_sha256": "3e959f40e30de794ef2352a955cf1bf9b5c8361bb88d9839591fdd821239e35d",
+        "source_url": "https://github.com/deep-learning-alchemy/assignments/blob/069e18c52c93a0c6626b00f1c79de070ba30275f/experiments/a2/hyperball.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 1024,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 1024
+      },
+      "predicted_tokens": 62914560,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.3347210862687007,
+          "se": 0.0005747706194323333,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.254180049088973,
+          "se": 0.0019249029494897538,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.253004944744362,
+          "se": 0.001398301023459215,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194589633243595,
+          "se": 0.001823511860120018,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196795589823523,
+          "se": 0.002689568479609554,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 4.230476260185242,
+      "input_tokens": 67108864,
+      "kind": "student",
+      "lr": 0.01,
+      "model_seed": 123,
+      "name": "d8-t62914560-lr0.01-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamh",
+        "schedule": "cos",
+        "source_commit": "069e18c52c93a0c6626b00f1c79de070ba30275f",
+        "source_sha256": "3e959f40e30de794ef2352a955cf1bf9b5c8361bb88d9839591fdd821239e35d",
+        "source_url": "https://github.com/deep-learning-alchemy/assignments/blob/069e18c52c93a0c6626b00f1c79de070ba30275f/experiments/a2/hyperball.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 1024,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 1024
+      },
+      "predicted_tokens": 62914560,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.3084559971521941,
+          "se": 0.0005417754548710621,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.227915824092634,
+          "se": 0.001915489656703842,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.227089054333874,
+          "se": 0.0013939830469401468,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 4.2483734749257565,
+      "input_tokens": 67108864,
+      "kind": "student",
+      "lr": 0.015,
+      "model_seed": 123,
+      "name": "d8-t62914560-lr0.015-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamh",
+        "schedule": "cos",
+        "source_commit": "069e18c52c93a0c6626b00f1c79de070ba30275f",
+        "source_sha256": "3e959f40e30de794ef2352a955cf1bf9b5c8361bb88d9839591fdd821239e35d",
+        "source_url": "https://github.com/deep-learning-alchemy/assignments/blob/069e18c52c93a0c6626b00f1c79de070ba30275f/experiments/a2/hyperball.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 1024,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 1024
+      },
+      "predicted_tokens": 62914560,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.3265043399164256,
+          "se": 0.0005774315116669279,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.245964166992962,
+          "se": 0.0019147915862314545,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.24490714966214,
+          "se": 0.0013932794636718226,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    }
+  ],
+  "snapshot_note": "Only completed, evaluated cells. Active teacher-start ablation is a partial snapshot.",
+  "source_variant": "adamh"
+}

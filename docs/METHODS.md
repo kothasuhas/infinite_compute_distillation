@@ -1,0 +1,51 @@
+# Experiment specification
+
+## Fixed target and data
+
+The Llama d8 target has 8 layers, width 512, MLP width 1792, 8 attention heads, head dimension 64, vocabulary 4096, untied input/output embeddings, and no QK normalization. The exact RoPE/RMSNorm configuration is in `assets/d8_config.json`. Weight count: 34,611,712. Weights are FP32; matrix multiplications use BF16 autocast.
+
+The original teacher used seed 42 and 10,000 AdamW updates at peak LR 0.003, batch 4096, betas (0.9, 0.95), masked weight decay 0.1, clipping 1, and cosine decay after 1% warmup. Every row contains BOS plus 15 payload tokens. DCLM packing consumes disjoint source payloads; teacher training used 614,400,000 payload tokens (655,360,000 input tokens including BOS). Its DCLM validation NLL was 3.887239, versus 8.816998 before training.
+
+Teacher weights SHA256: `1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe`.
+
+After freezing the target, all student data comes from it. Unconditional generation starts every row at BOS=1 and takes exactly 15 categorical draws. EOS=2 is an ordinary draw; no filtering, prompting, early stopping, or temperature adjustment is applied. Generation uses the native PyTorch decoder and a KV-cache loop, with independent RNG seeds for train/tune/test. There is no vLLM or HF generation.
+
+## Sweeps
+
+| Method | Seed | Batch | Objective | Initialization |
+|---|---:|---:|---|---|
+| AdamW baseline | 123 | 4096 | Sample NLL | Random |
+| AdamH | 123 | 4096 | Sample NLL | Random |
+| AdamW quarter batch | 123 | 1024 | Sample NLL | Random |
+| MuonH | 123 | 4096 | Sample NLL | Random |
+| AdamW matched seed | 42 | 4096 | Sample NLL | Teacher's original random-seed recipe |
+| AdamW logits | 42 | 4096 | Full teacher cross-entropy, temperature 1 | Teacher's original random-seed recipe |
+| AdamW from teacher | 42 | 4096 | Full teacher cross-entropy, temperature 1 | Exact trained teacher, fresh optimizer |
+
+The five payload-token horizons are 62,914,560; 125,829,120; 251,658,240; 503,316,480; and 1,006,632,960. At batch 4096 these are 1024, 2048, 4096, 8192, and 16384 updates. Quarter-batch runs use four times as many updates at each horizon. Each horizon consumes the same prefix of the teacher-sample stream.
+
+Initial AdamW/AdamH LRs: `[0.0003, 0.001, 0.003, 0.006, 0.01]`. Quarter-batch LRs: `[0.0001, 0.0003, 0.001, 0.003, 0.006]`. MuonH LRs: `[0.001, 0.003, 0.01, 0.03, 0.1]`. Endpoint winners can trigger at most two grid expansions. AdamH's completed sweep includes expanded LRs; all measured cells are retained in the result bundles.
+
+AdamH uses the unmodified pinned DL Alchemy Assignment 2 implementation: matrix weights use Hyperball Adam, and the other parameters use ordinary Adam at `(0.000656 / 0.00630) * matrix_lr`. MuonH uses momentum 0.95, Nesterov, and five Newton–Schulz steps for hidden matrices, AdamH for the output head, and the same auxiliary Adam LR ratio. AdamH and MuonH use no weight decay. AdamW uses masked decay 0.1. All use clipping 1 and the same warmup/cosine schedule.
+
+## Held-out evaluation and LR interpolation
+
+Periodic validation uses 4096 tune rows. Full tune evaluation uses 65,536 independently generated rows and is the only split that selects LR. Independent test sample NLL uses 262,144 rows. Conditional KL integrates the entire 4096-token vocabulary on the first 65,536 test prefixes, at all 15 positions:
+
+`mean_prefix sum_v p_teacher(v | prefix) * (log p_teacher(v | prefix) - log p_student(v | prefix))`.
+
+The teacher and student both use the native implementation for final KL. Reported measured standard errors cluster by sequence, not token. They describe held-out sampling uncertainty, not seed-to-seed training variation or interpolation uncertainty.
+
+At each horizon, fit a quadratic to tune NLL versus log LR through the best measured LR and its immediate neighbors. Accept the vertex only for a convex fit lying strictly inside the bracket. Evaluate separate test-NLL and KL quadratics at that same tune-selected LR. A boundary/invalid fit retains its measured value and explicit selection status; there is no extrapolation beyond the observed LR bracket. Interpolated points estimate an untrained intermediate LR configuration.
+
+The displayed scaling curve is `KL(D) = a / (D / 1e8)^beta + c`, with a freely fitted nonnegative KL asymptote `c`. It is a finite-horizon, single-seed estimate, not a measured infinite-compute limit. KL remains on a linear vertical axis. No fixed entropy-floor fit, non-KL scaling panel, or separate best-measured-LR overlay is displayed.
+
+## Exact teacher-start ablation
+
+This ongoing ablation copies every trained teacher tensor exactly and creates a new optimizer. Its unchanged-teacher native/native control has test KL exactly zero. Positive-LR training measures drift from that starting point; it does not support fitting a recovery asymptote. The periodic 512-prefix diagnostic compares the HF student forward with the native teacher forward, so BF16 implementation rounding can produce tiny nonzero step-zero KL despite exact weights. Final test KL uses native/native execution as in the other sweeps.
+
+The teacher-start result snapshot is explicitly partial and excluded from the default `plot_all` command. Refresh it using `scripts.export_results` as the runs finish.
+
+## Reproducibility scope
+
+The six completed sweeps' measured cells and reference estimates are included. Plot reproduction needs only those JSON files and the locked CPU plotting dependencies. Exact teacher weights are provided separately as a hash-verified release asset. The original 1B-token stream and student checkpoints are not checked into Git; regenerate samples using the supplied sampler, or install a copy of the original artifacts under your own work directory. GPU kernels, BF16 arithmetic, and CPU initialization SIMD rounding can cause numerical differences between machines. Same-seed initialization checks record their per-tensor tolerances rather than claiming all hosts produce identical bits.

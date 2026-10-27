@@ -1,0 +1,1880 @@
+{
+  "method": "adamw_bs1024",
+  "reference_fits": {
+    "kl_free": {
+      "a": 0.16868950753846998,
+      "asymptote": 0.046767006599417564,
+      "beta": 0.6304400521037383,
+      "leave_one_out_asymptotes": [
+        0.05425936086623351,
+        0.05036631234953811,
+        0.04536778190031584,
+        0.04732652910746436,
+        0.039119277899416445
+      ],
+      "rmse": 0.0008136894783543759
+    },
+    "kl_zero_floor": {
+      "a": 0.218949823410367,
+      "asymptote": 0.0,
+      "beta": 0.44148706740193183,
+      "leave_one_out_asymptotes": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rmse": 0.004893410657211558
+    },
+    "nll_entropy_floor": {
+      "a": 0.2182614739638222,
+      "asymptote": 3.9194598271387804,
+      "beta": 0.44149312949564923,
+      "leave_one_out_asymptotes": [
+        3.9194598271387804,
+        3.9194598271387804,
+        3.9194598271387804,
+        3.9194598271387804,
+        3.9194598271387804
+      ],
+      "rmse": 0.004877795515697501
+    },
+    "nll_free": {
+      "a": 0.16835222118674467,
+      "asymptote": 3.9659063278587627,
+      "beta": 0.6294108983585543,
+      "leave_one_out_asymptotes": [
+        3.9742885557694714,
+        3.969964787359578,
+        3.9643324630130707,
+        3.9665452931267877,
+        3.9571244928297853
+      ],
+      "rmse": 0.0009223849752390573
+    }
+  },
+  "reference_interpolated": [
+    {
+      "center_lr": 0.001,
+      "coefficients": {
+        "conditional_kl": [
+          0.04761617319471993,
+          -0.017402602423772933,
+          0.2739191811455726
+        ],
+        "test_nll": [
+          0.04761239699138651,
+          -0.017399605273223782,
+          4.192450612267294
+        ],
+        "tune_nll": [
+          0.047790576554692765,
+          -0.017290922526219592,
+          4.1955591365695
+        ]
+      },
+      "conditional_kl": 0.2723292800535701,
+      "lr": 0.001198299003666225,
+      "method": "local_quadratic_log_lr",
+      "observed_lr": 0.001,
+      "predicted_tokens": 62914560,
+      "source_lrs": [
+        0.0003,
+        0.001,
+        0.003
+      ],
+      "source_runs": [
+        "d8-t62914560-lr0.0003-seed123",
+        "d8-t62914560-lr0.001-seed123",
+        "d8-t62914560-lr0.003-seed123"
+      ],
+      "status": "interpolated",
+      "test_nll": 4.19086112978927,
+      "tune_nll": 4.193995146221604
+    },
+    {
+      "center_lr": 0.001,
+      "coefficients": {
+        "conditional_kl": [
+          0.0365022581141938,
+          -0.01044175784277499,
+          0.19462303614116652
+        ],
+        "test_nll": [
+          0.03633248894762226,
+          -0.010455664693747943,
+          4.113663131572367
+        ],
+        "tune_nll": [
+          0.03657228922866599,
+          -0.01052078231016539,
+          4.117275219410659
+        ]
+      },
+      "conditional_kl": 0.19387632315822068,
+      "lr": 0.0011546940714459808,
+      "method": "local_quadratic_log_lr",
+      "observed_lr": 0.001,
+      "predicted_tokens": 125829120,
+      "source_lrs": [
+        0.0003,
+        0.001,
+        0.003
+      ],
+      "source_runs": [
+        "d8-t125829120-lr0.0003-seed123",
+        "d8-t125829120-lr0.001-seed123",
+        "d8-t125829120-lr0.003-seed123"
+      ],
+      "status": "interpolated",
+      "test_nll": 4.112910905999546,
+      "tune_nll": 4.116518588757011
+    },
+    {
+      "center_lr": 0.001,
+      "coefficients": {
+        "conditional_kl": [
+          0.023619172515769046,
+          -0.005484626080879378,
+          0.14067020108624467
+        ],
+        "test_nll": [
+          0.02369613003138418,
+          -0.00541039330421996,
+          4.059617528517264
+        ],
+        "tune_nll": [
+          0.02329992142804304,
+          -0.0055818455726311025,
+          4.064306654036045
+        ]
+      },
+      "conditional_kl": 0.14035212314307927,
+      "lr": 0.001127251645158559,
+      "method": "local_quadratic_log_lr",
+      "observed_lr": 0.001,
+      "predicted_tokens": 251658240,
+      "source_lrs": [
+        0.0003,
+        0.001,
+        0.003
+      ],
+      "source_runs": [
+        "d8-t251658240-lr0.0003-seed123",
+        "d8-t251658240-lr0.001-seed123",
+        "d8-t251658240-lr0.003-seed123"
+      ],
+      "status": "interpolated",
+      "test_nll": 4.059309446536145,
+      "tune_nll": 4.063972350333638
+    },
+    {
+      "center_lr": 0.001,
+      "coefficients": {
+        "conditional_kl": [
+          0.011089284906164152,
+          -0.004109626058343114,
+          0.10717199956363997
+        ],
+        "test_nll": [
+          0.011083560045928278,
+          -0.004113123713919009,
+          4.026165768594409
+        ],
+        "tune_nll": [
+          0.010963090952549576,
+          -0.004385138332384081,
+          4.030372444540261
+        ]
+      },
+      "conditional_kl": 0.10679364429025263,
+      "lr": 0.0012213972963516847,
+      "method": "local_quadratic_log_lr",
+      "observed_lr": 0.001,
+      "predicted_tokens": 503316480,
+      "source_lrs": [
+        0.0003,
+        0.001,
+        0.003
+      ],
+      "source_runs": [
+        "d8-t503316480-lr0.0003-seed123",
+        "d8-t503316480-lr0.001-seed123",
+        "d8-t503316480-lr0.003-seed123"
+      ],
+      "status": "interpolated",
+      "test_nll": 4.025786484821378,
+      "tune_nll": 4.029933940511667
+    },
+    {
+      "center_lr": 0.001,
+      "coefficients": {
+        "conditional_kl": [
+          0.005768619604712097,
+          -0.0006990949470560666,
+          0.08688699075333163
+        ],
+        "test_nll": [
+          0.00582651519044404,
+          -0.0007038528094074882,
+          4.006145503152083
+        ],
+        "tune_nll": [
+          0.005754963822823212,
+          -0.0008812899038978199,
+          4.009966386482119
+        ]
+      },
+      "conditional_kl": 0.08686728186309745,
+      "lr": 0.0010795753892490544,
+      "method": "local_quadratic_log_lr",
+      "observed_lr": 0.001,
+      "predicted_tokens": 1006632960,
+      "source_lrs": [
+        0.0003,
+        0.001,
+        0.003
+      ],
+      "source_runs": [
+        "d8-t1006632960-lr0.0003-seed123",
+        "d8-t1006632960-lr0.001-seed123",
+        "d8-t1006632960-lr0.003-seed123"
+      ],
+      "status": "interpolated",
+      "test_nll": 4.006125769383101,
+      "tune_nll": 4.009932647265043
+    }
+  ],
+  "required": [
+    [
+      62914560,
+      0.0001
+    ],
+    [
+      62914560,
+      0.0003
+    ],
+    [
+      62914560,
+      0.001
+    ],
+    [
+      62914560,
+      0.003
+    ],
+    [
+      62914560,
+      0.006
+    ],
+    [
+      125829120,
+      0.0001
+    ],
+    [
+      125829120,
+      0.0003
+    ],
+    [
+      125829120,
+      0.001
+    ],
+    [
+      125829120,
+      0.003
+    ],
+    [
+      125829120,
+      0.006
+    ],
+    [
+      251658240,
+      0.0001
+    ],
+    [
+      251658240,
+      0.0003
+    ],
+    [
+      251658240,
+      0.001
+    ],
+    [
+      251658240,
+      0.003
+    ],
+    [
+      251658240,
+      0.006
+    ],
+    [
+      503316480,
+      0.0001
+    ],
+    [
+      503316480,
+      0.0003
+    ],
+    [
+      503316480,
+      0.001
+    ],
+    [
+      503316480,
+      0.003
+    ],
+    [
+      503316480,
+      0.006
+    ],
+    [
+      1006632960,
+      0.0001
+    ],
+    [
+      1006632960,
+      0.0003
+    ],
+    [
+      1006632960,
+      0.001
+    ],
+    [
+      1006632960,
+      0.003
+    ],
+    [
+      1006632960,
+      0.006
+    ]
+  ],
+  "runs": [
+    {
+      "batch_size": 1024,
+      "complete": true,
+      "final_validation_nll": 4.061719166114926,
+      "input_tokens": 1073741824,
+      "kind": "student",
+      "lr": 0.0001,
+      "model_seed": 123,
+      "name": "d8-t1006632960-lr0.0001-seed123",
+      "num_micro_batches": 1,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "outcome": {
+        "completed_steps": 65536,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 65536
+      },
+      "predicted_tokens": 1006632960,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.1382639869429383,
+          "se": 0.00026906727451889156,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.057723814829842,
+          "se": 0.0018973137526711987,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.057204421685583,
+          "se": 0.0013982521460479153,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "batch_size": 1024,
+      "complete": true,
+      "final_validation_nll": 4.019369546324015,
+      "input_tokens": 1073741824,
+      "kind": "student",
+      "lr": 0.0003,
+      "model_seed": 123,
+      "name": "d8-t1006632960-lr0.0003-seed123",
+      "num_micro_batches": 1,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "outcome": {
+        "completed_steps": 65536,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 65536
+      },
+      "predicted_tokens": 1006632960,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.09609058756775113,
+          "se": 0.00020104161480560348,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.0155504158638,
+          "se": 0.001877271115702299,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.015438750879412,
+          "se": 0.0013871467114251381,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "batch_size": 1024,
+      "complete": true,
+      "final_validation_nll": 4.00996638648212,
+      "input_tokens": 1073741824,
+      "kind": "student",
+      "lr": 0.001,
+      "model_seed": 123,
+      "name": "d8-t1006632960-lr0.001-seed123",
+      "num_micro_batches": 1,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "outcome": {
+        "completed_steps": 65536,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 65536
+      },
+      "predicted_tokens": 1006632960,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.08688699075333162,
+          "se": 0.0001850108360875043,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.00634681948668,
+          "se": 0.0018709812254498446,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.006145503152084,
+          "se": 0.0013831470867618795,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "batch_size": 1024,
+      "complete": true,
+      "final_validation_nll": 4.015944138169289,
+      "input_tokens": 1073741824,
+      "kind": "student",
+      "lr": 0.003,
+      "model_seed": 123,
+      "name": "d8-t1006632960-lr0.003-seed123",
+      "num_micro_batches": 1,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "outcome": {
+        "completed_steps": 65536,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 65536
+      },
+      "predicted_tokens": 1006632960,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.09308138589078041,
+          "se": 0.0001961737039793526,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.01254121337206,
+          "se": 0.0018719727504394302,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.01240454826052,
+          "se": 0.0013835300065944396,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "batch_size": 1024,
+      "complete": true,
+      "final_validation_nll": 4.125133186578751,
+      "input_tokens": 1073741824,
+      "kind": "student",
+      "lr": 0.006,
+      "model_seed": 123,
+      "name": "d8-t1006632960-lr0.006-seed123",
+      "num_micro_batches": 1,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "outcome": {
+        "completed_steps": 65536,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 65536
+      },
+      "predicted_tokens": 1006632960,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.20269781162929235,
+          "se": 0.0003841680198667355,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.122157638916178,
+          "se": 0.001899106106501138,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.121848261522246,
+          "se": 0.001396607647573521,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "batch_size": 1024,
+      "complete": true,
+      "final_validation_nll": 4.312548868358135,
+      "input_tokens": 134217728,
+      "kind": "student",
+      "lr": 0.0001,
+      "model_seed": 123,
+      "name": "d8-t125829120-lr0.0001-seed123",
+      "num_micro_batches": 1,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "outcome": {
+        "completed_steps": 8192,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 8192
+      },
+      "predicted_tokens": 125829120,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.3902877869916779,
+          "se": 0.0006359600250802435,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.30974761305788,
+          "se": 0.0019560963788669964,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.308826613669453,
+          "se": 0.0014131715842963409,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "batch_size": 1024,
+      "complete": true,
+      "final_validation_nll": 4.182955335825682,
+      "input_tokens": 134217728,
+      "kind": "student",
+      "lr": 0.0003,
+      "model_seed": 123,
+      "name": "d8-t125829120-lr0.0003-seed123",
+      "num_micro_batches": 1,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "outcome": {
+        "completed_steps": 8192,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 8192
+      },
+      "predicted_tokens": 125829120,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.26010649560862475,
+          "se": 0.00045707743486436193,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.179566323286053,
+          "se": 0.0019231385042175096,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.1789172455276,
+          "se": 0.0014030178779422884,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "batch_size": 1024,
+      "complete": true,
+      "final_validation_nll": 4.117275219410658,
+      "input_tokens": 134217728,
+      "kind": "student",
+      "lr": 0.001,
+      "model_seed": 123,
+      "name": "d8-t125829120-lr0.001-seed123",
+      "num_micro_batches": 1,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "outcome": {
+        "completed_steps": 8192,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 8192
+      },
+      "predicted_tokens": 125829120,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.1946230361411665,
+          "se": 0.0003667386596984879,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.114082864122793,
+          "se": 0.0019008284559012896,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.113663131572366,
+          "se": 0.001395256928886444,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "batch_size": 1024,
+      "complete": true,
+      "final_validation_nll": 4.149857845157385,
+      "input_tokens": 134217728,
+      "kind": "student",
+      "lr": 0.003,
+      "model_seed": 123,
+      "name": "d8-t125829120-lr0.003-seed123",
+      "num_micro_batches": 1,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "outcome": {
+        "completed_steps": 8192,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 8192
+      },
+      "predicted_tokens": 125829120,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.22720795515803616,
+          "se": 0.00041760838400955503,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.146667782913028,
+          "se": 0.0019013699591468316,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.1460278696326895,
+          "se": 0.001395011623607573,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "batch_size": 1024,
+      "complete": true,
+      "final_validation_nll": 4.332126311957836,
+      "input_tokens": 134217728,
+      "kind": "student",
+      "lr": 0.006,
+      "model_seed": 123,
+      "name": "d8-t125829120-lr0.006-seed123",
+      "num_micro_batches": 1,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "outcome": {
+        "completed_steps": 8192,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 8192
+      },
+      "predicted_tokens": 125829120,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.41086819075087533,
+          "se": 0.0006721306669364841,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.330328016471867,
+          "se": 0.0019155867350417175,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.328889768826457,
+          "se": 0.001394406254066763,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "batch_size": 1024,
+      "complete": true,
+      "final_validation_nll": 4.2077078223228455,
+      "input_tokens": 268435456,
+      "kind": "student",
+      "lr": 0.0001,
+      "model_seed": 123,
+      "name": "d8-t251658240-lr0.0001-seed123",
+      "num_micro_batches": 1,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "outcome": {
+        "completed_steps": 16384,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 16384
+      },
+      "predicted_tokens": 251658240,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.2847114860961426,
+          "se": 0.00048814988551254074,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.204171314233463,
+          "se": 0.0019360273719914922,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.203506733141921,
+          "se": 0.0014097381391410867,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "batch_size": 1024,
+      "complete": true,
+      "final_validation_nll": 4.104801457375288,
+      "input_tokens": 268435456,
+      "kind": "student",
+      "lr": 0.0003,
+      "model_seed": 123,
+      "name": "d8-t251658240-lr0.0003-seed123",
+      "num_micro_batches": 1,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "outcome": {
+        "completed_steps": 16384,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 16384
+      },
+      "predicted_tokens": 251658240,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.18151072537953183,
+          "se": 0.0003386089137356713,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.10097055371898,
+          "se": 0.0019056007586331818,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.100480232372547,
+          "se": 0.0013988790036112678,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "batch_size": 1024,
+      "complete": true,
+      "final_validation_nll": 4.064306654036045,
+      "input_tokens": 268435456,
+      "kind": "student",
+      "lr": 0.001,
+      "model_seed": 123,
+      "name": "d8-t251658240-lr0.001-seed123",
+      "num_micro_batches": 1,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "outcome": {
+        "completed_steps": 16384,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 16384
+      },
+      "predicted_tokens": 251658240,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.14067020108624462,
+          "se": 0.0002805391862206355,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.0601300291982625,
+          "se": 0.0018891293952237476,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.059617528517265,
+          "se": 0.0013915996582811103,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "batch_size": 1024,
+      "complete": true,
+      "final_validation_nll": 4.086296185851097,
+      "input_tokens": 268435456,
+      "kind": "student",
+      "lr": 0.003,
+      "model_seed": 123,
+      "name": "d8-t251658240-lr0.003-seed123",
+      "num_micro_batches": 1,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "outcome": {
+        "completed_steps": 16384,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 16384
+      },
+      "predicted_tokens": 251658240,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.16315185919820152,
+          "se": 0.00031685539699523915,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.082611686646487,
+          "se": 0.0018911032931314099,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.082273623463379,
+          "se": 0.0013924802047413105,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "batch_size": 1024,
+      "complete": true,
+      "final_validation_nll": 4.277224536985159,
+      "input_tokens": 268435456,
+      "kind": "student",
+      "lr": 0.006,
+      "model_seed": 123,
+      "name": "d8-t251658240-lr0.006-seed123",
+      "num_micro_batches": 1,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "outcome": {
+        "completed_steps": 16384,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 16384
+      },
+      "predicted_tokens": 251658240,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.3547852899801569,
+          "se": 0.0005862520661158373,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.274245116774182,
+          "se": 0.0019103111945924906,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.273080081309672,
+          "se": 0.0013931831325111029,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "batch_size": 1024,
+      "complete": true,
+      "final_validation_nll": 4.12296723946929,
+      "input_tokens": 536870912,
+      "kind": "student",
+      "lr": 0.0001,
+      "model_seed": 123,
+      "name": "d8-t503316480-lr0.0001-seed123",
+      "num_micro_batches": 1,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "outcome": {
+        "completed_steps": 32768,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 32768
+      },
+      "predicted_tokens": 503316480,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.1995450708946791,
+          "se": 0.00036271798415763297,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.119004898519961,
+          "se": 0.0019165159398336499,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.1186495772492435,
+          "se": 0.0014054492240393865,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "batch_size": 1024,
+      "complete": true,
+      "final_validation_nll": 4.051543585956097,
+      "input_tokens": 536870912,
+      "kind": "student",
+      "lr": 0.0003,
+      "model_seed": 123,
+      "name": "d8-t503316480-lr0.0003-seed123",
+      "num_micro_batches": 1,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "outcome": {
+        "completed_steps": 32768,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 32768
+      },
+      "predicted_tokens": 503316480,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.12819435620453845,
+          "se": 0.000255927107720289,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.047654184585554,
+          "se": 0.0018893536980290962,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.047184037843408,
+          "se": 0.0013929983973832816,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "batch_size": 1024,
+      "complete": true,
+      "final_validation_nll": 4.030372444540262,
+      "input_tokens": 536870912,
+      "kind": "student",
+      "lr": 0.001,
+      "model_seed": 123,
+      "name": "d8-t503316480-lr0.001-seed123",
+      "num_micro_batches": 1,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "outcome": {
+        "completed_steps": 32768,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 32768
+      },
+      "predicted_tokens": 503316480,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.10717199956363999,
+          "se": 0.00022175975237955563,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.02663182751985,
+          "se": 0.0018783105932725632,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.02616576859441,
+          "se": 0.0013871857801608756,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "batch_size": 1024,
+      "complete": true,
+      "final_validation_nll": 4.038786768913269,
+      "input_tokens": 536870912,
+      "kind": "student",
+      "lr": 0.003,
+      "model_seed": 123,
+      "name": "d8-t503316480-lr0.003-seed123",
+      "num_micro_batches": 1,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "outcome": {
+        "completed_steps": 32768,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 32768
+      },
+      "predicted_tokens": 503316480,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.11604131476776303,
+          "se": 0.00023742346806009273,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.035501143171132,
+          "se": 0.001878907673330389,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.035024331617024,
+          "se": 0.0013873203985356253,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "batch_size": 1024,
+      "complete": true,
+      "final_validation_nll": 4.197528477758169,
+      "input_tokens": 536870912,
+      "kind": "student",
+      "lr": 0.006,
+      "model_seed": 123,
+      "name": "d8-t503316480-lr0.006-seed123",
+      "num_micro_batches": 1,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "outcome": {
+        "completed_steps": 32768,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 32768
+      },
+      "predicted_tokens": 503316480,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.27479230030071733,
+          "se": 0.0004884247754205536,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.19425212808892,
+          "se": 0.0019079679072101117,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.193423420894987,
+          "se": 0.0013973712769226009,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "batch_size": 1024,
+      "complete": true,
+      "final_validation_nll": 4.4384492710232735,
+      "input_tokens": 67108864,
+      "kind": "student",
+      "lr": 0.0001,
+      "model_seed": 123,
+      "name": "d8-t62914560-lr0.0001-seed123",
+      "num_micro_batches": 1,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "outcome": {
+        "completed_steps": 4096,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 4096
+      },
+      "predicted_tokens": 62914560,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.5173976649406313,
+          "se": 0.0008033985869203087,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.436857491311457,
+          "se": 0.001979174203439737,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.4358913946146,
+          "se": 0.0014194767984312142,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "batch_size": 1024,
+      "complete": true,
+      "final_validation_nll": 4.285651791840792,
+      "input_tokens": 67108864,
+      "kind": "student",
+      "lr": 0.0003,
+      "model_seed": 123,
+      "name": "d8-t62914560-lr0.0003-seed123",
+      "num_micro_batches": 1,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "outcome": {
+        "completed_steps": 4096,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 4096
+      },
+      "predicted_tokens": 62914560,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.3638934894962915,
+          "se": 0.0006062376966120464,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.28335331598646,
+          "se": 0.0019433830956676718,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.282415838332781,
+          "se": 0.0014078608669235134,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "batch_size": 1024,
+      "complete": true,
+      "final_validation_nll": 4.1955591365695,
+      "input_tokens": 67108864,
+      "kind": "student",
+      "lr": 0.001,
+      "model_seed": 123,
+      "name": "d8-t62914560-lr0.001-seed123",
+      "num_micro_batches": 1,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "outcome": {
+        "completed_steps": 4096,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 4096
+      },
+      "predicted_tokens": 62914560,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.27391918114557257,
+          "se": 0.00048759369953117526,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.193379008433112,
+          "se": 0.0019157403461308633,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.192450612267294,
+          "se": 0.001398677817257107,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "batch_size": 1024,
+      "complete": true,
+      "final_validation_nll": 4.234243903309107,
+      "input_tokens": 67108864,
+      "kind": "student",
+      "lr": 0.003,
+      "model_seed": 123,
+      "name": "d8-t62914560-lr0.003-seed123",
+      "num_micro_batches": 1,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "outcome": {
+        "completed_steps": 4096,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 4096
+      },
+      "predicted_tokens": 62914560,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.3122707590232494,
+          "se": 0.000547349034311513,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.231730585997866,
+          "se": 0.001913462906613474,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.2308009251667045,
+          "se": 0.0013977748026927164,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "batch_size": 1024,
+      "complete": true,
+      "final_validation_nll": 4.408363219350576,
+      "input_tokens": 67108864,
+      "kind": "student",
+      "lr": 0.006,
+      "model_seed": 123,
+      "name": "d8-t62914560-lr0.006-seed123",
+      "num_micro_batches": 1,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "outcome": {
+        "completed_steps": 4096,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 4096
+      },
+      "predicted_tokens": 62914560,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.48695537089307095,
+          "se": 0.0007827894730160913,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.4064151970205785,
+          "se": 0.0019233068445942208,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.404884331647963,
+          "se": 0.0013971206630484828,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    }
+  ],
+  "snapshot_note": "Only completed, evaluated cells. Active teacher-start ablation is a partial snapshot.",
+  "source_variant": "adamw_bs1024"
+}

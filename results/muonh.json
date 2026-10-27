@@ -1,0 +1,2224 @@
+{
+  "method": "muonh",
+  "reference_fits": {
+    "kl_free": {
+      "a": 0.14327181239804015,
+      "asymptote": 0.050255062391327585,
+      "beta": 0.6502510196744602,
+      "leave_one_out_asymptotes": [
+        0.04820749985362906,
+        0.04941854095863211,
+        0.05042561645501055,
+        0.05003712185781554,
+        0.052399869007772944
+      ],
+      "rmse": 0.00022560240319029624
+    },
+    "kl_zero_floor": {
+      "a": 0.19717743597830847,
+      "asymptote": 0.0,
+      "beta": 0.4197733488695295,
+      "leave_one_out_asymptotes": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rmse": 0.0050474740298467715
+    },
+    "nll_entropy_floor": {
+      "a": 0.19671645523691828,
+      "asymptote": 3.9194589633243595,
+      "beta": 0.42021168711977946,
+      "leave_one_out_asymptotes": [
+        3.9194589633243595,
+        3.9194589633243595,
+        3.9194589633243595,
+        3.9194589633243595,
+        3.9194589633243595
+      ],
+      "rmse": 0.004939369086945828
+    },
+    "nll_free": {
+      "a": 0.14372782103341508,
+      "asymptote": 3.9688823275176683,
+      "beta": 0.6458453063545755,
+      "leave_one_out_asymptotes": [
+        3.9674181334984606,
+        3.9683091031360136,
+        3.9689380744799947,
+        3.9686966285160015,
+        3.9706246442892454
+      ],
+      "rmse": 0.00017612400807961559
+    }
+  },
+  "reference_interpolated": [
+    {
+      "center_lr": 0.03,
+      "coefficients": {
+        "conditional_kl": [
+          0.032987891946148096,
+          0.02219150764531204,
+          0.2477273122950975
+        ],
+        "test_nll": [
+          0.03300502872519158,
+          0.021891039153655634,
+          4.166448178822065
+        ],
+        "tune_nll": [
+          0.032808441084855575,
+          0.021737720114648,
+          4.170061096549032
+        ]
+      },
+      "conditional_kl": 0.2439960124800997,
+      "lr": 0.02154007066944333,
+      "method": "local_quadratic_log_lr",
+      "observed_lr": 0.03,
+      "predicted_tokens": 62914560,
+      "source_lrs": [
+        0.01,
+        0.03,
+        0.1
+      ],
+      "source_runs": [
+        "d8-t62914560-lr0.01-seed123",
+        "d8-t62914560-lr0.03-seed123",
+        "d8-t62914560-lr0.1-seed123"
+      ],
+      "status": "interpolated",
+      "test_nll": 4.1628182996668945,
+      "tune_nll": 4.166460434187777
+    },
+    {
+      "center_lr": 0.01,
+      "coefficients": {
+        "conditional_kl": [
+          0.031958901889052205,
+          -0.030935209649214992,
+          0.18086069333016044
+        ],
+        "test_nll": [
+          0.03182877035247173,
+          -0.030869314126940536,
+          4.100090483064606
+        ],
+        "tune_nll": [
+          0.031528499856464325,
+          -0.03091521068095573,
+          4.104140467941762
+        ]
+      },
+      "conditional_kl": 0.1733758807222701,
+      "lr": 0.016327636188339743,
+      "method": "local_quadratic_log_lr",
+      "observed_lr": 0.01,
+      "predicted_tokens": 125829120,
+      "source_lrs": [
+        0.003,
+        0.01,
+        0.03
+      ],
+      "source_runs": [
+        "d8-t125829120-lr0.003-seed123",
+        "d8-t125829120-lr0.01-seed123",
+        "d8-t125829120-lr0.03-seed123"
+      ],
+      "status": "interpolated",
+      "test_nll": 4.092606697780245,
+      "tune_nll": 4.096562005155719
+    },
+    {
+      "center_lr": 0.01,
+      "coefficients": {
+        "conditional_kl": [
+          0.022762942972703298,
+          -0.01199376154854746,
+          0.13054539360458509
+        ],
+        "test_nll": [
+          0.022715785282793905,
+          -0.011911573059796177,
+          4.049663206666082
+        ],
+        "tune_nll": [
+          0.022582625784802916,
+          -0.012214076318762894,
+          4.053542098030447
+        ]
+      },
+      "conditional_kl": 0.12896662923868255,
+      "lr": 0.013105289399461885,
+      "method": "local_quadratic_log_lr",
+      "observed_lr": 0.01,
+      "predicted_tokens": 251658240,
+      "source_lrs": [
+        0.003,
+        0.01,
+        0.03
+      ],
+      "source_runs": [
+        "d8-t251658240-lr0.003-seed123",
+        "d8-t251658240-lr0.01-seed123",
+        "d8-t251658240-lr0.03-seed123"
+      ],
+      "status": "interpolated",
+      "test_nll": 4.048103219825721,
+      "tune_nll": 4.051890566652496
+    },
+    {
+      "center_lr": 0.01,
+      "coefficients": {
+        "conditional_kl": [
+          0.01427135085410527,
+          -0.0006909072296766598,
+          0.10068585609609929
+        ],
+        "test_nll": [
+          0.014221842392595595,
+          -0.0006719963226951177,
+          4.019784531258893
+        ],
+        "tune_nll": [
+          0.014747841477237756,
+          -0.0009415428952400768,
+          4.023176446557047
+        ]
+      },
+      "conditional_kl": 0.10067834352642765,
+      "lr": 0.010324363316649671,
+      "method": "local_quadratic_log_lr",
+      "observed_lr": 0.01,
+      "predicted_tokens": 503316480,
+      "source_lrs": [
+        0.003,
+        0.01,
+        0.03
+      ],
+      "source_runs": [
+        "d8-t503316480-lr0.003-seed123",
+        "d8-t503316480-lr0.01-seed123",
+        "d8-t503316480-lr0.03-seed123"
+      ],
+      "status": "interpolated",
+      "test_nll": 4.019777571903605,
+      "tune_nll": 4.023161418882913
+    },
+    {
+      "center_lr": 0.01,
+      "coefficients": {
+        "conditional_kl": [
+          0.00888334637321839,
+          0.0038646215320519497,
+          0.08235267986363225
+        ],
+        "test_nll": [
+          0.00900629355929095,
+          0.003877532395078812,
+          4.001454764271785
+        ],
+        "tune_nll": [
+          0.0092025870151861,
+          0.00383885313913816,
+          4.005114207044245
+        ]
+      },
+      "conditional_kl": 0.08193307341069259,
+      "lr": 0.008117404180419965,
+      "method": "local_quadratic_log_lr",
+      "observed_lr": 0.01,
+      "predicted_tokens": 1006632960,
+      "source_lrs": [
+        0.003,
+        0.01,
+        0.03
+      ],
+      "source_runs": [
+        "d8-t1006632960-lr0.003-seed123",
+        "d8-t1006632960-lr0.01-seed123",
+        "d8-t1006632960-lr0.03-seed123"
+      ],
+      "status": "interpolated",
+      "test_nll": 4.001037813559682,
+      "tune_nll": 4.004713863276792
+    }
+  ],
+  "required": [
+    [
+      62914560,
+      0.001
+    ],
+    [
+      62914560,
+      0.003
+    ],
+    [
+      62914560,
+      0.01
+    ],
+    [
+      62914560,
+      0.03
+    ],
+    [
+      62914560,
+      0.1
+    ],
+    [
+      125829120,
+      0.001
+    ],
+    [
+      125829120,
+      0.003
+    ],
+    [
+      125829120,
+      0.01
+    ],
+    [
+      125829120,
+      0.03
+    ],
+    [
+      125829120,
+      0.1
+    ],
+    [
+      251658240,
+      0.001
+    ],
+    [
+      251658240,
+      0.003
+    ],
+    [
+      251658240,
+      0.01
+    ],
+    [
+      251658240,
+      0.03
+    ],
+    [
+      251658240,
+      0.1
+    ],
+    [
+      503316480,
+      0.001
+    ],
+    [
+      503316480,
+      0.003
+    ],
+    [
+      503316480,
+      0.01
+    ],
+    [
+      503316480,
+      0.03
+    ],
+    [
+      503316480,
+      0.1
+    ],
+    [
+      1006632960,
+      0.001
+    ],
+    [
+      1006632960,
+      0.003
+    ],
+    [
+      1006632960,
+      0.01
+    ],
+    [
+      1006632960,
+      0.03
+    ],
+    [
+      1006632960,
+      0.1
+    ]
+  ],
+  "runs": [
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 4.059612825512886,
+      "input_tokens": 1073741824,
+      "kind": "student",
+      "lr": 0.001,
+      "model_seed": 123,
+      "name": "d8-t1006632960-lr0.001-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "component_sha256": {
+          "experiments/DNA/optimization/optim.py": "34a7325eaddff9d8838f803c4a3d5fec0a501c1849535ff1b894edb9bdd5ebfb",
+          "experiments/stability_mega/optim.py": "6f3d9cb769bf64274bcad9637fa8a3552e0e1d09c0f1108f6564863d1b1bd2fc",
+          "optimizers.py": "52500372b248fa36e49b967cebb8f2df11c95eb5ff6e1245e651a5878ad8365f"
+        },
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "implementation": "existing_repo_pytorch_muonh",
+        "momentum": 0.95,
+        "name": "muonh",
+        "nesterov": true,
+        "ns_steps": 5,
+        "routing_convention": "MuonH hidden Linear weights; AdamH lm_head; Adam embeddings, norms and biases",
+        "schedule": "cos",
+        "source_sha256": "39ab8101e901015b5bccb55c65fe8b55af3be5f822e005280343ee85dd3b556a",
+        "upstream_url": "https://github.com/marin-community/levanter/blob/main/src/levanter/optim/muonh.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 16384,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 16384
+      },
+      "predicted_tokens": 1006632960,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.1365989376485608,
+          "se": 0.00026772422951368475,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.056058765658236,
+          "se": 0.0018972527694111744,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.055689064289027,
+          "se": 0.001399360109238507,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 4.013831946998835,
+      "input_tokens": 1073741824,
+      "kind": "student",
+      "lr": 0.003,
+      "model_seed": 123,
+      "name": "d8-t1006632960-lr0.003-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "component_sha256": {
+          "experiments/DNA/optimization/optim.py": "34a7325eaddff9d8838f803c4a3d5fec0a501c1849535ff1b894edb9bdd5ebfb",
+          "experiments/stability_mega/optim.py": "6f3d9cb769bf64274bcad9637fa8a3552e0e1d09c0f1108f6564863d1b1bd2fc",
+          "optimizers.py": "52500372b248fa36e49b967cebb8f2df11c95eb5ff6e1245e651a5878ad8365f"
+        },
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "implementation": "existing_repo_pytorch_muonh",
+        "momentum": 0.95,
+        "name": "muonh",
+        "nesterov": true,
+        "ns_steps": 5,
+        "routing_convention": "MuonH hidden Linear weights; AdamH lm_head; Adam embeddings, norms and biases",
+        "schedule": "cos",
+        "source_sha256": "39ab8101e901015b5bccb55c65fe8b55af3be5f822e005280343ee85dd3b556a",
+        "upstream_url": "https://github.com/marin-community/levanter/blob/main/src/levanter/optim/muonh.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 16384,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 16384
+      },
+      "predicted_tokens": 1006632960,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.09057663993742793,
+          "se": 0.00019138964140360843,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.01003646764093,
+          "se": 0.0018762740724380914,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.009841398174331,
+          "se": 0.001388319970714652,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 4.005114207044244,
+      "input_tokens": 1073741824,
+      "kind": "student",
+      "lr": 0.01,
+      "model_seed": 123,
+      "name": "d8-t1006632960-lr0.01-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "component_sha256": {
+          "experiments/DNA/optimization/optim.py": "34a7325eaddff9d8838f803c4a3d5fec0a501c1849535ff1b894edb9bdd5ebfb",
+          "experiments/stability_mega/optim.py": "6f3d9cb769bf64274bcad9637fa8a3552e0e1d09c0f1108f6564863d1b1bd2fc",
+          "optimizers.py": "52500372b248fa36e49b967cebb8f2df11c95eb5ff6e1245e651a5878ad8365f"
+        },
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "implementation": "existing_repo_pytorch_muonh",
+        "momentum": 0.95,
+        "name": "muonh",
+        "nesterov": true,
+        "ns_steps": 5,
+        "routing_convention": "MuonH hidden Linear weights; AdamH lm_head; Adam embeddings, norms and biases",
+        "schedule": "cos",
+        "source_sha256": "39ab8101e901015b5bccb55c65fe8b55af3be5f822e005280343ee85dd3b556a",
+        "upstream_url": "https://github.com/marin-community/levanter/blob/main/src/levanter/optim/muonh.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 16384,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 16384
+      },
+      "predicted_tokens": 1006632960,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.08235267986363226,
+          "se": 0.00017817007264376048,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.001812507977775,
+          "se": 0.001870000690922821,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.001454764271784,
+          "se": 0.0013837262188762943,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 4.0204386711120605,
+      "input_tokens": 1073741824,
+      "kind": "student",
+      "lr": 0.03,
+      "model_seed": 123,
+      "name": "d8-t1006632960-lr0.03-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "component_sha256": {
+          "experiments/DNA/optimization/optim.py": "34a7325eaddff9d8838f803c4a3d5fec0a501c1849535ff1b894edb9bdd5ebfb",
+          "experiments/stability_mega/optim.py": "6f3d9cb769bf64274bcad9637fa8a3552e0e1d09c0f1108f6564863d1b1bd2fc",
+          "optimizers.py": "52500372b248fa36e49b967cebb8f2df11c95eb5ff6e1245e651a5878ad8365f"
+        },
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "implementation": "existing_repo_pytorch_muonh",
+        "momentum": 0.95,
+        "name": "muonh",
+        "nesterov": true,
+        "ns_steps": 5,
+        "routing_convention": "MuonH hidden Linear weights; AdamH lm_head; Adam embeddings, norms and biases",
+        "schedule": "cos",
+        "source_sha256": "39ab8101e901015b5bccb55c65fe8b55af3be5f822e005280343ee85dd3b556a",
+        "upstream_url": "https://github.com/marin-community/levanter/blob/main/src/levanter/optim/muonh.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 16384,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 16384
+      },
+      "predicted_tokens": 1006632960,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.09732014624349006,
+          "se": 0.00020742799062861242,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.016779974024757,
+          "se": 0.0018750352868279615,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.0165848056628874,
+          "se": 0.0013870010952013836,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 4.0598709639161825,
+      "input_tokens": 1073741824,
+      "kind": "student",
+      "lr": 0.1,
+      "model_seed": 123,
+      "name": "d8-t1006632960-lr0.1-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "component_sha256": {
+          "experiments/DNA/optimization/optim.py": "34a7325eaddff9d8838f803c4a3d5fec0a501c1849535ff1b894edb9bdd5ebfb",
+          "experiments/stability_mega/optim.py": "6f3d9cb769bf64274bcad9637fa8a3552e0e1d09c0f1108f6564863d1b1bd2fc",
+          "optimizers.py": "52500372b248fa36e49b967cebb8f2df11c95eb5ff6e1245e651a5878ad8365f"
+        },
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "implementation": "existing_repo_pytorch_muonh",
+        "momentum": 0.95,
+        "name": "muonh",
+        "nesterov": true,
+        "ns_steps": 5,
+        "routing_convention": "MuonH hidden Linear weights; AdamH lm_head; Adam embeddings, norms and biases",
+        "schedule": "cos",
+        "source_sha256": "39ab8101e901015b5bccb55c65fe8b55af3be5f822e005280343ee85dd3b556a",
+        "upstream_url": "https://github.com/marin-community/levanter/blob/main/src/levanter/optim/muonh.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 16384,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 16384
+      },
+      "predicted_tokens": 1006632960,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.13668893506785196,
+          "se": 0.00028185374133393894,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.056148762752855,
+          "se": 0.00188807836571078,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.055992036590396,
+          "se": 0.0013939002702621646,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 4.347879786044359,
+      "input_tokens": 134217728,
+      "kind": "student",
+      "lr": 0.001,
+      "model_seed": 123,
+      "name": "d8-t125829120-lr0.001-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "component_sha256": {
+          "experiments/DNA/optimization/optim.py": "34a7325eaddff9d8838f803c4a3d5fec0a501c1849535ff1b894edb9bdd5ebfb",
+          "experiments/stability_mega/optim.py": "6f3d9cb769bf64274bcad9637fa8a3552e0e1d09c0f1108f6564863d1b1bd2fc",
+          "optimizers.py": "52500372b248fa36e49b967cebb8f2df11c95eb5ff6e1245e651a5878ad8365f"
+        },
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "implementation": "existing_repo_pytorch_muonh",
+        "momentum": 0.95,
+        "name": "muonh",
+        "nesterov": true,
+        "ns_steps": 5,
+        "routing_convention": "MuonH hidden Linear weights; AdamH lm_head; Adam embeddings, norms and biases",
+        "schedule": "cos",
+        "source_sha256": "39ab8101e901015b5bccb55c65fe8b55af3be5f822e005280343ee85dd3b556a",
+        "upstream_url": "https://github.com/marin-community/levanter/blob/main/src/levanter/optim/muonh.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 2048,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 2048
+      },
+      "predicted_tokens": 125829120,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.42645161267816434,
+          "se": 0.0006853615176948853,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.345911438453186,
+          "se": 0.0019664276908676814,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.34491506814129,
+          "se": 0.0014147188296955006,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      },
+      "training_objective": "sample_nll"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 4.187063694000244,
+      "input_tokens": 134217728,
+      "kind": "student",
+      "lr": 0.003,
+      "model_seed": 123,
+      "name": "d8-t125829120-lr0.003-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "component_sha256": {
+          "experiments/DNA/optimization/optim.py": "34a7325eaddff9d8838f803c4a3d5fec0a501c1849535ff1b894edb9bdd5ebfb",
+          "experiments/stability_mega/optim.py": "6f3d9cb769bf64274bcad9637fa8a3552e0e1d09c0f1108f6564863d1b1bd2fc",
+          "optimizers.py": "52500372b248fa36e49b967cebb8f2df11c95eb5ff6e1245e651a5878ad8365f"
+        },
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "implementation": "existing_repo_pytorch_muonh",
+        "momentum": 0.95,
+        "name": "muonh",
+        "nesterov": true,
+        "ns_steps": 5,
+        "routing_convention": "MuonH hidden Linear weights; AdamH lm_head; Adam embeddings, norms and biases",
+        "schedule": "cos",
+        "source_sha256": "39ab8101e901015b5bccb55c65fe8b55af3be5f822e005280343ee85dd3b556a",
+        "upstream_url": "https://github.com/marin-community/levanter/blob/main/src/levanter/optim/muonh.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 2048,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 2048
+      },
+      "predicted_tokens": 125829120,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.2644318870899127,
+          "se": 0.0004655069723741955,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.18389171488343,
+          "se": 0.001926881134576018,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.183393708171934,
+          "se": 0.0014038324807927383,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      },
+      "training_objective": "sample_nll"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 4.104140467941761,
+      "input_tokens": 134217728,
+      "kind": "student",
+      "lr": 0.01,
+      "model_seed": 123,
+      "name": "d8-t125829120-lr0.01-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "component_sha256": {
+          "experiments/DNA/optimization/optim.py": "34a7325eaddff9d8838f803c4a3d5fec0a501c1849535ff1b894edb9bdd5ebfb",
+          "experiments/stability_mega/optim.py": "6f3d9cb769bf64274bcad9637fa8a3552e0e1d09c0f1108f6564863d1b1bd2fc",
+          "optimizers.py": "52500372b248fa36e49b967cebb8f2df11c95eb5ff6e1245e651a5878ad8365f"
+        },
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "implementation": "existing_repo_pytorch_muonh",
+        "momentum": 0.95,
+        "name": "muonh",
+        "nesterov": true,
+        "ns_steps": 5,
+        "routing_convention": "MuonH hidden Linear weights; AdamH lm_head; Adam embeddings, norms and biases",
+        "schedule": "cos",
+        "source_sha256": "39ab8101e901015b5bccb55c65fe8b55af3be5f822e005280343ee85dd3b556a",
+        "upstream_url": "https://github.com/marin-community/levanter/blob/main/src/levanter/optim/muonh.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 2048,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 2048
+      },
+      "predicted_tokens": 125829120,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.18086069333016042,
+          "se": 0.00034505418260647076,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.100320521106369,
+          "se": 0.0018976334843218662,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.100090483064605,
+          "se": 0.0013932974733902915,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      },
+      "training_objective": "sample_nll"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 4.108229927718639,
+      "input_tokens": 134217728,
+      "kind": "student",
+      "lr": 0.03,
+      "model_seed": 123,
+      "name": "d8-t125829120-lr0.03-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "component_sha256": {
+          "experiments/DNA/optimization/optim.py": "34a7325eaddff9d8838f803c4a3d5fec0a501c1849535ff1b894edb9bdd5ebfb",
+          "experiments/stability_mega/optim.py": "6f3d9cb769bf64274bcad9637fa8a3552e0e1d09c0f1108f6564863d1b1bd2fc",
+          "optimizers.py": "52500372b248fa36e49b967cebb8f2df11c95eb5ff6e1245e651a5878ad8365f"
+        },
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "implementation": "existing_repo_pytorch_muonh",
+        "momentum": 0.95,
+        "name": "muonh",
+        "nesterov": true,
+        "ns_steps": 5,
+        "routing_convention": "MuonH hidden Linear weights; AdamH lm_head; Adam embeddings, norms and biases",
+        "schedule": "cos",
+        "source_sha256": "39ab8101e901015b5bccb55c65fe8b55af3be5f822e005280343ee85dd3b556a",
+        "upstream_url": "https://github.com/marin-community/levanter/blob/main/src/levanter/optim/muonh.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 2048,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 2048
+      },
+      "predicted_tokens": 125829120,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.1854476552807114,
+          "se": 0.0003586320571310376,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.10490748306529,
+          "se": 0.0018938546561777577,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.10459277652285,
+          "se": 0.0013908555257378188,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      },
+      "training_objective": "sample_nll"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 4.176974643021822,
+      "input_tokens": 134217728,
+      "kind": "student",
+      "lr": 0.1,
+      "model_seed": 123,
+      "name": "d8-t125829120-lr0.1-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "component_sha256": {
+          "experiments/DNA/optimization/optim.py": "34a7325eaddff9d8838f803c4a3d5fec0a501c1849535ff1b894edb9bdd5ebfb",
+          "experiments/stability_mega/optim.py": "6f3d9cb769bf64274bcad9637fa8a3552e0e1d09c0f1108f6564863d1b1bd2fc",
+          "optimizers.py": "52500372b248fa36e49b967cebb8f2df11c95eb5ff6e1245e651a5878ad8365f"
+        },
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "implementation": "existing_repo_pytorch_muonh",
+        "momentum": 0.95,
+        "name": "muonh",
+        "nesterov": true,
+        "ns_steps": 5,
+        "routing_convention": "MuonH hidden Linear weights; AdamH lm_head; Adam embeddings, norms and biases",
+        "schedule": "cos",
+        "source_sha256": "39ab8101e901015b5bccb55c65fe8b55af3be5f822e005280343ee85dd3b556a",
+        "upstream_url": "https://github.com/marin-community/levanter/blob/main/src/levanter/optim/muonh.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 2048,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 2048
+      },
+      "predicted_tokens": 125829120,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.2548365928784193,
+          "se": 0.0004685195624501564,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.174296420488645,
+          "se": 0.001904108753596033,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.173931804053154,
+          "se": 0.0013933905416767635,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      },
+      "training_objective": "sample_nll"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 4.217329248785973,
+      "input_tokens": 268435456,
+      "kind": "student",
+      "lr": 0.001,
+      "model_seed": 123,
+      "name": "d8-t251658240-lr0.001-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "component_sha256": {
+          "experiments/DNA/optimization/optim.py": "34a7325eaddff9d8838f803c4a3d5fec0a501c1849535ff1b894edb9bdd5ebfb",
+          "experiments/stability_mega/optim.py": "6f3d9cb769bf64274bcad9637fa8a3552e0e1d09c0f1108f6564863d1b1bd2fc",
+          "optimizers.py": "52500372b248fa36e49b967cebb8f2df11c95eb5ff6e1245e651a5878ad8365f"
+        },
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "implementation": "existing_repo_pytorch_muonh",
+        "momentum": 0.95,
+        "name": "muonh",
+        "nesterov": true,
+        "ns_steps": 5,
+        "routing_convention": "MuonH hidden Linear weights; AdamH lm_head; Adam embeddings, norms and biases",
+        "schedule": "cos",
+        "source_sha256": "39ab8101e901015b5bccb55c65fe8b55af3be5f822e005280343ee85dd3b556a",
+        "upstream_url": "https://github.com/marin-community/levanter/blob/main/src/levanter/optim/muonh.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 4096,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 4096
+      },
+      "predicted_tokens": 251658240,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.2949245626075765,
+          "se": 0.0005037353265835531,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.214344307361898,
+          "se": 0.0019400521516709133,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.213847790836553,
+          "se": 0.0014103673337523637,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.919419744649531,
+          "se": 0.001823512795303071,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.919673463699837,
+          "se": 0.0026896290623691275,
+          "sequences": 65536
+        }
+      },
+      "training_objective": "sample_nll"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 4.100982170552015,
+      "input_tokens": 268435456,
+      "kind": "student",
+      "lr": 0.003,
+      "model_seed": 123,
+      "name": "d8-t251658240-lr0.003-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "component_sha256": {
+          "experiments/DNA/optimization/optim.py": "34a7325eaddff9d8838f803c4a3d5fec0a501c1849535ff1b894edb9bdd5ebfb",
+          "experiments/stability_mega/optim.py": "6f3d9cb769bf64274bcad9637fa8a3552e0e1d09c0f1108f6564863d1b1bd2fc",
+          "optimizers.py": "52500372b248fa36e49b967cebb8f2df11c95eb5ff6e1245e651a5878ad8365f"
+        },
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "implementation": "existing_repo_pytorch_muonh",
+        "momentum": 0.95,
+        "name": "muonh",
+        "nesterov": true,
+        "ns_steps": 5,
+        "routing_convention": "MuonH hidden Linear weights; AdamH lm_head; Adam embeddings, norms and biases",
+        "schedule": "cos",
+        "source_sha256": "39ab8101e901015b5bccb55c65fe8b55af3be5f822e005280343ee85dd3b556a",
+        "upstream_url": "https://github.com/marin-community/levanter/blob/main/src/levanter/optim/muonh.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 4096,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 4096
+      },
+      "predicted_tokens": 251658240,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.1779815920067449,
+          "se": 0.00033585108369427896,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.097401336173789,
+          "se": 0.0019053932944002815,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.096932094909334,
+          "se": 0.001399628751831552,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.919419744649531,
+          "se": 0.001823512795303071,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.919673463699837,
+          "se": 0.0026896290623691275,
+          "sequences": 65536
+        }
+      },
+      "training_objective": "sample_nll"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 4.053542098030448,
+      "input_tokens": 268435456,
+      "kind": "student",
+      "lr": 0.01,
+      "model_seed": 123,
+      "name": "d8-t251658240-lr0.01-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "component_sha256": {
+          "experiments/DNA/optimization/optim.py": "34a7325eaddff9d8838f803c4a3d5fec0a501c1849535ff1b894edb9bdd5ebfb",
+          "experiments/stability_mega/optim.py": "6f3d9cb769bf64274bcad9637fa8a3552e0e1d09c0f1108f6564863d1b1bd2fc",
+          "optimizers.py": "52500372b248fa36e49b967cebb8f2df11c95eb5ff6e1245e651a5878ad8365f"
+        },
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "implementation": "existing_repo_pytorch_muonh",
+        "momentum": 0.95,
+        "name": "muonh",
+        "nesterov": true,
+        "ns_steps": 5,
+        "routing_convention": "MuonH hidden Linear weights; AdamH lm_head; Adam embeddings, norms and biases",
+        "schedule": "cos",
+        "source_sha256": "39ab8101e901015b5bccb55c65fe8b55af3be5f822e005280343ee85dd3b556a",
+        "upstream_url": "https://github.com/marin-community/levanter/blob/main/src/levanter/optim/muonh.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 4096,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 4096
+      },
+      "predicted_tokens": 251658240,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.13054539360458506,
+          "se": 0.00026251434693533033,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.049965139460255,
+          "se": 0.0018851765598508097,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.049663206666082,
+          "se": 0.0013899678059007198,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.919419744649531,
+          "se": 0.001823512795303071,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.919673463699837,
+          "se": 0.0026896290623691275,
+          "sequences": 65536
+        }
+      },
+      "training_objective": "sample_nll"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 4.067379640415311,
+      "input_tokens": 268435456,
+      "kind": "student",
+      "lr": 0.03,
+      "model_seed": 123,
+      "name": "d8-t251658240-lr0.03-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "component_sha256": {
+          "experiments/DNA/optimization/optim.py": "34a7325eaddff9d8838f803c4a3d5fec0a501c1849535ff1b894edb9bdd5ebfb",
+          "experiments/stability_mega/optim.py": "6f3d9cb769bf64274bcad9637fa8a3552e0e1d09c0f1108f6564863d1b1bd2fc",
+          "optimizers.py": "52500372b248fa36e49b967cebb8f2df11c95eb5ff6e1245e651a5878ad8365f"
+        },
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "implementation": "existing_repo_pytorch_muonh",
+        "momentum": 0.95,
+        "name": "muonh",
+        "nesterov": true,
+        "ns_steps": 5,
+        "routing_convention": "MuonH hidden Linear weights; AdamH lm_head; Adam embeddings, norms and biases",
+        "schedule": "cos",
+        "source_sha256": "39ab8101e901015b5bccb55c65fe8b55af3be5f822e005280343ee85dd3b556a",
+        "upstream_url": "https://github.com/marin-community/levanter/blob/main/src/levanter/optim/muonh.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 4096,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 4096
+      },
+      "predicted_tokens": 251658240,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.14484261014593613,
+          "se": 0.0002915075181737522,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.064262355930623,
+          "se": 0.0018866131578150489,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.063993799566333,
+          "se": 0.001390189085948939,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.919419744649531,
+          "se": 0.001823512795303071,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.919673463699837,
+          "se": 0.0026896290623691275,
+          "sequences": 65536
+        }
+      },
+      "training_objective": "sample_nll"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 4.123513709753752,
+      "input_tokens": 268435456,
+      "kind": "student",
+      "lr": 0.1,
+      "model_seed": 123,
+      "name": "d8-t251658240-lr0.1-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "component_sha256": {
+          "experiments/DNA/optimization/optim.py": "34a7325eaddff9d8838f803c4a3d5fec0a501c1849535ff1b894edb9bdd5ebfb",
+          "experiments/stability_mega/optim.py": "6f3d9cb769bf64274bcad9637fa8a3552e0e1d09c0f1108f6564863d1b1bd2fc",
+          "optimizers.py": "52500372b248fa36e49b967cebb8f2df11c95eb5ff6e1245e651a5878ad8365f"
+        },
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "implementation": "existing_repo_pytorch_muonh",
+        "momentum": 0.95,
+        "name": "muonh",
+        "nesterov": true,
+        "ns_steps": 5,
+        "routing_convention": "MuonH hidden Linear weights; AdamH lm_head; Adam embeddings, norms and biases",
+        "schedule": "cos",
+        "source_sha256": "39ab8101e901015b5bccb55c65fe8b55af3be5f822e005280343ee85dd3b556a",
+        "upstream_url": "https://github.com/marin-community/levanter/blob/main/src/levanter/optim/muonh.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 4096,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 4096
+      },
+      "predicted_tokens": 251658240,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.20129285077490522,
+          "se": 0.0003854673583834677,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.120752678458302,
+          "se": 0.0018979267238582146,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.120329224309444,
+          "se": 0.00139462863411326,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      },
+      "training_objective": "sample_nll"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 4.123889658600092,
+      "input_tokens": 536870912,
+      "kind": "student",
+      "lr": 0.001,
+      "model_seed": 123,
+      "name": "d8-t503316480-lr0.001-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "component_sha256": {
+          "experiments/DNA/optimization/optim.py": "34a7325eaddff9d8838f803c4a3d5fec0a501c1849535ff1b894edb9bdd5ebfb",
+          "experiments/stability_mega/optim.py": "6f3d9cb769bf64274bcad9637fa8a3552e0e1d09c0f1108f6564863d1b1bd2fc",
+          "optimizers.py": "52500372b248fa36e49b967cebb8f2df11c95eb5ff6e1245e651a5878ad8365f"
+        },
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "implementation": "existing_repo_pytorch_muonh",
+        "momentum": 0.95,
+        "name": "muonh",
+        "nesterov": true,
+        "ns_steps": 5,
+        "routing_convention": "MuonH hidden Linear weights; AdamH lm_head; Adam embeddings, norms and biases",
+        "schedule": "cos",
+        "source_sha256": "39ab8101e901015b5bccb55c65fe8b55af3be5f822e005280343ee85dd3b556a",
+        "upstream_url": "https://github.com/marin-community/levanter/blob/main/src/levanter/optim/muonh.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 8192,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 8192
+      },
+      "predicted_tokens": 503316480,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.20071417758263976,
+          "se": 0.00036625434633180573,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.12017400489367,
+          "se": 0.001916113784761711,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.1197540763546385,
+          "se": 0.0014055820610015708,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      },
+      "training_objective": "sample_nll"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 4.045687779784203,
+      "input_tokens": 536870912,
+      "kind": "student",
+      "lr": 0.003,
+      "model_seed": 123,
+      "name": "d8-t503316480-lr0.003-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "component_sha256": {
+          "experiments/DNA/optimization/optim.py": "34a7325eaddff9d8838f803c4a3d5fec0a501c1849535ff1b894edb9bdd5ebfb",
+          "experiments/stability_mega/optim.py": "6f3d9cb769bf64274bcad9637fa8a3552e0e1d09c0f1108f6564863d1b1bd2fc",
+          "optimizers.py": "52500372b248fa36e49b967cebb8f2df11c95eb5ff6e1245e651a5878ad8365f"
+        },
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "implementation": "existing_repo_pytorch_muonh",
+        "momentum": 0.95,
+        "name": "muonh",
+        "nesterov": true,
+        "ns_steps": 5,
+        "routing_convention": "MuonH hidden Linear weights; AdamH lm_head; Adam embeddings, norms and biases",
+        "schedule": "cos",
+        "source_sha256": "39ab8101e901015b5bccb55c65fe8b55af3be5f822e005280343ee85dd3b556a",
+        "upstream_url": "https://github.com/marin-community/levanter/blob/main/src/levanter/optim/muonh.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 8192,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 8192
+      },
+      "predicted_tokens": 503316480,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.12220473357065487,
+          "se": 0.00024522718062280126,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.04166456175426,
+          "se": 0.0018886425978389754,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.041208875499933,
+          "se": 0.0013943920365072616,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      },
+      "training_objective": "sample_nll"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 4.023176446557045,
+      "input_tokens": 536870912,
+      "kind": "student",
+      "lr": 0.01,
+      "model_seed": 123,
+      "name": "d8-t503316480-lr0.01-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "component_sha256": {
+          "experiments/DNA/optimization/optim.py": "34a7325eaddff9d8838f803c4a3d5fec0a501c1849535ff1b894edb9bdd5ebfb",
+          "experiments/stability_mega/optim.py": "6f3d9cb769bf64274bcad9637fa8a3552e0e1d09c0f1108f6564863d1b1bd2fc",
+          "optimizers.py": "52500372b248fa36e49b967cebb8f2df11c95eb5ff6e1245e651a5878ad8365f"
+        },
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "implementation": "existing_repo_pytorch_muonh",
+        "momentum": 0.95,
+        "name": "muonh",
+        "nesterov": true,
+        "ns_steps": 5,
+        "routing_convention": "MuonH hidden Linear weights; AdamH lm_head; Adam embeddings, norms and biases",
+        "schedule": "cos",
+        "source_sha256": "39ab8101e901015b5bccb55c65fe8b55af3be5f822e005280343ee85dd3b556a",
+        "upstream_url": "https://github.com/marin-community/levanter/blob/main/src/levanter/optim/muonh.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 8192,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 8192
+      },
+      "predicted_tokens": 503316480,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.10068585609609926,
+          "se": 0.00021031247952627775,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.0201056007317675,
+          "se": 0.0018764827210832123,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.0197845312588925,
+          "se": 0.001387067747778549,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.919419744649531,
+          "se": 0.001823512795303071,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.919673463699837,
+          "se": 0.0026896290623691275,
+          "sequences": 65536
+        }
+      },
+      "training_objective": "sample_nll"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 4.039941947907209,
+      "input_tokens": 536870912,
+      "kind": "student",
+      "lr": 0.03,
+      "model_seed": 123,
+      "name": "d8-t503316480-lr0.03-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "component_sha256": {
+          "experiments/DNA/optimization/optim.py": "34a7325eaddff9d8838f803c4a3d5fec0a501c1849535ff1b894edb9bdd5ebfb",
+          "experiments/stability_mega/optim.py": "6f3d9cb769bf64274bcad9637fa8a3552e0e1d09c0f1108f6564863d1b1bd2fc",
+          "optimizers.py": "52500372b248fa36e49b967cebb8f2df11c95eb5ff6e1245e651a5878ad8365f"
+        },
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "implementation": "existing_repo_pytorch_muonh",
+        "momentum": 0.95,
+        "name": "muonh",
+        "nesterov": true,
+        "ns_steps": 5,
+        "routing_convention": "MuonH hidden Linear weights; AdamH lm_head; Adam embeddings, norms and biases",
+        "schedule": "cos",
+        "source_sha256": "39ab8101e901015b5bccb55c65fe8b55af3be5f822e005280343ee85dd3b556a",
+        "upstream_url": "https://github.com/marin-community/levanter/blob/main/src/levanter/optim/muonh.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 8192,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 8192
+      },
+      "predicted_tokens": 503316480,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.11715160900600097,
+          "se": 0.00024245734027306468,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.0365713541687,
+          "se": 0.0018802572700491282,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.0362113057374245,
+          "se": 0.0013893639920390043,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.919419744649531,
+          "se": 0.001823512795303071,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.919673463699837,
+          "se": 0.0026896290623691275,
+          "sequences": 65536
+        }
+      },
+      "training_objective": "sample_nll"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 4.0842221938073635,
+      "input_tokens": 536870912,
+      "kind": "student",
+      "lr": 0.1,
+      "model_seed": 123,
+      "name": "d8-t503316480-lr0.1-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "component_sha256": {
+          "experiments/DNA/optimization/optim.py": "34a7325eaddff9d8838f803c4a3d5fec0a501c1849535ff1b894edb9bdd5ebfb",
+          "experiments/stability_mega/optim.py": "6f3d9cb769bf64274bcad9637fa8a3552e0e1d09c0f1108f6564863d1b1bd2fc",
+          "optimizers.py": "52500372b248fa36e49b967cebb8f2df11c95eb5ff6e1245e651a5878ad8365f"
+        },
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "implementation": "existing_repo_pytorch_muonh",
+        "momentum": 0.95,
+        "name": "muonh",
+        "nesterov": true,
+        "ns_steps": 5,
+        "routing_convention": "MuonH hidden Linear weights; AdamH lm_head; Adam embeddings, norms and biases",
+        "schedule": "cos",
+        "source_sha256": "39ab8101e901015b5bccb55c65fe8b55af3be5f822e005280343ee85dd3b556a",
+        "upstream_url": "https://github.com/marin-community/levanter/blob/main/src/levanter/optim/muonh.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 8192,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 8192
+      },
+      "predicted_tokens": 503316480,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.16202871254143503,
+          "se": 0.0003229258776856927,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.081488539301063,
+          "se": 0.0018924650520801866,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.081016422283483,
+          "se": 0.0013939267016753948,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      }
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 4.552376549690962,
+      "input_tokens": 67108864,
+      "kind": "student",
+      "lr": 0.001,
+      "model_seed": 123,
+      "name": "d8-t62914560-lr0.001-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "component_sha256": {
+          "experiments/DNA/optimization/optim.py": "34a7325eaddff9d8838f803c4a3d5fec0a501c1849535ff1b894edb9bdd5ebfb",
+          "experiments/stability_mega/optim.py": "6f3d9cb769bf64274bcad9637fa8a3552e0e1d09c0f1108f6564863d1b1bd2fc",
+          "optimizers.py": "52500372b248fa36e49b967cebb8f2df11c95eb5ff6e1245e651a5878ad8365f"
+        },
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "implementation": "existing_repo_pytorch_muonh",
+        "momentum": 0.95,
+        "name": "muonh",
+        "nesterov": true,
+        "ns_steps": 5,
+        "routing_convention": "MuonH hidden Linear weights; AdamH lm_head; Adam embeddings, norms and biases",
+        "schedule": "cos",
+        "source_sha256": "39ab8101e901015b5bccb55c65fe8b55af3be5f822e005280343ee85dd3b556a",
+        "upstream_url": "https://github.com/marin-community/levanter/blob/main/src/levanter/optim/muonh.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 1024,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 1024
+      },
+      "predicted_tokens": 62914560,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.6321602831448558,
+          "se": 0.0009486043360871479,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.551620109471514,
+          "se": 0.002004011898959948,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.550275491186085,
+          "se": 0.0014262860588848468,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      },
+      "training_objective": "sample_nll"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 4.3075218722224236,
+      "input_tokens": 67108864,
+      "kind": "student",
+      "lr": 0.003,
+      "model_seed": 123,
+      "name": "d8-t62914560-lr0.003-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "component_sha256": {
+          "experiments/DNA/optimization/optim.py": "34a7325eaddff9d8838f803c4a3d5fec0a501c1849535ff1b894edb9bdd5ebfb",
+          "experiments/stability_mega/optim.py": "6f3d9cb769bf64274bcad9637fa8a3552e0e1d09c0f1108f6564863d1b1bd2fc",
+          "optimizers.py": "52500372b248fa36e49b967cebb8f2df11c95eb5ff6e1245e651a5878ad8365f"
+        },
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "implementation": "existing_repo_pytorch_muonh",
+        "momentum": 0.95,
+        "name": "muonh",
+        "nesterov": true,
+        "ns_steps": 5,
+        "routing_convention": "MuonH hidden Linear weights; AdamH lm_head; Adam embeddings, norms and biases",
+        "schedule": "cos",
+        "source_sha256": "39ab8101e901015b5bccb55c65fe8b55af3be5f822e005280343ee85dd3b556a",
+        "upstream_url": "https://github.com/marin-community/levanter/blob/main/src/levanter/optim/muonh.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 1024,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 1024
+      },
+      "predicted_tokens": 62914560,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.38595611519858153,
+          "se": 0.000638634016708164,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.305415940883904,
+          "se": 0.0019517874642758315,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.304340237091537,
+          "se": 0.001409581466542664,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      },
+      "training_objective": "sample_nll"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 4.185777883976698,
+      "input_tokens": 67108864,
+      "kind": "student",
+      "lr": 0.01,
+      "model_seed": 123,
+      "name": "d8-t62914560-lr0.01-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "component_sha256": {
+          "experiments/DNA/optimization/optim.py": "34a7325eaddff9d8838f803c4a3d5fec0a501c1849535ff1b894edb9bdd5ebfb",
+          "experiments/stability_mega/optim.py": "6f3d9cb769bf64274bcad9637fa8a3552e0e1d09c0f1108f6564863d1b1bd2fc",
+          "optimizers.py": "52500372b248fa36e49b967cebb8f2df11c95eb5ff6e1245e651a5878ad8365f"
+        },
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "implementation": "existing_repo_pytorch_muonh",
+        "momentum": 0.95,
+        "name": "muonh",
+        "nesterov": true,
+        "ns_steps": 5,
+        "routing_convention": "MuonH hidden Linear weights; AdamH lm_head; Adam embeddings, norms and biases",
+        "schedule": "cos",
+        "source_sha256": "39ab8101e901015b5bccb55c65fe8b55af3be5f822e005280343ee85dd3b556a",
+        "upstream_url": "https://github.com/marin-community/levanter/blob/main/src/levanter/optim/muonh.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 1024,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 1024
+      },
+      "predicted_tokens": 62914560,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.26316215119568653,
+          "se": 0.0004712556915932968,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.182621114372523,
+          "se": 0.001915037631511787,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.182233799317601,
+          "se": 0.0013978350062929543,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194589633243595,
+          "se": 0.001823511860120018,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196795589823523,
+          "se": 0.002689568479609554,
+          "sequences": 65536
+        }
+      },
+      "training_objective": "sample_nll"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 4.170061096549034,
+      "input_tokens": 67108864,
+      "kind": "student",
+      "lr": 0.03,
+      "model_seed": 123,
+      "name": "d8-t62914560-lr0.03-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "component_sha256": {
+          "experiments/DNA/optimization/optim.py": "34a7325eaddff9d8838f803c4a3d5fec0a501c1849535ff1b894edb9bdd5ebfb",
+          "experiments/stability_mega/optim.py": "6f3d9cb769bf64274bcad9637fa8a3552e0e1d09c0f1108f6564863d1b1bd2fc",
+          "optimizers.py": "52500372b248fa36e49b967cebb8f2df11c95eb5ff6e1245e651a5878ad8365f"
+        },
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "implementation": "existing_repo_pytorch_muonh",
+        "momentum": 0.95,
+        "name": "muonh",
+        "nesterov": true,
+        "ns_steps": 5,
+        "routing_convention": "MuonH hidden Linear weights; AdamH lm_head; Adam embeddings, norms and biases",
+        "schedule": "cos",
+        "source_sha256": "39ab8101e901015b5bccb55c65fe8b55af3be5f822e005280343ee85dd3b556a",
+        "upstream_url": "https://github.com/marin-community/levanter/blob/main/src/levanter/optim/muonh.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 1024,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 1024
+      },
+      "predicted_tokens": 62914560,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.2477273122950976,
+          "se": 0.0004539554272214294,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.167186275672066,
+          "se": 0.0019042106646961967,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.1664481788220655,
+          "se": 0.0013915511692948583,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194589633243595,
+          "se": 0.001823511860120018,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196795589823523,
+          "se": 0.002689568479609554,
+          "sequences": 65536
+        }
+      },
+      "training_objective": "sample_nll"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 4.243790213018656,
+      "input_tokens": 67108864,
+      "kind": "student",
+      "lr": 0.1,
+      "model_seed": 123,
+      "name": "d8-t62914560-lr0.1-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "adam_lr_ratio": 0.10412698412698412,
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "component_sha256": {
+          "experiments/DNA/optimization/optim.py": "34a7325eaddff9d8838f803c4a3d5fec0a501c1849535ff1b894edb9bdd5ebfb",
+          "experiments/stability_mega/optim.py": "6f3d9cb769bf64274bcad9637fa8a3552e0e1d09c0f1108f6564863d1b1bd2fc",
+          "optimizers.py": "52500372b248fa36e49b967cebb8f2df11c95eb5ff6e1245e651a5878ad8365f"
+        },
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "implementation": "existing_repo_pytorch_muonh",
+        "momentum": 0.95,
+        "name": "muonh",
+        "nesterov": true,
+        "ns_steps": 5,
+        "routing_convention": "MuonH hidden Linear weights; AdamH lm_head; Adam embeddings, norms and biases",
+        "schedule": "cos",
+        "source_sha256": "39ab8101e901015b5bccb55c65fe8b55af3be5f822e005280343ee85dd3b556a",
+        "upstream_url": "https://github.com/marin-community/levanter/blob/main/src/levanter/optim/muonh.py",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.0
+      },
+      "outcome": {
+        "completed_steps": 1024,
+        "interrupted": false,
+        "nonfinite": false,
+        "total_steps": 1024
+      },
+      "predicted_tokens": 62914560,
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.32226289969872823,
+          "se": 0.0005686128527972322,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.241721863075327,
+          "se": 0.00191602097616455,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.240646850960047,
+          "se": 0.0013950110724040374,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194589633243595,
+          "se": 0.001823511860120018,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196795589823523,
+          "se": 0.002689568479609554,
+          "sequences": 65536
+        }
+      },
+      "training_objective": "sample_nll"
+    }
+  ],
+  "snapshot_note": "Only completed, evaluated cells. Active teacher-start ablation is a partial snapshot.",
+  "source_variant": "muonh"
+}

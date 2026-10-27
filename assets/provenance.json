@@ -1,0 +1,12 @@
+{
+  "note": "Standalone extraction; original experiment metadata is preserved in results. Native decoder, logit objective, and assignment-2 AdamH source are copied verbatim.",
+  "original_initializer_source_sha256": {
+    "configs.py": "630476feabb91084f530cd15bcf5c1c12b64b6784fb1ddc19c57b622c34907a8",
+    "distribution.py": "f09f1a30b63d4404d82510dfcb649ad9ff1692c9156426a98a4b2c090a9eb102",
+    "utils.py": "564de5a3c4c077a46d0f52eb36e5eb5b7711857d7ec8301284b65f832655b620"
+  },
+  "original_teacher_snapshot": "ab2b8102f49972651dcf185523f52030b0124b18",
+  "seed_everything_ast_sha256": "cd2dd9377dcb73783a0e0c400e2f24617467651fe4cc824e0a810a48f269ecf9",
+  "source_commit": "1b9f1b4",
+  "source_repository": "https://github.com/kothasuhas/hard_dl"
+}
