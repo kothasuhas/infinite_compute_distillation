@@ -50,6 +50,23 @@ class DownloadTest(unittest.TestCase):
             fetch(self.manifest, self.root / 'work', ['tune'], downloader=corrupt)
         self.assertFalse((self.root / 'work/data/true_target/samples_tune').exists())
 
+    def test_dclm_and_samples_coexist_without_repacking(self):
+        work = self.root / 'work'
+        fetch(self.manifest, work, ['tune'], downloader=self.download)
+        prefix = 'dclm_validation'
+        original = self.manifest['files']['samples_tune/tokens.bin']
+        metadata = dict(predicted_tokens=15, num_sequences=1, context_length=16, sha256=original['sha256'])
+        content = json.dumps(metadata).encode()
+        (self.source / 'metadata.json').write_bytes(content)
+        manifest = dict(repo_id='example/data', revision='pinned-dclm', directory_prefix='dclm',
+                        download_directory='teacher_dclm_ctx16_v1', files={
+                            prefix+'/tokens.bin': original,
+                            prefix+'/metadata.json': dict(bytes=len(content), sha256=hashlib.sha256(content).hexdigest())})
+        destination = fetch(manifest, work, ['validation'], downloader=self.download)
+        self.assertEqual((destination / prefix / 'tokens.bin').read_bytes(), bytes(range(32)))
+        self.assertEqual((destination / 'samples_tune/tokens.bin').read_bytes(), bytes(range(32)))
+        fetch(manifest, work, ['validation'], verify_only=True)
+
     def test_existing_data_is_never_replaced(self):
         destination = self.root / 'work/data/true_target/samples_tune'
         destination.mkdir(parents=True)

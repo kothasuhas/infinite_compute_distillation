@@ -113,12 +113,18 @@ The launchers preserve readable function calls and generated `.py` / `.sbatch` f
 
 ## Rebuild the DCLM teacher (optional)
 
-To retrain instead of fetching the exact original teacher, provide the original tokenized 1024-token DCLM rows through `ICD_DCLM_ARROW_DIR` or `ICD_DCLM_DATASET` (default source is documented in `settings.py`; access may require HF authentication). Rows must use the same 4096-token tokenizer and start with BOS=1. The preparation script removes each original BOS, concatenates disjoint payloads, then packs BOS + 15 tokens without repetition. It can stream the needed prefix from Hugging Face if local Arrow files are unavailable.
+The exact prepared context-16 DCLM train and validation arrays used by the original teacher are public in the [same HF dataset](https://huggingface.co/datasets/kothasuhas/infinite_compute_distillation/tree/main). They contain **614,400,000 training payload tokens** and **983,040 validation payload tokens**, using about **1.31 GB**. Their binary hashes match those recorded in the frozen teacher manifest. The original row order, BOS packing, and token IDs are preserved.
+
+Use a fresh work directory without an installed frozen teacher, then:
 
 ```bash
-uv run --frozen --extra train python -m experiments.true_target.data
+uv run --frozen --extra data python -m scripts.fetch_data --dataset dclm
 uv run --frozen --extra train python -m scripts.train_one --method teacher --lr 0.003
 ```
+
+This downloads the original `dclm_train` and `dclm_validation` arrays directly into the training layout. It needs no access to the larger source corpus or authentication. [`assets/dclm_data.json`](assets/dclm_data.json) pins the immutable HF revision and all file hashes. Source/packing provenance is retained; local source-cache paths are reduced to portable filenames in the released metadata.
+
+To repack from the larger original 1024-token source instead, configure `ICD_DCLM_ARROW_DIR` or `ICD_DCLM_DATASET` and run `uv run --frozen --extra train python -m experiments.true_target.data`. The preparation removes each source BOS, concatenates disjoint payloads, and packs BOS + 15 tokens without repetition. It can read local Arrow files or stream the needed source prefix from HF. Existing prepared splits are reused.
 
 The recipe trains 10,000 updates, batch 4096, seed 42, on 614,400,000 DCLM payload tokens. The trained teacher is frozen only after its validation check passes. Use a fresh `ICD_WORKDIR` for a new target: existing frozen targets are immutable and are never replaced. A newly trained target may differ numerically across GPU/software versions; use the release checkpoint for comparisons to the published plots.
 
@@ -143,6 +149,6 @@ AdamH is copied from DL Alchemy Assignment 2 with its pinned source hash. MuonH 
 
 ## Validation of this standalone extraction
 
-Validated with both a fresh CPU-only `uv sync --frozen` environment and a fresh `--extra train` environment: all 12 completed figures regenerated, the six sweeps recovered their saved LR vertices/KL values and fitted asymptotes, eight portability/reproduction/download tests passed, and all 15 core CPU tests passed with the teacher artifact installed. Native/HF full-prefix FP32 logits matched exactly on CPU. A separate Slurm GPU smoke job completed from this checkout: exact copying of all 75 teacher tensors, native/native held-out control KL 0, eight logit-distillation updates, 32 training teacher forwards, and a frozen teacher. All seven sweep entry points were dry-run without submitting production jobs.
+Validated with both a fresh CPU-only `uv sync --frozen` environment and a fresh `--extra train` environment: all 12 completed figures regenerated, the six sweeps recovered their saved LR vertices/KL values and fitted asymptotes, nine portability/reproduction/download tests passed, and all 15 core CPU tests passed with the teacher artifact installed. Native/HF full-prefix FP32 logits matched exactly on CPU. A separate Slurm GPU smoke job completed from this checkout: exact copying of all 75 teacher tensors, native/native held-out control KL 0, eight logit-distillation updates, 32 training teacher forwards, and a frozen teacher. All seven sweep entry points were dry-run without submitting production jobs.
 
-The exact original teacher-sample train/tune/test arrays are distributed publicly on Hugging Face, separate from the private GitHub code repository. The original DCLM corpus is needed only to rebuild the teacher, not to run student experiments.
+The exact teacher-sample train/tune/test arrays and prepared DCLM teacher-training/validation arrays are public on Hugging Face. Student experiments use the teacher samples; rebuilding the teacher uses the DCLM arrays. Both downloads pin revisions and verify all hashes.

@@ -1,0 +1,43 @@
+{
+  "context_length": 16,
+  "directory_prefix": "dclm",
+  "download_directory": "teacher_dclm_ctx16_v1",
+  "dtype": "uint16 little-endian",
+  "files": {
+    "dclm_train/metadata.json": {
+      "bytes": 9048,
+      "sha256": "30a8a1b6fcf57cc19d08fb59f03796ec8a27ce74ab92210c62683ea7924cd180"
+    },
+    "dclm_train/tokens.bin": {
+      "bytes": 1310720000,
+      "sha256": "87f806f286e06610cc819edd912ca6dba93694bae17a2cc210fbd9a5edfad960"
+    },
+    "dclm_validation/metadata.json": {
+      "bytes": 686,
+      "sha256": "9ba099daf3f0b72db155ee7582c0f7e8770b16feaa351541576cb3c7d2db39a1"
+    },
+    "dclm_validation/tokens.bin": {
+      "bytes": 2097152,
+      "sha256": "6bb9f94781e078e18eb613e97c09b08323b16bea25345b846b05cb31eebabdc0"
+    }
+  },
+  "repo_id": "kothasuhas/infinite_compute_distillation",
+  "repo_type": "dataset",
+  "revision": "ecc0fafad419528709c44dc86e401a3ad869e7dd",
+  "source_repo": "kothasuhas/dclm_tokenized_n12361963_ctx1024_pg_sp4096_eos",
+  "source_revision": "9994b185b1879c0558fc4da52a5f7ff015d0c675",
+  "splits": {
+    "train": {
+      "input_tokens": 655360000,
+      "num_sequences": 40960000,
+      "predicted_tokens": 614400000,
+      "source_rows_consumed": 600587
+    },
+    "validation": {
+      "input_tokens": 1048576,
+      "num_sequences": 65536,
+      "predicted_tokens": 983040,
+      "source_rows_consumed": 961
+    }
+  }
+}
