@@ -2,7 +2,7 @@
 
 How does a small language model approach a fixed target distribution as training compute grows? This repository contains the context-16 d8 distillation experiments, measured LR sweeps, and plotting code extracted from `hard_dl`.
 
-The target is a frozen 34.6M-parameter d8 model trained on DCLM. After it is fixed, student training and evaluation use only its samples or logits. Students have the same architecture as the teacher. The original teacher and all evaluated student checkpoints are public on [Hugging Face](https://huggingface.co/kothasuhas/infinite_compute_distillation), together with the exact tokenizer. Reproducing student experiments does not require DCLM.
+The target is a frozen 34.6M-parameter d8 model trained on DCLM. After it is fixed, students learn from its samples or logits. Students have the same architecture as the teacher. The original teacher and evaluated student checkpoints are public on [Hugging Face](https://huggingface.co/kothasuhas/infinite_compute_distillation), together with the exact tokenizer. The original sweeps use teacher-sampled inputs; the DCLM-input logit ablation labels the original teacher-training data with teacher probabilities. Evaluation uses the same independent teacher samples for both.
 
 ## Reproduce all completed figures on a CPU
 
@@ -97,6 +97,27 @@ All machine-specific configuration is in [`settings.py`](settings.py), with an [
 
    Plotting defaults to requiring the full sweep. `--allow-partial` explicitly labels incomplete results and never supplies missing measurements.
 
+## DCLM-input logit distillation
+
+`adamw_logits_dclm_seed42` changes the training prefixes from teacher samples to the exact original DCLM teacher-training set. The frozen teacher supplies full-vocabulary probability targets at every position; DCLM hard labels are unused. Architecture, seed 42, AdamW, batch 4096, five horizons, LR grid/expansions, and LR interpolation match `adamw_logits_seed42`.
+
+```bash
+uv run --frozen --extra data python -m scripts.fetch_teacher
+uv run --frozen --extra data python -m scripts.fetch_data --dataset dclm --splits train
+uv run --frozen --extra data python -m scripts.fetch_data --splits tune test
+# Preview the 25 cells; add --submit after configuring your Slurm environment.
+uv run --frozen --extra train python -m scripts.sweep --method adamw_logits_dclm_seed42
+```
+
+The longest horizon presents 1,006,632,960 training tokens by cycling the original 614,400,000-token DCLM set from row zero. Its x-axis counts token presentations; unique-token and repeated-row counts are recorded separately. Shorter horizons use contiguous prefixes without repetition. Tune selection and independent test KL use exactly the same teacher-sample splits as the original sweep. KL is the same full-vocabulary `KL(teacher || student)` averaged over held-out teacher prefixes, on a linear vertical axis.
+
+The pipeline gates training on an eight-update GPU check, retries incomplete cells, expands boundary LR minima at most twice, and automatically exports results and generates `plots/adamw_logits_dclm_seed42/{scaling,lr_sweep}.png`. These are pending experiments and are excluded from `plot_all` until a completed result bundle is available. To regenerate the completed plots:
+
+```bash
+uv run --frozen --extra train python -m scripts.export_results --method adamw_logits_dclm_seed42
+uv run --frozen python -m scripts.plot_adamw_logits_dclm_seed42
+```
+
 ## Download evaluated student models
 
 The [public model repository](https://huggingface.co/kothasuhas/infinite_compute_distillation) contains the teacher at its root and every fully evaluated finite student checkpoint available at the publication snapshot. Students are organized under `students/<method>/<run>/`, including all measured LRs and horizons. Each includes its original weights/config, matching tokenizer, and measured evaluation metadata.
@@ -184,6 +205,6 @@ AdamH is copied from DL Alchemy Assignment 2 with its pinned source hash. MuonH 
 
 Validated with both a fresh CPU-only `uv sync --frozen` environment and a fresh `--extra train` environment: all 12 completed figures regenerated, the six sweeps recovered their saved LR vertices/KL values and fitted asymptotes, 13 portability/reproduction/download/tokenizer tests passed, and all 15 core CPU tests passed with the anonymously downloaded public teacher artifact installed. Native/HF full-prefix FP32 logits matched exactly on CPU. A separate Slurm GPU smoke job completed from this checkout: exact copying of all 75 teacher tensors, native/native held-out control KL 0, eight logit-distillation updates, 32 training teacher forwards, and a frozen teacher. All seven sweep entry points were dry-run without submitting production jobs.
 
-The exact teacher-sample train/tune/test arrays and prepared DCLM teacher-training/validation arrays are public on Hugging Face. Student experiments use the teacher samples; rebuilding the teacher uses the DCLM arrays. Both downloads pin revisions and verify all hashes.
+The exact teacher-sample train/tune/test arrays and prepared DCLM teacher-training/validation arrays are public on Hugging Face. The original student sweeps use teacher samples; the DCLM-input ablation and rebuilding the teacher use the DCLM arrays. Both downloads pin revisions and verify all hashes.
 
 The public model snapshot contains the original teacher and 170 evaluated students. All 1,197 model/tokenizer/metadata files were verified against public HF file hashes. Anonymous teacher and student downloads succeeded, both loaded with standard transformers classes, and the downloaded student's FP32 logits matched the native decoder exactly on CPU.

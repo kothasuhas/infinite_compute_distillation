@@ -64,7 +64,14 @@ def student_id(tokens, lr, student_seed=STUDENT_SEED):
 
 
 def experiment_variant(optimizer_name="adamw", batch_size=BATCH, student_seed=STUDENT_SEED, objective="sample_nll",
-                       initialization="random"):
+                       initialization="random", training_source="teacher_samples"):
+    if training_source == "dclm":
+        if (optimizer_name, batch_size, student_seed, objective, initialization) != (
+                "adamw", BATCH, TARGET_SEED, "teacher_cross_entropy", "random"):
+            raise ValueError("DCLM-input distillation requires AdamW, batch 4096, seed 42, and random initialization")
+        return "adamw_logits_dclm_seed42"
+    if training_source != "teacher_samples":
+        raise ValueError(f"Unsupported training input source: {training_source}")
     if initialization == "teacher_checkpoint":
         if (optimizer_name, batch_size, student_seed) != ("adamw", BATCH, TARGET_SEED):
             raise ValueError("Teacher-checkpoint ablation requires AdamW, batch 4096, RNG seed 42")
@@ -92,8 +99,8 @@ def experiment_variant(optimizer_name="adamw", batch_size=BATCH, student_seed=ST
 
 
 def experiment_learning_rates(optimizer_name="adamw", batch_size=BATCH, student_seed=STUDENT_SEED, objective="sample_nll",
-                              initialization="random"):
-    variant = experiment_variant(optimizer_name, batch_size, student_seed, objective, initialization)
+                              initialization="random", training_source="teacher_samples"):
+    variant = experiment_variant(optimizer_name, batch_size, student_seed, objective, initialization, training_source)
     if variant == "muonh":
         return MUONH_LEARNING_RATES
     return QUARTER_BATCH_LEARNING_RATES if variant == "adamw_bs1024" else LEARNING_RATES

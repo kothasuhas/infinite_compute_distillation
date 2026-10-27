@@ -12,11 +12,12 @@ SOURCE_NAME = "dclm_tokenized_n12361963_ctx1024_pg_sp4096_eos"
 
 
 class TokenRows:
-    def __init__(self, path, length=None, order=None):
+    def __init__(self, path, length=None, order=None, repeat=False):
         self.path = Path(path)
         self.metadata = json.loads((self.path / "metadata.json").read_text())
         self.length = self.metadata["num_sequences"] if length is None else int(length)
-        if not 0 < self.length <= self.metadata["num_sequences"]:
+        self.repeat = repeat
+        if self.length <= 0 or (not repeat and self.length > self.metadata["num_sequences"]):
             raise ValueError("Invalid row prefix")
         self.tokens = np.memmap(self.path / "tokens.bin", dtype=np.uint16, mode="c",
                                 shape=(self.metadata["num_sequences"], CONTEXT))
@@ -29,25 +30,29 @@ class TokenRows:
         if isinstance(idx, slice):
             start, stop, step = idx.indices(self.length)
             indices = slice(start, stop, step) if self.order is None else self.order[start:stop:step]
+            if self.repeat:
+                indices = (np.arange(start, stop, step) if self.order is None else indices) % self.metadata["num_sequences"]
         else:
             if idx < 0:
                 idx += self.length
             if not 0 <= idx < self.length:
                 raise IndexError(idx)
             indices = idx if self.order is None else self.order[idx]
+            if self.repeat:
+                indices %= self.metadata["num_sequences"]
         return {"input_ids": self.tokens[indices]}
 
     def select(self, indices):
         if not isinstance(indices, range) or indices.start != 0 or indices.step != 1:
             raise ValueError("Only contiguous prefixes are supported")
-        return TokenRows(self.path, indices.stop, self.order)
+        return TokenRows(self.path, indices.stop, self.order, repeat=self.repeat)
 
     def shuffle(self, seed=None):
         if seed is None:
             return self
         order = np.arange(self.length, dtype=np.int32)
         np.random.default_rng(seed).shuffle(order)
-        return TokenRows(self.path, self.length, order)
+        return TokenRows(self.path, self.length, order, repeat=self.repeat)
 
 
 def source_files(split):

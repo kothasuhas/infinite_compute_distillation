@@ -58,8 +58,8 @@ def snapshot():
 
 
 def variant_snapshot(optimizer_name, batch_size=BATCH, student_seed=STUDENT_SEED, objective="sample_nll",
-                     initialization="random"):
-    variant = experiment_variant(optimizer_name, batch_size, student_seed, objective, initialization)
+                     initialization="random", training_source="teacher_samples"):
+    variant = experiment_variant(optimizer_name, batch_size, student_seed, objective, initialization, training_source)
     output = RESULTS / variant
     students = [read(p) for p in output.glob(f"d8-t*-lr*-seed{student_seed}.json")]
     required = read(output / "required.json") or (read(output / "pipeline.json") or {}).get("required", [])
@@ -78,6 +78,7 @@ def variant_snapshot(optimizer_name, batch_size=BATCH, student_seed=STUDENT_SEED
                                  target_sample_val_loss=row.get("target_sample_val_loss")))
     out = dict(optimizer=optimizer_name, batch_size=batch_size, student_seed=student_seed,
                training_objective=objective,
+               training_source=training_source,
                student_initialization=initialization,
                verification=read(output / "verification.json"),
                student_cells=dict(required=len(required),
@@ -112,7 +113,8 @@ if __name__ == "__main__":
     parser.add_argument("--student-seed", type=int, default=STUDENT_SEED)
     parser.add_argument("--objective", choices=["sample_nll", "teacher_cross_entropy"], default="sample_nll")
     parser.add_argument("--initialization", choices=["random", "teacher_checkpoint"], default="random")
+    parser.add_argument("--training-source", choices=["teacher_samples", "dclm"], default="teacher_samples")
     args = parser.parse_args()
-    variant = experiment_variant(args.optimizer, args.batch_size, args.student_seed, args.objective, args.initialization)
-    print(json.dumps(variant_snapshot(args.optimizer, args.batch_size, args.student_seed, args.objective, args.initialization)
+    variant = experiment_variant(args.optimizer, args.batch_size, args.student_seed, args.objective, args.initialization, args.training_source)
+    print(json.dumps(variant_snapshot(args.optimizer, args.batch_size, args.student_seed, args.objective, args.initialization, args.training_source)
                      if variant else snapshot(), indent=2))

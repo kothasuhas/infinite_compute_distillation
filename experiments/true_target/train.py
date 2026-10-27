@@ -23,14 +23,15 @@ def nll(model, rows):
 
 
 def train_model(kind, tokens=None, lr=TARGET_LR, debug=False, optimizer_name="adamw", batch_size=BATCH,
-                student_seed=STUDENT_SEED, objective="sample_nll", initialization="random"):
+                student_seed=STUDENT_SEED, objective="sample_nll", initialization="random",
+                training_source="teacher_samples"):
     is_target = kind == "target"
-    variant = experiment_variant(optimizer_name, batch_size, student_seed, objective, initialization)
+    variant = experiment_variant(optimizer_name, batch_size, student_seed, objective, initialization, training_source)
     if is_target and variant:
         raise ValueError("The true target is fixed; optimizer variants apply only to students")
     output = RESULTS / variant if variant else RESULTS
     num_micro_batches = batch_size // 1024
-    matched_initialization = variant in {"adamw_seed42", "adamw_logits_seed42"}
+    matched_initialization = variant in {"adamw_seed42", "adamw_logits_seed42", "adamw_logits_dclm_seed42"}
     teacher_start = initialization == "teacher_checkpoint"
     training_loss_fn = None
     objective_info = None
@@ -59,15 +60,18 @@ def train_model(kind, tokens=None, lr=TARGET_LR, debug=False, optimizer_name="ad
         return manifest
     target = None if is_target else frozen_manifest()
     if not is_target:
-        meta = json.loads((DATA / "samples_train" / "metadata.json").read_text())
-        assert meta["target_sha256"] == target["sha256"]
         if tokens not in HORIZONS and not debug:
             raise ValueError(tokens)
     count = TARGET_ROWS if is_target else tokens // PAYLOAD
     if debug:
         count = batch_size * 8
     assert count % batch_size == 0
-    dataset = TokenRows(DATA / ("dclm_train" if is_target else "samples_train"), count)
+    input_provenance = None
+    if is_target:
+        dataset = TokenRows(DATA / "dclm_train", count)
+    else:
+        from experiments.true_target.training_data import student_training_data
+        dataset, input_provenance = student_training_data(count, training_source, target)
     validation = TokenRows(DATA / ("dclm_validation" if is_target else "samples_tune"), 4096)
     name = (f"{'target' if is_target else 'student'}-debug" if debug
             else ("target-v1" if is_target else student_id(tokens, lr, student_seed)))
@@ -83,6 +87,10 @@ def train_model(kind, tokens=None, lr=TARGET_LR, debug=False, optimizer_name="ad
                 raise RuntimeError("Training objective mismatch in cached result")
             if result.get("student_initialization", "random") != initialization:
                 raise RuntimeError("Student initialization mismatch in cached result")
+            if result.get("training_source", "teacher_samples") != training_source:
+                raise RuntimeError("Training input distribution mismatch in cached result")
+            if training_source == "dclm" and result.get("training_data") != input_provenance:
+                raise RuntimeError("DCLM training data changed in cached result")
             if objective_info is not None and result.get("distillation") != objective_info:
                 raise RuntimeError("Logit distillation implementation changed in cached result")
             if optimizer_name in {"adamh", "muonh"} and result.get("optimizer") != optimizer_info:
@@ -121,6 +129,7 @@ def train_model(kind, tokens=None, lr=TARGET_LR, debug=False, optimizer_name="ad
         record = dict(step=step, input_tokens=step * batch_size * CONTEXT,
                       predicted_tokens=step * batch_size * PAYLOAD,
                       training_objective=objective,
+                      training_source="dclm" if is_target else training_source,
                       validation_distribution="dclm" if is_target else "true_target_samples",
                       validation_sequences=len(validation), **stats)
         history.append(record)
@@ -185,6 +194,7 @@ def train_model(kind, tokens=None, lr=TARGET_LR, debug=False, optimizer_name="ad
         if not is_target and outcome.get("nonfinite"):
             result = dict(name=name, kind=kind, lr=lr, model_seed=student_seed,
                           optimizer=optimizer_info, training_objective=objective, student_initialization=initialization,
+                          training_source=training_source, training_data=input_provenance,
                           batch_size=batch_size, num_micro_batches=num_micro_batches,
                           input_tokens=count * CONTEXT, predicted_tokens=count * PAYLOAD,
                           complete=True, divergent=True, final_validation_nll=None,
@@ -206,6 +216,7 @@ def train_model(kind, tokens=None, lr=TARGET_LR, debug=False, optimizer_name="ad
     loss = nll(dist, full_validation)
     result = dict(name=name, kind=kind, lr=lr, model_seed=TARGET_SEED if is_target else student_seed,
                   optimizer=optimizer_info, training_objective=objective, student_initialization=initialization,
+                  training_source="dclm" if is_target else training_source, training_data=input_provenance,
                   batch_size=batch_size, num_micro_batches=num_micro_batches,
                   input_tokens=count * CONTEXT, predicted_tokens=count * PAYLOAD,
                   final_validation_nll=loss, model_path=str(dist.path), complete=True,

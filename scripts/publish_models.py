@@ -14,7 +14,7 @@ from scripts.artifact_utils import digest
 from settings import REPO, WORKDIR
 
 METHODS = ['adamw_seed123', 'adamh', 'adamw_bs1024', 'muonh', 'adamw_seed42',
-           'adamw_logits_seed42', 'adamw_logits_from_teacher']
+           'adamw_logits_seed42', 'adamw_logits_from_teacher', 'adamw_logits_dclm_seed42']
 TOKENIZER_REPO = 'Ryukijano/parameter-golf-sp4096'
 TOKENIZER_REVISION = '23dbd5ab0fcc1edfd25eedf1ae9d41a5d8b6b233'
 TOKENIZER_SHA256 = '85bf00b61e6af7f157820c2b259603f7a3d9908916573177bb511929f725836a'
@@ -111,7 +111,8 @@ def prepare(workdir, repo_id, staging):
             metrics = {key: row[key] for key in [
                 'name', 'lr', 'model_seed', 'optimizer', 'training_objective', 'student_initialization',
                 'batch_size', 'num_micro_batches', 'predicted_tokens', 'input_tokens',
-                'final_validation_nll', 'complete', 'test', 'target_sha256', 'distillation'] if key in row}
+                'final_validation_nll', 'complete', 'test', 'target_sha256', 'distillation',
+                'training_source', 'training_data'] if key in row}
             metrics_path = staging / 'metadata' / method / row['name'] / 'metrics.json'
             metrics_path.parent.mkdir(parents=True, exist_ok=True)
             metrics_path.write_text(json.dumps(metrics, indent=2, sort_keys=True)+'\n')

@@ -8,7 +8,7 @@ The original teacher used seed 42 and 10,000 AdamW updates at peak LR 0.003, bat
 
 Teacher weights SHA256: `1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe`.
 
-After freezing the target, all student data comes from it. Unconditional generation starts every row at BOS=1 and takes exactly 15 categorical draws. EOS=2 is an ordinary draw; no filtering, prompting, early stopping, or temperature adjustment is applied. Generation uses the native PyTorch decoder and a KV-cache loop, with independent RNG seeds for train/tune/test. There is no vLLM or HF generation.
+For the original sweeps, all student data comes from the frozen target. Unconditional generation starts every row at BOS=1 and takes exactly 15 categorical draws. EOS=2 is an ordinary draw; no filtering, prompting, early stopping, or temperature adjustment is applied. Generation uses the native PyTorch decoder and a KV-cache loop, with independent RNG seeds for train/tune/test. There is no vLLM or HF generation. The DCLM-input ablation described below replaces only the training prefixes.
 
 ## Sweeps
 
@@ -21,6 +21,7 @@ After freezing the target, all student data comes from it. Unconditional generat
 | AdamW matched seed | 42 | 4096 | Sample NLL | Teacher's original random-seed recipe |
 | AdamW logits | 42 | 4096 | Full teacher cross-entropy, temperature 1 | Teacher's original random-seed recipe |
 | AdamW from teacher | 42 | 4096 | Full teacher cross-entropy, temperature 1 | Exact trained teacher, fresh optimizer |
+| AdamW logits on DCLM | 42 | 4096 | Full teacher cross-entropy on original DCLM prefixes, temperature 1 | Teacher's original random-seed recipe |
 
 The five payload-token horizons are 62,914,560; 125,829,120; 251,658,240; 503,316,480; and 1,006,632,960. At batch 4096 these are 1024, 2048, 4096, 8192, and 16384 updates. Quarter-batch runs use four times as many updates at each horizon. Each horizon consumes the same prefix of the teacher-sample stream.
 
@@ -39,6 +40,12 @@ The teacher and student both use the native implementation for final KL. Reporte
 At each horizon, fit a quadratic to tune NLL versus log LR through the best measured LR and its immediate neighbors. Accept the vertex only for a convex fit lying strictly inside the bracket. Evaluate separate test-NLL and KL quadratics at that same tune-selected LR. A boundary/invalid fit retains its measured value and explicit selection status; there is no extrapolation beyond the observed LR bracket. Interpolated points estimate an untrained intermediate LR configuration.
 
 The displayed scaling curve is `KL(D) = a / (D / 1e8)^beta + c`, with a freely fitted nonnegative KL asymptote `c`. It is a finite-horizon, single-seed estimate, not a measured infinite-compute limit. KL remains on a linear vertical axis. No fixed entropy-floor fit, non-KL scaling panel, or separate best-measured-LR overlay is displayed.
+
+## Original-DCLM input ablation
+
+`adamw_logits_dclm_seed42` uses the exact prepared `dclm_train` array whose SHA256 is recorded in the frozen teacher manifest. It keeps the same architecture, random seed 42, optimizer, batch/microbatch sizes, horizons, LR grid, boundary expansion policy, and temperature-one full-vocabulary teacher cross-entropy as `adamw_logits_seed42`. DCLM hard next-token labels are unused. The teacher is frozen and labels all 15 next-token positions on the DCLM prefixes.
+
+The first four horizons consume contiguous prefixes of the original training set. The 1,006,632,960-token horizon cycles the 614,400,000-token set in its original row order, so it contains 614,400,000 unique payload tokens and 392,232,960 repeated token presentations. This x-axis is training-token presentations, not fresh teacher samples. No DCLM validation or test loss selects LR or enters the scaling law: the original independent teacher-sample tune and test arrays and the conditional KL formula above remain unchanged. The plotted LR interpolation and KL fit use the shared analysis code.
 
 ## Exact teacher-start ablation
 

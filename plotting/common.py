@@ -24,8 +24,10 @@ METHODS = {
     "adamw_seed42": "AdamW, batch 4096, seed 42",
     "adamw_logits_seed42": "AdamW logit distillation, batch 4096, seed 42",
     "adamw_logits_from_teacher": "AdamW logit distillation from trained teacher, batch 4096",
+    "adamw_logits_dclm_seed42": "AdamW logit distillation on DCLM, batch 4096, seed 42",
 }
-COMPLETED_METHODS = list(METHODS)[:-1]
+COMPLETED_METHODS = [method for method in METHODS
+                     if method not in {'adamw_logits_from_teacher', 'adamw_logits_dclm_seed42'}]
 
 
 def setup_style():
@@ -66,7 +68,7 @@ class PowerScalingLaw:
         a, b, c = self.parameters
         return f"$L_\\infty={self.asymptote:.4f},\\ \\beta={b:.2f}$"
 
-def plot_lr_sweeps(ax, results, interpolated):
+def plot_lr_sweeps(ax, results, interpolated, training_label="Fresh target tokens"):
     estimates_by_tokens = {r["predicted_tokens"]: r for r in interpolated}
     for color, tokens in zip(COLORS, HORIZONS):
         group = sorted([r for r in results if r["predicted_tokens"] == tokens], key=lambda r: r["lr"])
@@ -87,7 +89,7 @@ def plot_lr_sweeps(ax, results, interpolated):
     ax.set_xlabel("Peak learning rate")
     ax.set_ylabel("Target-sample validation loss (nats / token)")
     ax.grid(True, ls=":", alpha=.3)
-    ax.legend(title="Fresh target tokens", fontsize=9)
+    ax.legend(title=training_label, fontsize=9)
     ax.set_title("Local quadratic fits in log learning rate")
 
 
@@ -104,6 +106,9 @@ def load_results(method, results_dir=None, allow_partial=False):
         raise RuntimeError(f'No evaluated finite runs for {method}')
     hashes = [r['target_sha256'] for r in rows]
     assert all(h == hashes[0] for h in hashes), 'Mixed teacher checkpoints'
+    assert all(r['test']['distribution'] == 'true_target_samples' for r in rows), 'KL must use held-out teacher samples'
+    if method == 'adamw_logits_dclm_seed42':
+        assert all(r.get('training_source') == 'dclm' for r in rows), 'Mixed training input sources'
     estimates = [interpolate_lr([r for r in rows if r['predicted_tokens'] == horizon])
                  for horizon in HORIZONS if any(r['predicted_tokens'] == horizon for r in rows)]
     return bundle, rows, estimates
@@ -113,6 +118,8 @@ def make_plots(method, results_dir=None, output_dir=None, allow_partial=False):
     setup_style()
     bundle, rows, estimates = load_results(method, results_dir, allow_partial)
     teacher_start = method.endswith('from_teacher')
+    dclm_inputs = method == 'adamw_logits_dclm_seed42'
+    training_label = 'DCLM training-token presentations' if dclm_inputs else 'Fresh target tokens'
     partial = len(estimates) != len(HORIZONS) or bool(set(map(tuple, bundle.get('required', []))) -
         {(r['predicted_tokens'], r['lr']) for r in bundle['runs'] if r.get('complete')})
     xs = np.asarray([r['predicted_tokens'] for r in estimates])
@@ -121,7 +128,7 @@ def make_plots(method, results_dir=None, output_dir=None, allow_partial=False):
     output = Path(output_dir or REPO / 'plots') / method
     output.mkdir(parents=True, exist_ok=True)
     fig, axes = plt.subplots(1, 2, figsize=(12, 5.3))
-    plot_lr_sweeps(axes[0], rows, estimates)
+    plot_lr_sweeps(axes[0], rows, estimates, training_label)
     ax = axes[1]
     ax.scatter([r['predicted_tokens'] for r in rows], [r['test']['conditional_kl']['mean'] for r in rows],
                color=PURPLE, alpha=.18, s=35, label='All measured LRs')
@@ -136,7 +143,8 @@ def make_plots(method, results_dir=None, output_dir=None, allow_partial=False):
     ax.set_xticks(ticks, [f'{t/1e6:.1f}M' if t < 1e9 else f'{t/1e9:.2f}B' for t in ticks])
     ax.xaxis.set_minor_formatter(NullFormatter())
     ax.set_ylim(bottom=0)
-    ax.set_xlabel('Fresh target-sample training tokens, $D$')
+    ax.set_xlabel('DCLM training-token presentations, $D$' if dclm_inputs
+                  else 'Fresh target-sample training tokens, $D$')
     ax.set_ylabel('Conditional KL to true target (nats / token)')
     ax.set_title('KL after teacher initialization' if teacher_start else 'Conditional KL vs. training tokens')
     ax.grid(True, linestyle=':', alpha=.3)
@@ -144,11 +152,14 @@ def make_plots(method, results_dir=None, output_dir=None, allow_partial=False):
     fig.suptitle('d8, context 16: '+METHODS[method]+(' — partial' if partial else ''))
     if teacher_start:
         fig.text(.5, .01, 'Unchanged-teacher KL = 0. Positive-LR drift; no asymptotic recovery fit.', ha='center', fontsize=9)
-    fig.tight_layout(rect=(0, .04 if teacher_start else 0, 1, 1))
+    if dclm_inputs:
+        fig.text(.5, .01, 'Train: original DCLM (cycled beyond 614.4M tokens). Evaluate: independent teacher samples.',
+                 ha='center', fontsize=9)
+    fig.tight_layout(rect=(0, .04 if teacher_start or dclm_inputs else 0, 1, 1))
     fig.savefig(output / 'scaling.png', dpi=300, bbox_inches='tight')
     plt.close(fig)
     fig, ax = plt.subplots(figsize=(6, 4.7))
-    plot_lr_sweeps(ax, rows, estimates)
+    plot_lr_sweeps(ax, rows, estimates, training_label)
     fig.tight_layout()
     fig.savefig(output / 'lr_sweep.png', dpi=300, bbox_inches='tight')
     plt.close(fig)
