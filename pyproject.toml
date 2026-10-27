@@ -16,7 +16,7 @@ train = [
     "torch==2.6.0",
     "tqdm>=4.66,<5",
     "transformers==4.52.4",
-    "wandb==0.17.3",
+    "wandb==0.31.0",
 ]
 
 [tool.uv]
