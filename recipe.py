@@ -10,6 +10,8 @@ for hidden linear weights, AdamH for the output head, Adam for embeddings and no
 0.000656/0.00630 x the LR, no weight decay. Batch ROWS rows per update (screen t003:
 1024 rows, i.e. 4x the baseline's 1024 updates at batch 4096, same tokens and teacher
 forwards), clipping 1, 1% warmup then cosine decay. The budget fixes the number of updates.
+Screen t015: the loss adds AUX_LAMBDA0 * T^2 * KL at T=2 on the same logits, held for the
+first 50% of updates and annealed linearly to zero by 80%.
 """
 
 import json
@@ -19,7 +21,7 @@ import numpy as np
 from configs import all_configs
 from distribution import LMDistribution
 from experiments.true_target.data import TokenRows
-from experiments.true_target.logit_distillation import LogitDistillationLoss
+from experiments.true_target.aux_temperature import AuxTemperatureDistillationLoss
 from experiments.true_target.muonh import build_optimizer
 from experiments.true_target.spec import BOS, DATA, EOS, PAYLOAD, QK_NORM, frozen_manifest
 from experiments.true_target.training_data import student_training_data
@@ -33,6 +35,9 @@ MICRO_ROWS = 1024
 # Row order: "all" draws the rows uniformly without replacement from all of dclm_train,
 # "prefix" permutes the baseline's contiguous prefix; None keeps the stored order.
 ROW_ORDER = "all"
+# Task t015: auxiliary T=2 KL weight, held for 50% of updates, linearly to 0 by 80%.
+AUX_LAMBDA0 = 1.0
+AUX_TEMPERATURE = 2.0
 
 
 def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
@@ -50,7 +55,8 @@ def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
     all_configs["d8"] = type(all_configs["d8"]).from_dict(target["architecture"])
     all_configs["d8"].bos_token_id = BOS
     all_configs["d8"].eos_token_id = EOS
-    loss = LogitDistillationLoss()
+    assert MICRO_ROWS == ROWS, "the aux schedule counts one loss call per update"
+    loss = AuxTemperatureDistillationLoss(updates, AUX_LAMBDA0, AUX_TEMPERATURE)
     output.mkdir(parents=True, exist_ok=True)
     log = (output / "train-log.jsonl").open("a")
 
