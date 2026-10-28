@@ -7,8 +7,9 @@ at all 15 positions (DCLM's next tokens are not labels), as in the repository's
 adamw_logits_dclm_seed42 cell, but with the repository's MuonH optimizer: MuonH
 (momentum 0.95, Nesterov, five Newton-Schulz steps, norm-preserving Hyperball updates)
 for hidden linear weights, AdamH for the output head, Adam for embeddings and norms at
-0.000656/0.00630 x the LR, no weight decay. Batch 4096 rows in four microbatches,
-clipping 1, 1% warmup then cosine decay. The budget fixes the number of updates.
+0.000656/0.00630 x the LR, no weight decay. Batch ROWS rows per update (screen t003:
+1024 rows, i.e. 4x the baseline's 1024 updates at batch 4096, same tokens and teacher
+forwards), clipping 1, 1% warmup then cosine decay. The budget fixes the number of updates.
 """
 
 import json
@@ -18,19 +19,23 @@ from distribution import LMDistribution
 from experiments.true_target.data import TokenRows
 from experiments.true_target.logit_distillation import LogitDistillationLoss
 from experiments.true_target.muonh import build_optimizer
-from experiments.true_target.spec import BATCH, BOS, DATA, EOS, PAYLOAD, QK_NORM, frozen_manifest
+from experiments.true_target.spec import BOS, DATA, EOS, PAYLOAD, QK_NORM, frozen_manifest
 from experiments.true_target.training_data import student_training_data
 from train import train
 
 TRAIN_FLOPS, FORWARD_FLOPS = 6, 2
+# Rows per update. The baseline used 4096; smaller batches spend the same tokens
+# and teacher forwards on proportionally more updates.
+ROWS = 1024
+MICRO_ROWS = 1024
 
 
 def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
-    # Every update trains the student on, and labels with the teacher, 4096 x 15 positions.
-    per_update = BATCH * PAYLOAD * (TRAIN_FLOPS + FORWARD_FLOPS) * params
+    # Every update trains the student on, and labels with the teacher, ROWS x 15 positions.
+    per_update = ROWS * PAYLOAD * (TRAIN_FLOPS + FORWARD_FLOPS) * params
     updates = int(budget_flops // per_update)
     target = frozen_manifest()
-    dataset, _ = student_training_data(updates * BATCH, "dclm", target)
+    dataset, _ = student_training_data(updates * ROWS, "dclm", target)
     validation = TokenRows(DATA / "samples_tune", 4096)
     all_configs["d8"] = type(all_configs["d8"]).from_dict(target["architecture"])
     all_configs["d8"].bos_token_id = BOS
@@ -50,9 +55,9 @@ def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
 
     model = train(
         LMDistribution("d8"), dataset, validation, learning_rate=lr, num_epochs=1.0,
-        batch_size=BATCH, num_micro_batches=BATCH // 1024, num_evals=30, weight_decay=0.0,
+        batch_size=ROWS, num_micro_batches=max(1, ROWS // MICRO_ROWS), num_evals=30, weight_decay=0.0,
         grad_norm=1.0, data_seed=None, model_seed=seed,
-        dataset_name=f"ctx16-loop-dclm-muonh-b{budget_index}", optimizer_name="muonh",
+        dataset_name=f"ctx16-loop-dclm-muonh-r{ROWS}-b{budget_index}", optimizer_name="muonh",
         optimizer_factory=build_optimizer,
         wandb_tags=["infinite_compute_distillation", "distill_loop", "d8", "ctx16"],
         wandb_online=True, save_model=True, force_run=True, qk_norm=QK_NORM,
