@@ -1,10 +1,12 @@
 """The training recipe a loop cell runs (see loop/cell.py for the contract).
 
-Baseline: AdamW logit distillation from the teacher's seed-42 initialization recipe,
-exactly the repository's adamw_logits_seed42 cell. Full-vocabulary temperature-one
-teacher cross-entropy on the teacher-sampled training prefixes in their fixed order,
-batch 4096 rows in four microbatches, AdamW (0.9, 0.95), masked weight decay 0.1,
-clipping 1, 1% warmup then cosine decay. The budget fixes the number of updates.
+Baseline: AdamW logit distillation on DCLM inputs from the teacher's seed-42
+initialization recipe, exactly the repository's adamw_logits_dclm_seed42 cell. The
+student reads the teacher's own DCLM training rows in their original order and matches
+the teacher's full-vocabulary temperature-one distribution at all 15 positions (DCLM's
+next tokens are not labels). Batch 4096 rows in four microbatches, AdamW (0.9, 0.95),
+masked weight decay 0.1, clipping 1, 1% warmup then cosine decay. The budget fixes the
+number of updates.
 """
 
 import json
@@ -25,7 +27,7 @@ def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
     per_update = BATCH * PAYLOAD * (TRAIN_FLOPS + FORWARD_FLOPS) * params
     updates = int(budget_flops // per_update)
     target = frozen_manifest()
-    dataset, _ = student_training_data(updates * BATCH, "teacher_samples", target)
+    dataset, _ = student_training_data(updates * BATCH, "dclm", target)
     validation = TokenRows(DATA / "samples_tune", 4096)
     all_configs["d8"] = type(all_configs["d8"]).from_dict(target["architecture"])
     all_configs["d8"].bos_token_id = BOS
@@ -47,7 +49,7 @@ def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
         LMDistribution("d8"), dataset, validation, learning_rate=lr, num_epochs=1.0,
         batch_size=BATCH, num_micro_batches=BATCH // 1024, num_evals=30, weight_decay=0.1,
         grad_norm=1.0, data_seed=None, model_seed=seed,
-        dataset_name=f"ctx16-loop-b{budget_index}", optimizer_name="adamw",
+        dataset_name=f"ctx16-loop-dclm-b{budget_index}", optimizer_name="adamw",
         wandb_tags=["infinite_compute_distillation", "distill_loop", "d8", "ctx16"],
         wandb_online=True, save_model=True, force_run=True, qk_norm=QK_NORM,
         eval_batch_size=512, torch_compile=False, async_checkpointing=False,

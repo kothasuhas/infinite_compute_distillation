@@ -84,22 +84,30 @@ def _wandb_key():
         raise RuntimeError("WANDB_API_KEY is not available; cells require online W&B")
 
 
+# What a cell can read: the teacher, the DCLM training rows (the only training inputs)
+# and the independent teacher-sample tune and test splits.
+INSTALLED = (
+    "ckpts/true_target_ctx16_v1",
+    "data/true_target/dclm_train",
+    "data/true_target/samples_tune",
+    "data/true_target/samples_test",
+)
+
+
 def _install(work):
-    """Share an installed teacher and sample set when given one; verify either way."""
+    """Share an installed teacher and data when given them; verify either way."""
     shared = os.environ.get("ICD_SHARED_WORKDIR")
     if shared:
-        for relative in ("ckpts/true_target_ctx16_v1", "data/true_target"):
+        for relative in INSTALLED:
             link = work / relative
             if not link.exists():
                 link.parent.mkdir(parents=True, exist_ok=True)
                 link.symlink_to(Path(shared) / relative, target_is_directory=True)
     python = sys.executable
-    subprocess.run([python, "-m", "scripts.fetch_teacher"], cwd=ROOT, check=True)
-    subprocess.run(
-        [python, "-m", "scripts.fetch_data", "--splits", "train", "tune", "test"],
-        cwd=ROOT,
-        check=True,
-    )
+    for command in (["scripts.fetch_teacher"],
+                    ["scripts.fetch_data", "--dataset", "dclm", "--splits", "train"],
+                    ["scripts.fetch_data", "--splits", "tune", "test"]):
+        subprocess.run([python, "-m", *command], cwd=ROOT, check=True)
 
 
 def _params():
