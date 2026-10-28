@@ -84,14 +84,22 @@ def _wandb_key():
         raise RuntimeError("WANDB_API_KEY is not available; cells require online W&B")
 
 
-# What a cell can read: the teacher, the DCLM training rows (the only training inputs)
-# and the independent teacher-sample tune and test splits.
+# The campaign's only training inputs: "dclm" (the DCLM training rows) or "samples" (the
+# stored teacher samples, independent of the tune and test samples).
+TRAINING_INPUTS = "samples"
+TRAIN_SPLIT = {"dclm": "dclm_train", "samples": "samples_train"}[TRAINING_INPUTS]
+# What a cell can read: the teacher, the training inputs and the independent
+# teacher-sample tune and test splits.
 INSTALLED = (
     "ckpts/true_target_ctx16_v1",
-    "data/true_target/dclm_train",
+    f"data/true_target/{TRAIN_SPLIT}",
     "data/true_target/samples_tune",
     "data/true_target/samples_test",
 )
+FETCH = {
+    "dclm": (["--dataset", "dclm", "--splits", "train"], ["--splits", "tune", "test"]),
+    "samples": (["--splits", "train", "tune", "test"],),
+}[TRAINING_INPUTS]
 
 
 def _install(work):
@@ -104,9 +112,7 @@ def _install(work):
                 link.parent.mkdir(parents=True, exist_ok=True)
                 link.symlink_to(Path(shared) / relative, target_is_directory=True)
     python = sys.executable
-    for command in (["scripts.fetch_teacher"],
-                    ["scripts.fetch_data", "--dataset", "dclm", "--splits", "train"],
-                    ["scripts.fetch_data", "--splits", "tune", "test"]):
+    for command in (["scripts.fetch_teacher"], *(["scripts.fetch_data", *a] for a in FETCH)):
         subprocess.run([python, "-m", *command], cwd=ROOT, check=True)
 
 

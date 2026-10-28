@@ -1,10 +1,10 @@
 """The training recipe a loop cell runs (see loop/cell.py for the contract).
 
-Baseline: MuonH logit distillation on DCLM inputs from the teacher's seed-42
-initialization recipe. The student reads the teacher's own DCLM training rows in their
-original order and matches the teacher's full-vocabulary temperature-one distribution
-at all 15 positions (DCLM's next tokens are not labels), as in the repository's
-adamw_logits_dclm_seed42 cell, but with the repository's MuonH optimizer: MuonH
+Baseline: MuonH logit distillation on stored teacher samples from the teacher's seed-42
+initialization recipe. This is campaign icd-dclm-001's b4 recipe with its inputs switched
+from DCLM rows to samples_train: the student reads teacher-sampled prefixes and matches
+the teacher's full-vocabulary temperature-one distribution at all 15 positions (the
+sampled next tokens are not labels), with the repository's MuonH optimizer: MuonH
 (momentum 0.95, Nesterov, five Newton-Schulz steps, norm-preserving Hyperball updates)
 for hidden linear weights, AdamH for the output head, Adam for embeddings and norms at
 0.000656/0.00630 x the LR, no weight decay. Batch ROWS rows per update (screen t003:
@@ -32,7 +32,7 @@ TRAIN_FLOPS, FORWARD_FLOPS = 6, 2
 # and teacher forwards on proportionally more updates.
 ROWS = 1024
 MICRO_ROWS = 1024
-# Row order: "all" draws the rows uniformly without replacement from all of dclm_train,
+# Row order: "all" draws the rows uniformly without replacement from all of samples_train,
 # "prefix" permutes the baseline's contiguous prefix; None keeps the stored order.
 ROW_ORDER = "all"
 # Task t015: auxiliary T=2 KL weight, held for 50% of updates, linearly to 0 by 80%.
@@ -45,7 +45,7 @@ def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
     per_update = ROWS * PAYLOAD * (TRAIN_FLOPS + FORWARD_FLOPS) * params
     updates = int(budget_flops // per_update)
     target = frozen_manifest()
-    dataset, _ = student_training_data(updates * ROWS, "dclm", target)
+    dataset, _ = student_training_data(updates * ROWS, "teacher_samples", target)
     if ROW_ORDER is not None:
         rng = np.random.default_rng(seed)
         available = dataset.metadata["num_sequences"]
@@ -73,7 +73,7 @@ def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
         LMDistribution("d8"), dataset, validation, learning_rate=lr, num_epochs=1.0,
         batch_size=ROWS, num_micro_batches=max(1, ROWS // MICRO_ROWS), num_evals=30, weight_decay=0.0,
         grad_norm=1.0, data_seed=None, model_seed=seed,
-        dataset_name=f"ctx16-loop-dclm-muonh-r{ROWS}-b{budget_index}", optimizer_name="muonh",
+        dataset_name=f"ctx16-loop-samples-muonh-r{ROWS}-b{budget_index}", optimizer_name="muonh",
         optimizer_factory=build_optimizer,
         wandb_tags=["infinite_compute_distillation", "distill_loop", "d8", "ctx16"],
         wandb_online=True, save_model=True, force_run=True, qk_norm=QK_NORM,
