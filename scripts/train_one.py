@@ -4,6 +4,7 @@ from experiments.true_target.spec import BATCH, QUARTER_BATCH, HORIZONS, TARGET_
 
 METHODS = {
     'adamw_seed123': dict(optimizer_name='adamw', batch_size=BATCH, student_seed=STUDENT_SEED),
+    'adamw_random_target': dict(optimizer_name='adamw', batch_size=BATCH, student_seed=STUDENT_SEED),
     'adamh': dict(optimizer_name='adamh', batch_size=BATCH, student_seed=STUDENT_SEED),
     'adamw_bs1024': dict(optimizer_name='adamw', batch_size=QUARTER_BATCH, student_seed=STUDENT_SEED),
     'muonh': dict(optimizer_name='muonh', batch_size=BATCH, student_seed=STUDENT_SEED),
@@ -28,6 +29,10 @@ def main():
     if args.method == 'teacher':
         train_model('target', lr=args.lr, debug=args.debug)
     else:
+        if args.method == 'adamw_random_target':
+            from experiments.random_target.target import verify_target
+            from experiments.true_target.spec import FROZEN
+            verify_target(FROZEN)
         if args.method == 'adamw_logits_from_teacher':
             from experiments.true_target.teacher_start import ensure_baseline
             from experiments.true_target.spec import RESULTS

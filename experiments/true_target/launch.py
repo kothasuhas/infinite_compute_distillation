@@ -146,6 +146,7 @@ def finalize(round_number=0, retry_round=0):
             if match is None:
                 raise ValueError(f"Invalid recorded LR expansion: {call}")
             required.add((int(match[1]), float(match[2])))
+    write_json(RESULTS / 'required.json', sorted(required))
     for tokens, lr in sorted(required, reverse=True):
         path = RESULTS / f"{student_id(tokens, lr)}.json"
         row = json.loads(path.read_text()) if path.exists() else {}

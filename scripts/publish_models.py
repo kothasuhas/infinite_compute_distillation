@@ -64,6 +64,8 @@ def prepare(workdir, repo_id, staging):
     common = prepare_tokenizer(staging)
     teacher = workdir / 'ckpts/true_target_ctx16_v1'
     teacher_manifest = json.loads((teacher / 'manifest.json').read_text())
+    if teacher_manifest.get('target_kind') == 'random':
+        raise ValueError('The random target is published separately under random_target/teacher; do not replace the trained root teacher')
     manifest = dict(repo_id=repo_id, revision=None, snapshot_utc=datetime.now(timezone.utc).isoformat(),
         description='Original trained teacher plus every fully evaluated finite student at this snapshot.',
         tokenizer_source=dict(repo_id=TOKENIZER_REPO, repo_type='dataset', revision=TOKENIZER_REVISION,
@@ -136,6 +138,11 @@ def prepare(workdir, repo_id, staging):
 def model_card(manifest):
     counts = Counter(m.get('method', 'teacher') for m in manifest['models'].values())
     rows = '\n'.join(f'| {method} | {count} |' for method, count in sorted(counts.items()))
+    students = sum(model.get('kind') == 'student' for model in manifest['models'].values())
+    random_note = ('\nThe [frozen random-target control](tree/main/random_target/teacher) is also published: '
+                   'the original seed-42 d8 standard initialization, with zero training updates. '
+                   'Its matched tokenizer and manifest accompany the exact weights.\n'
+                   if any(model.get('target_kind') == 'random' for model in manifest['models'].values()) else '')
     return f'''---
 library_name: transformers
 pipeline_tag: text-generation
@@ -150,7 +157,8 @@ datasets:
 
 # Infinite compute distillation checkpoints
 
-The original context-16 d8 teacher is at the repository root. All **{len(manifest['models'])-1} fully evaluated student checkpoints** available at snapshot {manifest['snapshot_utc']} are under `students/<method>/<run>/`. Every folder includes exact original FP32 weights/config, the matching 4096-token tokenizer, and portable measured metrics for students. `model_index.json` lists paths, model/data provenance, file SHA256 values, horizon, LR, seed, tune NLL, and held-out test KL.
+The original context-16 d8 teacher is at the repository root. All **{students} fully evaluated student checkpoints** available at snapshot {manifest['snapshot_utc']} are under `students/<method>/<run>/`. Every folder includes exact original FP32 weights/config, the matching 4096-token tokenizer, and portable measured metrics for students. `model_index.json` lists paths, model/data provenance, file SHA256 values, horizon, LR, seed, tune NLL, and held-out test KL.
+{random_note}
 
 | Method | Checkpoints |
 |---|---:|
@@ -190,10 +198,12 @@ def publish(manifest, sources, staging, public):
     if info.private == public:
         raise ValueError('Existing HF model visibility differs from the requested publication mode')
     previous = {}
+    previous_index = {}
     try:
         from huggingface_hub import hf_hub_download
         path = hf_hub_download(manifest['repo_id'], 'model_index.json', cache_dir=staging / 'hf-cache')
-        previous = json.loads(Path(path).read_text()).get('models', {})
+        previous_index = json.loads(Path(path).read_text())
+        previous = previous_index.get('models', {})
     except Exception as error:
         from huggingface_hub.errors import EntryNotFoundError
         if not isinstance(error, EntryNotFoundError):
@@ -207,6 +217,10 @@ def publish(manifest, sources, staging, public):
         api.create_commit(manifest['repo_id'], repo_type='model', operations=operations,
             commit_message=f'Publish verified experiment checkpoints {start+1}-{start+len(batch)} of {len(pending)}')
         print(f'Uploaded checkpoints {start+1}-{start+len(batch)} / {len(pending)}', flush=True)
+    # Retain published controls/checkpoints absent from this local work directory.
+    manifest['models'] = {**previous, **manifest['models']}
+    for method, choices in previous_index.get('best_measured_by_tune', {}).items():
+        manifest['best_measured_by_tune'][method] = {**choices, **manifest['best_measured_by_tune'].get(method, {})}
     card = staging / 'README.md'
     card.write_text(model_card(manifest))
     remote_index = staging / 'model_index.json'

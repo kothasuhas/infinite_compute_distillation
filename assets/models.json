@@ -8380,6 +8380,53 @@
       "test_kl": 0.32226289969872823,
       "tune_nll": 4.243790213018656
     },
+    "random_target_teacher": {
+      "directory": "random_target_ctx16_seed42_v1",
+      "files": {
+        "config.json": {
+          "bytes": 850,
+          "path": "random_target/teacher/config.json",
+          "sha256": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532"
+        },
+        "manifest.json": {
+          "bytes": 1870,
+          "path": "random_target/teacher/manifest.json",
+          "sha256": "91ff9b50ecdcc69e864ac08fd3689f3e6099076d7c85100d3e9b7152b3f1eaac"
+        },
+        "model.safetensors": {
+          "bytes": 138455048,
+          "path": "random_target/teacher/model.safetensors",
+          "sha256": "0de428f0ff15b7c9b7d224be053060699de84fa5c64286d4e1f71b3d7c679a64"
+        },
+        "special_tokens_map.json": {
+          "bytes": 414,
+          "path": "random_target/teacher/special_tokens_map.json",
+          "sha256": "6fa06efa2785e450051989a6f8fb4416b10149ded485ddd3f127a40734f5cfd0"
+        },
+        "tokenizer.json": {
+          "bytes": 683207,
+          "path": "random_target/teacher/tokenizer.json",
+          "sha256": "6ebbfaea26c7870ca87eb5e532985d7103bb78198bb9fa0236fea0157d77b184"
+        },
+        "tokenizer.model": {
+          "bytes": 302558,
+          "path": "random_target/teacher/tokenizer.model",
+          "sha256": "85bf00b61e6af7f157820c2b259603f7a3d9908916573177bb511929f725836a"
+        },
+        "tokenizer_config.json": {
+          "bytes": 1160,
+          "path": "random_target/teacher/tokenizer_config.json",
+          "sha256": "a67eb247631b8de57cb925a26e880e784d8c6c0d1b51da27ef7b82be676b0d6c"
+        }
+      },
+      "kind": "teacher",
+      "method": "random_target",
+      "predicted_tokens": 0,
+      "subfolder": "random_target/teacher",
+      "target_kind": "random",
+      "target_seed": 42,
+      "training_updates": 0
+    },
     "teacher": {
       "directory": "true_target_ctx16_v1",
       "files": {
@@ -8428,8 +8475,9 @@
   "ongoing_methods": [
     "adamw_logits_from_teacher"
   ],
+  "random_target_publication_utc": "2026-10-28T03:01:59.805161+00:00",
   "repo_id": "kothasuhas/infinite_compute_distillation",
-  "revision": "938a14b411ee7928ac980c617e871c9548c09cff",
+  "revision": "d2f04f0aa2ac59bd3ada66c12f14d5cf3cd86fc4",
   "snapshot_utc": "2026-10-27T22:02:26.133341+00:00",
   "tokenizer_source": {
     "filename": "tokenizers/fineweb_4096_bpe.model",

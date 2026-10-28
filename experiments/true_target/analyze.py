@@ -13,12 +13,17 @@ def analyze(require_complete=True, optimizer_name='adamw', batch_size=BATCH,
     method = variant or 'adamw_seed123'
     output = RESULTS / variant
     manifest = frozen_manifest()
+    if manifest.get('target_kind') == 'random':
+        if variant:
+            raise ValueError('The random-target comparison uses the default AdamW sample-training baseline')
+        method = 'adamw_random_target'
     rows = []
     for path in sorted(output.glob(f'd8-t*-lr*-seed{student_seed}.json')):
         row = json.loads(path.read_text())
         if not row.get('complete') or not ('test' in row or row.get('divergent')):
             continue
         assert row['target_sha256'] == manifest['sha256']
+        assert row.get('target_kind', 'trained') == manifest.get('target_kind', 'trained')
         assert row['model_seed'] == student_seed
         assert row.get('batch_size', BATCH) == batch_size
         assert row.get('optimizer', {'name': 'adamw'})['name'] == optimizer_name
@@ -56,6 +61,8 @@ def analyze(require_complete=True, optimizer_name='adamw', batch_size=BATCH,
         bundle['baseline'] = {k: control[k] for k in ['test', 'target_sha256']}
     data_dir = output / 'plot_data'
     write_json(data_dir / f'{method}.json', bundle)
+    if method == 'adamw_random_target':
+        write_json(ROOT / 'results' / f'{method}.json', bundle)
     from plotting.common import make_plots
     estimates, fit = make_plots(method, results_dir=data_dir, allow_partial=not require_complete)
     best, boundaries = [], []

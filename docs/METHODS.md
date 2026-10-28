@@ -47,6 +47,12 @@ The displayed scaling curve is `KL(D) = a / (D / 1e8)^beta + c`, with a freely f
 
 The first four horizons consume contiguous prefixes of the original training set. The 1,006,632,960-token horizon cycles the 614,400,000-token set in its original row order, so it contains 614,400,000 unique payload tokens and 392,232,960 repeated token presentations. This x-axis is training-token presentations, not fresh teacher samples. No DCLM validation or test loss selects LR or enters the scaling law: the original independent teacher-sample tune and test arrays and the conditional KL formula above remain unchanged. The plotted LR interpolation and KL fit use the shared analysis code.
 
+## Frozen random-target control
+
+`adamw_random_target` freezes the seed-42 d8 `std` initialization before any optimizer update. Its tensor-state digest matches the recorded original teacher initialization, `5a5e1328ca1487b764f3c1578bb70a6460210ae51d0ebe2784dac616b16636b0`. The exported random weights have SHA256 `0de428f0ff15b7c9b7d224be053060699de84fa5c64286d4e1f71b3d7c679a64`; the architecture/config is identical to the trained target. The target receives no data and no training updates.
+
+The control uses the default sample-NLL AdamW baseline, independent student seed 123, batch 4096, four microbatches, the same five horizons and LR grid/expansion procedure, and the same tune-selected LR interpolation. A new native-sampled 1.006B-token training stream and independent tune/test streams come from this random target. KL integrates the full vocabulary on its held-out test prefixes and is plotted on a linear vertical axis. Seed 123 differs from the target's seed 42; the GPU gate verifies that the initial student's KL is positive and the target remains unchanged. Artifact directories and plot/result names separate this control from the trained-target experiments.
+
 ## Exact teacher-start ablation
 
 This ongoing ablation copies every trained teacher tensor exactly and creates a new optimizer. Its unchanged-teacher native/native control has test KL exactly zero. Positive-LR training measures drift from that starting point; it does not support fitting a recovery asymptote. The periodic 512-prefix diagnostic compares the HF student forward with the native teacher forward, so BF16 implementation rounding can produce tiny nonzero step-zero KL despite exact weights. Final test KL uses native/native execution as in the other sweeps.

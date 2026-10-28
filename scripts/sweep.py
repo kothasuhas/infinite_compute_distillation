@@ -50,6 +50,9 @@ def main():
     args = parser.parse_args()
     if args.method == 'adamw_seed123':
         baseline(args.submit)
+    elif args.method == 'adamw_random_target':
+        from experiments.random_target.launch import pipeline
+        pipeline(args.submit)
     elif args.method == 'adamw_logits_dclm_seed42':
         from experiments.true_target.launch_adamw_logits_dclm import pipeline
         pipeline(args.submit)

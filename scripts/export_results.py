@@ -7,10 +7,15 @@ from experiments.true_target.spec import RESULTS, ROOT, experiment_variant, expe
 
 FIELDS = ['name', 'lr', 'model_seed', 'optimizer', 'training_objective', 'student_initialization',
           'batch_size', 'num_micro_batches', 'input_tokens', 'predicted_tokens', 'final_validation_nll',
-          'complete', 'divergent', 'test', 'target_sha256', 'distillation', 'training_source', 'training_data']
+          'complete', 'divergent', 'test', 'target_sha256', 'distillation', 'training_source', 'training_data',
+          'target_kind']
 
 
 def export(method, output_dir=None):
+    if method == 'adamw_random_target':
+        from experiments.random_target.target import verify_target
+        from experiments.true_target.spec import FROZEN
+        verify_target(FROZEN)
     args = METHODS[method]
     variant = experiment_variant(**args)
     folder = RESULTS / variant

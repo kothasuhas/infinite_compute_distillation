@@ -18,6 +18,7 @@ RED = "#e74c3c"
 PURPLE = "#7030A0"
 METHODS = {
     "adamw_seed123": "AdamW, batch 4096, seed 123",
+    "adamw_random_target": "Frozen random d8 target; AdamW, batch 4096, seed 123",
     "adamh": "AdamH, batch 4096, seed 123",
     "adamw_bs1024": "AdamW, batch 1024, seed 123",
     "muonh": "MuonH, batch 4096, seed 123",
@@ -27,7 +28,7 @@ METHODS = {
     "adamw_logits_dclm_seed42": "AdamW logit distillation on DCLM, batch 4096, seed 42",
 }
 COMPLETED_METHODS = [method for method in METHODS
-                     if method not in {'adamw_logits_from_teacher', 'adamw_logits_dclm_seed42'}]
+                     if method not in {'adamw_logits_from_teacher', 'adamw_logits_dclm_seed42', 'adamw_random_target'}]
 
 
 def setup_style():
@@ -109,6 +110,8 @@ def load_results(method, results_dir=None, allow_partial=False):
     assert all(r['test']['distribution'] == 'true_target_samples' for r in rows), 'KL must use held-out teacher samples'
     if method == 'adamw_logits_dclm_seed42':
         assert all(r.get('training_source') == 'dclm' for r in rows), 'Mixed training input sources'
+    if method == 'adamw_random_target':
+        assert all(r.get('target_kind') == 'random' for r in rows), 'Expected the frozen random target'
     estimates = [interpolate_lr([r for r in rows if r['predicted_tokens'] == horizon])
                  for horizon in HORIZONS if any(r['predicted_tokens'] == horizon for r in rows)]
     return bundle, rows, estimates

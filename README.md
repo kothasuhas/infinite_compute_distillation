@@ -97,6 +97,29 @@ All machine-specific configuration is in [`settings.py`](settings.py), with an [
 
    Plotting defaults to requiring the full sweep. `--allow-partial` explicitly labels incomplete results and never supplies missing measurements.
 
+## Frozen random-target AdamW control
+
+`adamw_random_target` replaces the trained target with its original seed-42 d8 standard initialization and freezes it after **zero optimizer updates**. Students use the original default AdamW sample-training recipe, batch 4096 and independent seed 123, at the same five horizons and initial LR grid. The pipeline samples a fresh 1,006,632,960-token train stream plus independent tune/test streams from this random target using the native PyTorch loop.
+
+```bash
+# Preview; add --submit after configuring your Slurm environment.
+uv run --frozen --extra train python -m scripts.sweep --method adamw_random_target
+```
+
+The launcher creates `$ICD_WORKDIR/random_target_seed42_v1/` for this experiment's frozen checkpoint, data, results, and student checkpoints. Its manifest is checked in at [`assets/random_target_manifest.json`](assets/random_target_manifest.json). The exact random target is public in the [model repository](https://huggingface.co/kothasuhas/infinite_compute_distillation/tree/main/random_target/teacher). To install that exact artifact before submitting, avoiding initialization rounding differences between CPU hosts:
+
+```bash
+uv run --frozen --extra data python -m scripts.fetch_models --model random_target_teacher \
+  --destination "$ICD_WORKDIR/random_target_seed42_v1/ckpts/true_target_ctx16_v1"
+```
+
+Sampling gates an eight-update student GPU check; the sweep starts after both pass. Upstream failures can retry twice and sampling resumes at completed shards. The shared baseline finalizer handles incomplete student cells and boundary LR expansion. It writes the portable bundle `results/adamw_random_target.json` and central plots under `plots/adamw_random_target/`. LR selection uses random-target tune samples, and the plotted KL is evaluated against the frozen random target on its independent test prefixes. The trained-target figures and results keep their existing names.
+
+```bash
+# After results have been produced:
+uv run --frozen python -m scripts.plot_adamw_random_target
+```
+
 ## DCLM-input logit distillation
 
 `adamw_logits_dclm_seed42` changes the training prefixes from teacher samples to the exact original DCLM teacher-training set. The frozen teacher supplies full-vocabulary probability targets at every position; DCLM hard labels are unused. Architecture, seed 42, AdamW, batch 4096, five horizons, LR grid/expansions, and LR interpolation match `adamw_logits_seed42`.

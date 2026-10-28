@@ -59,6 +59,7 @@ def train_model(kind, tokens=None, lr=TARGET_LR, debug=False, optimizer_name="ad
         write_json(ROOT / "experiments" / TOPIC / "TARGET.json", manifest)
         return manifest
     target = None if is_target else frozen_manifest()
+    target_kind = 'trained' if target is None else target.get('target_kind', 'trained')
     if not is_target:
         if tokens not in HORIZONS and not debug:
             raise ValueError(tokens)
@@ -83,6 +84,8 @@ def train_model(kind, tokens=None, lr=TARGET_LR, debug=False, optimizer_name="ad
         if result.get("complete"):
             if result["model_seed"] != student_seed:
                 raise RuntimeError("Student seed mismatch in cached result")
+            if result.get('target_kind', 'trained') != target_kind:
+                raise RuntimeError('Target kind mismatch in cached result')
             if result.get("training_objective", "sample_nll") != objective:
                 raise RuntimeError("Training objective mismatch in cached result")
             if result.get("student_initialization", "random") != initialization:
@@ -199,6 +202,7 @@ def train_model(kind, tokens=None, lr=TARGET_LR, debug=False, optimizer_name="ad
                           input_tokens=count * CONTEXT, predicted_tokens=count * PAYLOAD,
                           complete=True, divergent=True, final_validation_nll=None,
                           target_sha256=target["sha256"], outcome=outcome)
+            result['target_kind'] = target_kind
             if initial_record:
                 result["initialization"] = initial_record
             if objective_info is not None:
@@ -226,6 +230,7 @@ def train_model(kind, tokens=None, lr=TARGET_LR, debug=False, optimizer_name="ad
                   history=history, qk_norm=QK_NORM,
                   gpu=torch.cuda.get_device_name(), torch_version=torch.__version__,
                   target_sha256=None if is_target else target["sha256"])
+    result['target_kind'] = target_kind
     if initial_record:
         result["initialization"] = initial_record
     if objective_info is not None:
