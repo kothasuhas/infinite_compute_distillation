@@ -1,12 +1,14 @@
 """The training recipe a loop cell runs (see loop/cell.py for the contract).
 
-Baseline: AdamW logit distillation on DCLM inputs from the teacher's seed-42
-initialization recipe, exactly the repository's adamw_logits_dclm_seed42 cell. The
-student reads the teacher's own DCLM training rows in their original order and matches
-the teacher's full-vocabulary temperature-one distribution at all 15 positions (DCLM's
-next tokens are not labels). Batch 4096 rows in four microbatches, AdamW (0.9, 0.95),
-masked weight decay 0.1, clipping 1, 1% warmup then cosine decay. The budget fixes the
-number of updates.
+Baseline: MuonH logit distillation on DCLM inputs from the teacher's seed-42
+initialization recipe. The student reads the teacher's own DCLM training rows in their
+original order and matches the teacher's full-vocabulary temperature-one distribution
+at all 15 positions (DCLM's next tokens are not labels), as in the repository's
+adamw_logits_dclm_seed42 cell, but with the repository's MuonH optimizer: MuonH
+(momentum 0.95, Nesterov, five Newton-Schulz steps, norm-preserving Hyperball updates)
+for hidden linear weights, AdamH for the output head, Adam for embeddings and norms at
+0.000656/0.00630 x the LR, no weight decay. Batch 4096 rows in four microbatches,
+clipping 1, 1% warmup then cosine decay. The budget fixes the number of updates.
 """
 
 import json
@@ -15,6 +17,7 @@ from configs import all_configs
 from distribution import LMDistribution
 from experiments.true_target.data import TokenRows
 from experiments.true_target.logit_distillation import LogitDistillationLoss
+from experiments.true_target.muonh import build_optimizer
 from experiments.true_target.spec import BATCH, BOS, DATA, EOS, PAYLOAD, QK_NORM, frozen_manifest
 from experiments.true_target.training_data import student_training_data
 from train import train
@@ -47,9 +50,10 @@ def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
 
     model = train(
         LMDistribution("d8"), dataset, validation, learning_rate=lr, num_epochs=1.0,
-        batch_size=BATCH, num_micro_batches=BATCH // 1024, num_evals=30, weight_decay=0.1,
+        batch_size=BATCH, num_micro_batches=BATCH // 1024, num_evals=30, weight_decay=0.0,
         grad_norm=1.0, data_seed=None, model_seed=seed,
-        dataset_name=f"ctx16-loop-dclm-b{budget_index}", optimizer_name="adamw",
+        dataset_name=f"ctx16-loop-dclm-muonh-b{budget_index}", optimizer_name="muonh",
+        optimizer_factory=build_optimizer,
         wandb_tags=["infinite_compute_distillation", "distill_loop", "d8", "ctx16"],
         wandb_online=True, save_model=True, force_run=True, qk_norm=QK_NORM,
         eval_batch_size=512, torch_compile=False, async_checkpointing=False,
