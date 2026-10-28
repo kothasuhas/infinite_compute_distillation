@@ -14,6 +14,8 @@ forwards), clipping 1, 1% warmup then cosine decay. The budget fixes the number 
 
 import json
 
+import numpy as np
+
 from configs import all_configs
 from distribution import LMDistribution
 from experiments.true_target.data import TokenRows
@@ -28,6 +30,9 @@ TRAIN_FLOPS, FORWARD_FLOPS = 6, 2
 # and teacher forwards on proportionally more updates.
 ROWS = 1024
 MICRO_ROWS = 1024
+# Row order: "all" draws the rows uniformly without replacement from all of dclm_train,
+# "prefix" permutes the baseline's contiguous prefix; None keeps the stored order.
+ROW_ORDER = "all"
 
 
 def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
@@ -36,6 +41,11 @@ def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
     updates = int(budget_flops // per_update)
     target = frozen_manifest()
     dataset, _ = student_training_data(updates * ROWS, "dclm", target)
+    if ROW_ORDER is not None:
+        rng = np.random.default_rng(seed)
+        available = dataset.metadata["num_sequences"]
+        order = rng.permutation(available if ROW_ORDER == "all" else len(dataset))[:len(dataset)]
+        dataset = TokenRows(dataset.path, len(dataset), order.astype(np.int64))
     validation = TokenRows(DATA / "samples_tune", 4096)
     all_configs["d8"] = type(all_configs["d8"]).from_dict(target["architecture"])
     all_configs["d8"].bos_token_id = BOS
