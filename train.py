@@ -26,6 +26,8 @@ os.environ.setdefault("WANDB_SERVICE_WAIT", str(300.0))
 
 import torch
 import wandb
+
+import accelerator
 from torch.nn import DataParallel
 from tqdm import tqdm
 
@@ -74,7 +76,7 @@ def validate_precision(precision):
 
 def autocast_context(precision):
     if precision == "mp":
-        return torch.autocast("cuda", dtype=torch.bfloat16)
+        return accelerator.autocast_bf16()
     return nullcontext()
 
 
@@ -160,7 +162,9 @@ def training_run_name(
 def evaluate(distribution, val_batches, precision=DEFAULT_PRECISION):
     distribution.module.eval()
     with autocast_context(precision):
-        val_loss = evaluate_sequence_log_prob_fn(distribution, val_batches, device="cuda:0")
+        val_loss = evaluate_sequence_log_prob_fn(
+            distribution, val_batches, device=accelerator.device()
+        )
     distribution.module.train()
     return torch.tensor(val_loss)
 
@@ -381,7 +385,7 @@ def train(
             print(f"Trying to load model from {model_save_path}")
             copy_distribution = deepcopy(distribution)
             copy_distribution.set_path(model_save_path)
-            copy_distribution.load("cuda:0", precision=precision)
+            copy_distribution.load(accelerator.device(), precision=precision)
             print(f"Model {distribution} already exists at {model_save_path}; returning checkpoint")
             checkpoint_manager.close()
             return copy_distribution
@@ -389,14 +393,14 @@ def train(
             print(f"Exception: {exc}")
             print(f"No model found at {model_save_path}; training from scratch")
 
-    num_devices = torch.cuda.device_count()
+    num_devices = accelerator.device_count()
     print(f"Found {num_devices} available devices")
     if training_loss_fn is not None and num_devices != 1:
         raise ValueError("Custom training losses currently require one GPU")
     device_ids = list(range(num_devices))
 
     distribution.distribution_init(
-        device="cuda:0",
+        device=accelerator.device(),
         seed=model_seed,
         precision=precision,
         init_style=init_style,
@@ -617,7 +621,7 @@ def train(
         current_loss = 0.0
         for micro_batch in range(num_micro_batches):
             batch_idx = (step * num_micro_batches + micro_batch) % len(train_batches)
-            input_ids = train_batches[batch_idx].to("cuda:0")
+            input_ids = train_batches[batch_idx].to(accelerator.device())
             if torch_compile_enabled and hasattr(torch.compiler, "cudagraph_mark_step_begin"):
                 torch.compiler.cudagraph_mark_step_begin()
             with autocast_context(precision):
@@ -627,9 +631,12 @@ def train(
                 else:
                     loss = training_loss_fn(distribution.module, input_ids)
             loss = loss / num_micro_batches
-            current_loss += loss.item()
             loss.backward()
-        return current_loss
+            current_loss = current_loss + loss.detach()
+        # Read the loss after backward: on XLA one graph then runs forward and backward
+        # together (reading it before backward would trace the forward twice).
+        accelerator.sync()
+        return float(current_loss)
 
     def make_checkpoint_payload(completed_steps):
         return {
@@ -697,6 +704,7 @@ def train(
             optimizer.step()
             scheduler.step()
             optimizer.zero_grad()
+            accelerator.sync()
 
             completed_steps = step + 1
             if post_optimizer_step_callback is not None:
@@ -769,6 +777,8 @@ def train(
 
     if save_model and completed_training:
         print(f"Saving model to {model_save_path}")
+        if accelerator.XLA:
+            distribution.module.to("cpu")
         distribution.module.save(model_save_path)
     elif save_model:
         print(

@@ -9,6 +9,8 @@ from pathlib import Path
 
 import torch
 from torch import nn
+
+import accelerator
 from torch.nn import functional as F
 from safetensors.torch import load_file
 
@@ -138,10 +140,10 @@ class Decoder(nn.Module):
         return self.lm_head(x), caches
 
 
-def load_decoder(path, device="cuda:0"):
+def load_decoder(path, device=None):
     path = Path(path)
     config = json.loads((path / "config.json").read_text())
     decoder = Decoder(config)
     decoder.load_state_dict(load_file(str(path / "model.safetensors")), strict=True)
-    decoder.requires_grad_(False).eval().to(device)
+    decoder.requires_grad_(False).eval().to(device or accelerator.device())
     return decoder

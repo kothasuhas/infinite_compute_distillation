@@ -34,6 +34,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # Paths under the experiment checkout that the cells tool and this record protect.
 PROTECTED = (
     "loop",
+    "accelerator.py",
     "settings.py",
     "pyproject.toml",
     "uv.lock",
@@ -203,7 +204,9 @@ def run(spec):
         _install(work)
         import torch
 
-        record["gpu"] = torch.cuda.get_device_name()
+        import accelerator
+
+        record["gpu"] = accelerator.device_name()
         params = _params()
         budget = budget_flops(spec["budget"], params)
         record.update(params=params, budget_flops=budget)

@@ -4,6 +4,8 @@ import torch
 from torch.nn import functional as F
 from tqdm import tqdm
 
+import accelerator
+
 
 def target_token_log_probs_from_logits(logits, input_ids):
     shift_logits = logits[..., :-1, :].contiguous().float()
@@ -23,7 +25,7 @@ def next_token_loss_from_sequence_log_probs(sequence_log_probs, sequence_length)
 def evaluate_target_token_log_probs_fn(
     target_token_log_probs_fn,
     batches,
-    device="cuda:0",
+    device=None,
     show_progress=False,
     desc="Evaluating",
     leave=False,
@@ -32,6 +34,7 @@ def evaluate_target_token_log_probs_fn(
     total_loss = 0.0
     total_sequences = 0
 
+    device = device or accelerator.device()
     with torch.no_grad():
         for input_ids in iterator:
             input_ids = input_ids.to(device)
@@ -49,7 +52,7 @@ def evaluate_target_token_log_probs_fn(
 def evaluate_sequence_log_prob_fn(
     sequence_log_prob_fn,
     batches,
-    device="cuda:0",
+    device=None,
     show_progress=False,
     desc="Evaluating",
     leave=False,
@@ -58,6 +61,7 @@ def evaluate_sequence_log_prob_fn(
     total_loss = 0.0
     total_sequences = 0
 
+    device = device or accelerator.device()
     with torch.no_grad():
         for input_ids in iterator:
             input_ids = input_ids.to(device)
@@ -75,7 +79,7 @@ def evaluate_sequence_log_prob_fn(
 def evaluate_causal_lm_loss(
     model,
     batches,
-    device="cuda:0",
+    device=None,
     show_progress=False,
     desc="Evaluating",
     leave=False,
@@ -97,7 +101,7 @@ def evaluate_causal_lm_loss(
 def evaluate_causal_lm_ensemble_loss(
     models,
     batches,
-    device="cuda:0",
+    device=None,
     show_progress=False,
     desc="Evaluating ensemble",
     leave=False,

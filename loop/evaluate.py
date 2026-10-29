@@ -12,6 +12,8 @@ import numpy as np
 import torch
 from torch.nn import functional as F
 
+import accelerator
+
 from experiments.true_target.data import TokenRows
 from experiments.true_target.native import load_decoder
 from experiments.true_target.spec import DATA, FROZEN, KL_ROWS, TEST_ROWS, TUNE_ROWS, frozen_manifest
@@ -34,7 +36,7 @@ def _summary(values):
 
 
 def _log_probs(model, ids):
-    with torch.autocast("cuda", dtype=torch.bfloat16):
+    with accelerator.autocast_bf16():
         raw, _ = model(ids[:, :-1])
     return F.log_softmax(raw.float(), -1)
 
@@ -61,6 +63,7 @@ def _pieces(ids):
 def evaluate(model_path):
     """Return (metrics, breakdown) for the student saved at model_path."""
     manifest = frozen_manifest()
+    device = accelerator.device()
     teacher = load_decoder(FROZEN)
     student = load_decoder(model_path)
     for key in ARCHITECTURE:
@@ -72,7 +75,7 @@ def evaluate(model_path):
     tune = _rows("samples_tune", TUNE_ROWS, manifest)
     tune_nll = []
     for start in range(0, len(tune), BATCH):
-        ids = torch.as_tensor(tune[start:start + BATCH]["input_ids"], dtype=torch.long, device="cuda")
+        ids = torch.as_tensor(tune[start:start + BATCH]["input_ids"], dtype=torch.long, device=device)
         log_q = _log_probs(student, ids)
         tune_nll.append((-log_q.gather(-1, ids[:, 1:, None]).squeeze(-1).mean(-1)).cpu().numpy())
 
@@ -83,24 +86,28 @@ def evaluate(model_path):
     token_bins = np.zeros((len(TOKEN_EDGES) - 1, 3))  # count, KL sum, NLL excess sum
     worst = []  # (sequence KL, row index)
     for start in range(0, len(test), BATCH):
-        ids = torch.as_tensor(test[start:start + BATCH]["input_ids"], dtype=torch.long, device="cuda")
+        ids = torch.as_tensor(test[start:start + BATCH]["input_ids"], dtype=torch.long, device=device)
         log_q = _log_probs(student, ids)
         target = ids[:, 1:, None]
         token_nll = -log_q.gather(-1, target).squeeze(-1)
-        nll.append(token_nll.mean(-1).cpu().numpy())
         if start >= KL_ROWS:
+            nll.append(token_nll.mean(-1).cpu().numpy())
             continue
         log_p = _log_probs(teacher, ids)
         p = log_p.exp()
         entropy = -(p * log_p).sum(-1)
         kl = (p * (log_p - log_q)).sum(-1)
         teacher_token_nll = -log_p.gather(-1, target).squeeze(-1)
+        agree = (log_p.argmax(-1) == log_q.argmax(-1)).float()
+        # One XLA graph per batch; the transfers below then read materialized tensors.
+        accelerator.sync()
+        nll.append(token_nll.mean(-1).cpu().numpy())
         kl_rows.append(kl.mean(-1).cpu().numpy())
         entropy_rows.append(entropy.mean(-1).cpu().numpy())
         teacher_nll.append(teacher_token_nll.mean(-1).cpu().numpy())
         position_kl.append(kl.sum(0).cpu().numpy())
         position_entropy.append(entropy.sum(0).cpu().numpy())
-        position_agree.append((log_p.argmax(-1) == log_q.argmax(-1)).float().sum(0).cpu().numpy())
+        position_agree.append(agree.sum(0).cpu().numpy())
         flat_kl, flat_entropy = kl.flatten().cpu().numpy(), entropy.flatten().cpu().numpy()
         bins = np.digitize(flat_entropy, ENTROPY_EDGES[1:-1])
         np.add.at(entropy_bins[:, 0], bins, 1)
@@ -130,15 +137,17 @@ def evaluate(model_path):
     worst_ids = [test[index:index + 1]["input_ids"][0].tolist() for _, index in reversed(worst)]
     worst_rows = []
     for (value, index), ids in zip(reversed(worst), worst_ids, strict=True):
-        tensor = torch.as_tensor([ids], dtype=torch.long, device="cuda")
+        tensor = torch.as_tensor([ids], dtype=torch.long, device=device)
         log_p, log_q = _log_probs(teacher, tensor), _log_probs(student, tensor)
         p = log_p.exp()
+        row_kl, row_entropy = (p * (log_p - log_q)).sum(-1)[0], (-(p * log_p).sum(-1))[0]
+        accelerator.sync()
         worst_rows.append({
             "row": index,
             "sequence_kl": value,
             "ids": ids,
-            "position_kl": (p * (log_p - log_q)).sum(-1)[0].tolist(),
-            "teacher_entropy": (-(p * log_p).sum(-1))[0].tolist(),
+            "position_kl": row_kl.tolist(),
+            "teacher_entropy": row_entropy.tolist(),
         })
     pieces = _pieces([row["ids"] for row in worst_rows])
     if pieces is not None:

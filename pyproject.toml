@@ -3,7 +3,8 @@ name = "infinite-compute-distillation"
 version = "0.1.0"
 description = "Context-16 language-model distillation and finite-horizon optimizer scaling experiments."
 readme = "README.md"
-requires-python = ">=3.10,<3.13"
+# torch_xla 2.6.0 (TPU) publishes CPython 3.9-3.11 wheels only.
+requires-python = ">=3.11,<3.12"
 dependencies = ["matplotlib>=3.10,<3.11", "numpy>=2.1,<3", "scipy>=1.15.3,<1.16"]
 
 [project.optional-dependencies]
@@ -14,6 +15,10 @@ train = [
     "safetensors>=0.5,<1",
     "sentencepiece>=0.2,<0.3",
     "torch==2.6.0",
+    "torch_xla==2.6.0",
+    # torch_xla[tpu]==2.6.0's libtpu (its libtpu-nightly pin is a leftover the release no longer needs).
+    "libtpu==0.0.7.1",
+    "gcsfs",
     "tqdm>=4.66,<5",
     "transformers==4.52.4",
     "wandb==0.31.0",
@@ -21,3 +26,14 @@ train = [
 
 [tool.uv]
 package = false
+# Cells run on Linux TPU hosts only.
+environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
+
+# TPU hosts have no GPU: the CPU build of torch (PyTorch/XLA drives the chips).
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
