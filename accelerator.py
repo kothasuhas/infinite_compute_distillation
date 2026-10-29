@@ -23,6 +23,21 @@ if XLA:
     elif hasattr(torch_xla._XLAC, "_xla_set_use_full_mat_mul_precision"):
         torch_xla._XLAC._xla_set_use_full_mat_mul_precision(use_full_mat_mul_precision=True)
 
+    _sdpa = torch.nn.functional.scaled_dot_product_attention
+
+    def _autocast_sdpa(query, key, value, attn_mask=None, *args, **kwargs):
+        """Attention in the autocast dtype, as CUDA autocast runs it. XLA's autocast
+        leaves attention to its inputs, which mix FP32 (normed, rotated) queries and
+        keys with BF16 values."""
+        if torch.is_autocast_enabled("xla"):
+            dtype = torch.get_autocast_dtype("xla")
+            query, key, value = query.to(dtype), key.to(dtype), value.to(dtype)
+            if attn_mask is not None and attn_mask.is_floating_point():
+                attn_mask = attn_mask.to(dtype)
+        return _sdpa(query, key, value, attn_mask, *args, **kwargs)
+
+    torch.nn.functional.scaled_dot_product_attention = _autocast_sdpa
+
 
 def device():
     return torch_xla.device() if XLA else torch.device("cuda:0")
@@ -38,7 +53,13 @@ def device_count():
 
 def device_name():
     if XLA:
-        return f"TPU {xm.xla_device_hw(device())} ({os.environ.get('TPU_ACCELERATOR_TYPE', '?')})"
+        try:
+            import torch_xla.runtime as xr
+
+            kind = xr.global_device_attributes()[0]["device_kind"]
+        except Exception:
+            kind = xm.xla_device_hw(device())
+        return f"{kind} (one chip)"
     return torch.cuda.get_device_name()
 
 
