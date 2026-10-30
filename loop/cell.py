@@ -92,7 +92,7 @@ TRAIN_SPLIT = {"dclm": "dclm_train", "samples": "samples_train"}[TRAINING_INPUTS
 # What a cell can read: the teacher, the training inputs and the independent
 # teacher-sample tune and test splits.
 INSTALLED = (
-    "ckpts/true_target_ctx16_v1",
+    "ckpts/tpu_teacher_ctx16_v1",
     f"data/true_target/{TRAIN_SPLIT}",
     "data/true_target/samples_tune",
     "data/true_target/samples_test",

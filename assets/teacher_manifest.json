@@ -39,7 +39,7 @@
   "dclm_train_sha256": "87f806f286e06610cc819edd912ca6dba93694bae17a2cc210fbd9a5edfad960",
   "dclm_validation_sha256": "6bb9f94781e078e18eb613e97c09b08323b16bea25345b846b05cb31eebabdc0",
   "dtype": "fp32 weights; bf16 autocast matmuls",
-  "frozen_path": "<original-artifacts>/ckpts/true_target_ctx16_v1",
+  "frozen_path": "ckpts/tpu_teacher_ctx16_v1",
   "optimizer": {
     "beta1": 0.9,
     "beta2": 0.95,
@@ -53,217 +53,28 @@
   },
   "random_validation_nll": 8.816997647285461,
   "result": {
+    "cell": "c5fa3a495ea",
+    "commit": "f6e09cf36b4085157f50b012f5996bd9e344d61e",
     "complete": true,
-    "elapsed_seconds": 3359.932633638382,
-    "final_validation_nll": 3.8872390668839216,
-    "gpu": "NVIDIA L40S",
-    "history": [
-      {
-        "step": 0,
-        "val_loss": 8.816997647285461
-      },
-      {
-        "input_tokens": 21889024,
-        "predicted_tokens": 20520960,
-        "step": 334,
-        "val_loss": 4.392982006072998
-      },
-      {
-        "input_tokens": 43778048,
-        "predicted_tokens": 41041920,
-        "step": 668,
-        "val_loss": 4.252922534942627
-      },
-      {
-        "input_tokens": 65667072,
-        "predicted_tokens": 61562880,
-        "step": 1002,
-        "val_loss": 4.189466953277588
-      },
-      {
-        "input_tokens": 87556096,
-        "predicted_tokens": 82083840,
-        "step": 1336,
-        "val_loss": 4.148135185241699
-      },
-      {
-        "input_tokens": 109445120,
-        "predicted_tokens": 102604800,
-        "step": 1670,
-        "val_loss": 4.109822750091553
-      },
-      {
-        "input_tokens": 131334144,
-        "predicted_tokens": 123125760,
-        "step": 2004,
-        "val_loss": 4.083396911621094
-      },
-      {
-        "input_tokens": 153223168,
-        "predicted_tokens": 143646720,
-        "step": 2338,
-        "val_loss": 4.065336227416992
-      },
-      {
-        "input_tokens": 175112192,
-        "predicted_tokens": 164167680,
-        "step": 2672,
-        "val_loss": 4.048516750335693
-      },
-      {
-        "input_tokens": 197001216,
-        "predicted_tokens": 184688640,
-        "step": 3006,
-        "val_loss": 4.032520771026611
-      },
-      {
-        "input_tokens": 218890240,
-        "predicted_tokens": 205209600,
-        "step": 3340,
-        "val_loss": 4.015550136566162
-      },
-      {
-        "input_tokens": 240779264,
-        "predicted_tokens": 225730560,
-        "step": 3674,
-        "val_loss": 4.004494667053223
-      },
-      {
-        "input_tokens": 262668288,
-        "predicted_tokens": 246251520,
-        "step": 4008,
-        "val_loss": 3.98777174949646
-      },
-      {
-        "input_tokens": 284557312,
-        "predicted_tokens": 266772480,
-        "step": 4342,
-        "val_loss": 3.9735968112945557
-      },
-      {
-        "input_tokens": 306446336,
-        "predicted_tokens": 287293440,
-        "step": 4676,
-        "val_loss": 3.9668288230895996
-      },
-      {
-        "input_tokens": 328335360,
-        "predicted_tokens": 307814400,
-        "step": 5010,
-        "val_loss": 3.952866554260254
-      },
-      {
-        "input_tokens": 350224384,
-        "predicted_tokens": 328335360,
-        "step": 5344,
-        "val_loss": 3.940812110900879
-      },
-      {
-        "input_tokens": 372113408,
-        "predicted_tokens": 348856320,
-        "step": 5678,
-        "val_loss": 3.9294657707214355
-      },
-      {
-        "input_tokens": 394002432,
-        "predicted_tokens": 369377280,
-        "step": 6012,
-        "val_loss": 3.915600061416626
-      },
-      {
-        "input_tokens": 415891456,
-        "predicted_tokens": 389898240,
-        "step": 6346,
-        "val_loss": 3.9070866107940674
-      },
-      {
-        "input_tokens": 437780480,
-        "predicted_tokens": 410419200,
-        "step": 6680,
-        "val_loss": 3.8925888538360596
-      },
-      {
-        "input_tokens": 459669504,
-        "predicted_tokens": 430940160,
-        "step": 7014,
-        "val_loss": 3.8827054500579834
-      },
-      {
-        "input_tokens": 481558528,
-        "predicted_tokens": 451461120,
-        "step": 7348,
-        "val_loss": 3.87457275390625
-      },
-      {
-        "input_tokens": 503447552,
-        "predicted_tokens": 471982080,
-        "step": 7682,
-        "val_loss": 3.864811658859253
-      },
-      {
-        "input_tokens": 525336576,
-        "predicted_tokens": 492503040,
-        "step": 8016,
-        "val_loss": 3.854224920272827
-      },
-      {
-        "input_tokens": 547225600,
-        "predicted_tokens": 513024000,
-        "step": 8350,
-        "val_loss": 3.8490281105041504
-      },
-      {
-        "input_tokens": 569114624,
-        "predicted_tokens": 533544960,
-        "step": 8684,
-        "val_loss": 3.8435251712799072
-      },
-      {
-        "input_tokens": 591003648,
-        "predicted_tokens": 554065920,
-        "step": 9018,
-        "val_loss": 3.8391826152801514
-      },
-      {
-        "input_tokens": 612892672,
-        "predicted_tokens": 574586880,
-        "step": 9352,
-        "val_loss": 3.836602210998535
-      },
-      {
-        "input_tokens": 634781696,
-        "predicted_tokens": 595107840,
-        "step": 9686,
-        "val_loss": 3.83536696434021
-      },
-      {
-        "input_tokens": 655360000,
-        "predicted_tokens": 614400000,
-        "step": 10000,
-        "val_loss": 3.835221290588379
-      }
-    ],
-    "input_tokens": 655360000,
+    "device": "TPU (one chip)",
     "kind": "target",
-    "lr": 0.003,
-    "model_path": "<original-artifacts>/ckpts/dist-d8-lr0.003-bs4096-epochs1.0-tok655M-wd0.1-gn1.0-ctx16-target-v1",
+    "kl_to_original_teacher": 0.1199902066354106,
     "model_seed": 42,
-    "name": "target-v1",
-    "outcome": {
-      "completed_steps": 10000,
-      "interrupted": false,
-      "nonfinite": false,
-      "total_steps": 10000
+    "name": "tpu-teacher-replica",
+    "note": "The original teacher recipe (assets of true_target_ctx16_v1: AdamW LR 0.003, wd 0.1, cosine, batch 4096, 10,000 updates on all of dclm_train shuffled with seed 42, seed-42 init) retrained on one TPU v5p chip (PyTorch/XLA, BF16 autocast). It is the golden teacher of the TPU experiments from 2026-10-30.",
+    "original_teacher_sha256": {
+      "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+      "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
     },
     "predicted_tokens": 614400000,
-    "qk_norm": false,
-    "target_sha256": null,
-    "torch_version": "2.6.0+cu124"
+    "torch_version": "2.6.0+cpu",
+    "train_seconds": 3115.7676730155945,
+    "tune_nll_on_original_teacher_samples": 4.042656056647502
   },
   "sha256": {
     "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
-    "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+    "model.safetensors": "9075ba321f1a64828e309df9036b3ccce41ccc96e036a40f326eb9d31344d525"
   },
-  "trained_validation_nll": 3.8872390668839216,
-  "version": "true_target_ctx16_v1"
+  "trained_validation_nll": null,
+  "version": "tpu_teacher_ctx16_v1"
 }

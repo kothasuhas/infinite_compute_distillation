@@ -9,7 +9,10 @@ ROOT = Path(__file__).resolve().parents[2]
 from settings import WORKDIR as SCRATCH
 DATA = SCRATCH / "data" / TOPIC
 RESULTS = SCRATCH / "cache" / TOPIC
-FROZEN = SCRATCH / "ckpts" / "true_target_ctx16_v1"
+# The golden teacher of the TPU experiments: the original teacher's recipe retrained on a
+# TPU v5p chip (assets/teacher_manifest.json); the original is ckpts/true_target_ctx16_v1.
+TEACHER = "tpu_teacher_ctx16_v1"
+FROZEN = SCRATCH / "ckpts" / TEACHER
 PLOTS = ROOT / "plots"
 CONTEXT = 16
 PAYLOAD = CONTEXT - 1

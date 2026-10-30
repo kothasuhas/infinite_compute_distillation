@@ -63,6 +63,13 @@ def device_name():
     return torch.cuda.get_device_name()
 
 
+def manual_seed(seed):
+    """Seed the host and the device generator (XLA keeps its own)."""
+    torch.manual_seed(seed)
+    if XLA:
+        xm.set_rng_state(seed)
+
+
 def autocast_bf16():
     return torch.autocast(device_type(), dtype=torch.bfloat16)
 
