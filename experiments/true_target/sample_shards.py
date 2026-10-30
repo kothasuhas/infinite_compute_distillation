@@ -41,7 +41,7 @@ def shard_seed(split, shard):
 
 
 @torch.inference_mode()
-def decode_batch(model, size):
+def decode_batch(model, size, stats=False):
     device = accelerator.device()
     ids = torch.full((size, 1), BOS, device=device, dtype=torch.long)
     rows, past, nll, entropy = [ids], None, [], []
@@ -53,9 +53,15 @@ def decode_batch(model, size):
         # Gumbel-max: argmax(log p - log(-log u)) is a draw from p.
         u = torch.rand(log_p.shape, device=device).clamp_(min=tiny)
         ids = (log_p - torch.log(-torch.log(u))).argmax(-1, keepdim=True)
-        nll.append(-log_p.gather(-1, ids).squeeze(-1))
-        entropy.append(-(log_p.exp() * log_p).sum(-1))
+        if stats:
+            nll.append(-log_p.gather(-1, ids).squeeze(-1))
+            entropy.append(-(log_p.exp() * log_p).sum(-1))
         rows.append(ids)
+        # One small graph per position (an unrolled 15-step graph exhausts host memory
+        # when it compiles); the cache keeps one compiled graph per position and shape.
+        accelerator.sync()
+    if not stats:
+        return torch.cat(rows, dim=1), None, None
     return torch.cat(rows, dim=1), torch.stack(nll, 1), torch.stack(entropy, 1)
 
 
@@ -66,10 +72,12 @@ def cache_check(model):
     rows, _, _ = decode_batch(model, 128)
     with accelerator.autocast_bf16():
         full, _ = model(rows)
+        accelerator.sync()
         past, parts = None, []
         for position in range(CONTEXT):
             value, past = model(rows[:, position:position + 1], past=past)
             parts.append(value)
+            accelerator.sync()
     incremental = torch.cat(parts, 1)
     log_p, log_q = torch.log_softmax(incremental.float(), -1), torch.log_softmax(full.float(), -1)
     return float((log_p.exp() * (log_p - log_q)).sum(-1).mean())
@@ -100,9 +108,8 @@ def sample(out, tasks):
         start, stats = time.time(), None
         for begin in range(0, rows, BATCH):
             size = min(BATCH, rows - begin)
-            batch, nll, entropy = decode_batch(model, size)
+            batch, nll, entropy = decode_batch(model, size, stats=stats is None)
             if stats is None:  # unbiased draws: the drawn tokens' NLL matches the entropy
-                accelerator.sync()
                 n = nll.float().cpu().numpy()
                 stats = {"first_batch_nll": float(n.mean()),
                          "first_batch_entropy": float(entropy.float().cpu().numpy().mean()),
