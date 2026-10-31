@@ -3,33 +3,34 @@
   "dtype": "uint16 little-endian",
   "files": {
     "samples_test/metadata.json": {
-      "bytes": 568,
-      "sha256": "9666bf37d5290a2f15edcf1ece272efc852efcdc0eea0939b9ddb95e587060ee"
+      "bytes": 877,
+      "sha256": "46b5668067a9b11006210f3492002c640b2016ee59a0109254455b744db07d35"
     },
     "samples_test/tokens.bin": {
       "bytes": 8388608,
-      "sha256": "4ae179d26e466851d3d38ae3fa96512503fcf73918e5d2f7190cedf06fc03ac6"
+      "sha256": "2356ff5046751537a8f6ae82cac5cc8b82887f8f3db78a6e1c7dd859875b2332"
     },
     "samples_train/metadata.json": {
-      "bytes": 576,
-      "sha256": "a00935d0660b6f2bfbb782509071ac4c3ab20ffbba1c2e921d4de2f388d5b71c"
+      "bytes": 885,
+      "sha256": "ede092b06ad2f6f86303f50311769023fdb183eeabc8203da1ac31c91b4b724e"
     },
     "samples_train/tokens.bin": {
       "bytes": 2147483648,
-      "sha256": "978065b71a90b74392097d8c9a3e7cb2f4c66277ceb4e3ff5a7828cd8f68a2ae"
+      "sha256": "12c79ff1a9e32fe11549088f0dc0826b57cc8acc3f79273596c573ff17c36e7e"
     },
     "samples_tune/metadata.json": {
-      "bytes": 566,
-      "sha256": "befe51f257babb42c0e3f25028d765382d8fb9c707c8f80aa1e9e3a38982105a"
+      "bytes": 875,
+      "sha256": "fdd46b39cc5c7c56f37cd12b37992ed8446d9c02665ac630341763e01141fc60"
     },
     "samples_tune/tokens.bin": {
       "bytes": 2097152,
-      "sha256": "83b5d192500e61bf8bf254a9eb934f9717a112e670f3f21b07a77f9887cf17cf"
+      "sha256": "a5986a0bf8ed4714b968d95a05d72ca4c1483fe67d4d3873f7df7b13b47ec7ef"
     }
   },
-  "repo_id": "kothasuhas/infinite_compute_distillation",
-  "repo_type": "dataset",
-  "revision": "c2ea3a212823721cff9d6d38cbaeaf95a7b2bd2b",
+  "repo_id": null,
+  "repo_type": null,
+  "revision": null,
+  "source": "gs://marin-us-central1/kaiyuew/icd-distill-golden/work/data/true_target (drawn on TPU from the golden teacher, experiments/true_target/sample_shards.py)",
   "splits": {
     "test": {
       "generated_tokens": 3932160,
@@ -49,6 +50,6 @@
   },
   "target_sha256": {
     "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
-    "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+    "model.safetensors": "9075ba321f1a64828e309df9036b3ccce41ccc96e036a40f326eb9d31344d525"
   }
 }
