@@ -40,19 +40,29 @@ def shard_seed(split, shard):
     return int.from_bytes(hashlib.sha256(key.encode()).digest()[:8], "little") % (2 ** 63 - 1)
 
 
+def gumbel(shape, device):
+    """Standard Gumbel noise with a fine upper tail. G = -log(-log u) is large only for u near
+    1, where a float32 uniform has spacing 2^-24 at best: G is then capped near 16.6 and the
+    teacher's tail tokens are drawn too rarely (the first golden shards drew tokens whose NLL
+    was 0.006 nats below the entropy). Here v = 1 - u comes from two 24-bit integers, so near
+    0 it has resolution 2^-48, and G = -log(-log1p(-v)) reaches about 33."""
+    high = torch.randint(0, 1 << 24, shape, device=device, dtype=torch.int32).float()
+    low = torch.randint(0, 1 << 24, shape, device=device, dtype=torch.int32).float()
+    v = (high + (low + 0.5) * 2.0 ** -24) * 2.0 ** -24  # in (0, 1)
+    return -torch.log(-torch.log1p(-v))
+
+
 @torch.inference_mode()
 def decode_batch(model, size, stats=False):
     device = accelerator.device()
     ids = torch.full((size, 1), BOS, device=device, dtype=torch.long)
     rows, past, nll, entropy = [ids], None, [], []
-    tiny = torch.finfo(torch.float32).tiny
     for _ in range(PAYLOAD):
         with accelerator.autocast_bf16():
             logits, past = model(ids, past=past, last_only=True)
         log_p = torch.log_softmax(logits[:, -1].float(), dim=-1)
-        # Gumbel-max: argmax(log p - log(-log u)) is a draw from p.
-        u = torch.rand(log_p.shape, device=device).clamp_(min=tiny)
-        ids = (log_p - torch.log(-torch.log(u))).argmax(-1, keepdim=True)
+        # Gumbel-max: argmax(log p + G) is a draw from p.
+        ids = (log_p + gumbel(log_p.shape, device)).argmax(-1, keepdim=True)
         if stats:
             nll.append(-log_p.gather(-1, ids).squeeze(-1))
             entropy.append(-(log_p.exp() * log_p).sum(-1))
@@ -105,16 +115,20 @@ def sample(out, tasks):
         seed = shard_seed(split, shard)
         accelerator.manual_seed(seed)
         tokens = np.empty((rows, CONTEXT), dtype=np.uint16)
-        start, stats = time.time(), None
+        start = time.time()
+        nll_sum = entropy_sum = gap_sum = gap_squares = 0.0
         for begin in range(0, rows, BATCH):
             size = min(BATCH, rows - begin)
-            batch, nll, entropy = decode_batch(model, size, stats=stats is None)
-            if stats is None:  # unbiased draws: the drawn tokens' NLL matches the entropy
-                n = nll.float().cpu().numpy()
-                stats = {"first_batch_nll": float(n.mean()),
-                         "first_batch_entropy": float(entropy.float().cpu().numpy().mean()),
-                         "first_batch_nll_se": float(n.mean(1).std() / math.sqrt(len(n)))}
+            batch, nll, entropy = decode_batch(model, size, stats=True)
+            # Unbiased draws: the drawn tokens' NLL matches the entropy (paired per row).
+            gap = (nll - entropy).mean(1).double().cpu().numpy()
+            nll_sum += float(nll.mean(1).double().sum().cpu())
+            entropy_sum += float(entropy.mean(1).double().sum().cpu())
+            gap_sum, gap_squares = gap_sum + float(gap.sum()), gap_squares + float((gap ** 2).sum())
             tokens[begin:begin + size] = batch.cpu().numpy().astype(np.uint16)
+        gap_mean = gap_sum / rows
+        stats = {"nll": nll_sum / rows, "entropy": entropy_sum / rows, "nll_minus_entropy": gap_mean,
+                 "nll_minus_entropy_se": math.sqrt(max(gap_squares / rows - gap_mean ** 2, 0) / rows)}
         local = f"/tmp/{split}-{shard:05d}.bin"
         tokens.tofile(local)
         fs.put(local, base + ".bin")
@@ -123,8 +137,8 @@ def sample(out, tasks):
                   "sha256": hashlib.sha256(tokens.tobytes()).hexdigest(),
                   "seconds": time.time() - start, "device": accelerator.device_name(), **stats}
         fs.pipe(base + ".json", json.dumps(record).encode())
-        print(f"{task}: {rows:,} rows in {record['seconds']:.0f}s; nll {stats['first_batch_nll']:.4f}"
-              f" entropy {stats['first_batch_entropy']:.4f}", flush=True)
+        print(f"{task}: {rows:,} rows in {record['seconds']:.0f}s; nll - entropy "
+              f"{gap_mean:+.5f} (se {stats['nll_minus_entropy_se']:.5f})", flush=True)
 
 
 def assemble(source, split, destination):
@@ -154,12 +168,13 @@ def assemble(source, split, destination):
         num_sequences=ROWS[split], context_length=CONTEXT, generated_tokens=ROWS[split] * PAYLOAD,
         input_tokens=ROWS[split] * CONTEXT, bos_id=BOS, seed=SAMPLE_SEEDS[split],
         target_sha256=records[0]["target_sha256"], sha256=digest.hexdigest(),
-        sampler="Gumbel-max categorical on the device generator, KV cache, BOS + 15 draws, "
-                "T=1, full support (experiments/true_target/sample_shards.py)",
+        sampler="Gumbel-max categorical from 48-bit device uniforms, KV cache, BOS + 15 "
+                "draws, T=1, full support (experiments/true_target/sample_shards.py)",
         batch_size=BATCH, shard_rows=SHARD_ROWS, device=records[0]["device"],
         cache_check_kl=max(r["cache_check_kl"] for r in records),
-        first_batch_nll=[r["first_batch_nll"] for r in records],
-        first_batch_entropy=[r["first_batch_entropy"] for r in records],
+        nll_minus_entropy=sum(r["nll_minus_entropy"] * r["rows"] for r in records) / ROWS[split],
+        nll_minus_entropy_se=math.sqrt(sum((r["nll_minus_entropy_se"] * r["rows"]) ** 2
+                                           for r in records)) / ROWS[split],
     )
     (path / "metadata.json").write_text(json.dumps(metadata, indent=2, sort_keys=True) + "\n")
     print(split, metadata["sha256"], flush=True)
