@@ -66,12 +66,13 @@ class MultiLabelRows:
 
 def draw_labels(rows, k, seed, batch=4096):
     """The sampler's step at every visited prefix, drawn K times: for each row and position,
-    K independent next tokens from p_T(. | prefix) (Gumbel-max with the sampler's 48-bit
-    Gumbel noise, BF16 forward, FP32 softmax). One teacher forward per row, before training
+    K independent next tokens from p_T(. | prefix) (inverse CDF on the FP32 cumulative
+    distribution, BF16 forward, FP32 softmax: each token's draw probability is exact to ~6e-8
+    absolute, so tail tokens are drawn at their rate; the 48-bit Gumbel of the sampler costs
+    two 24-bit integers per token and draw, ~30x slower here). One teacher forward per row, before training
     (a data-collection step: the same forward the sampler ran to draw the row's own next
     token). Returns uint16 (rows, 15, K)."""
     from experiments.true_target import native
-    from experiments.true_target.sample_shards import gumbel
     from experiments.true_target.spec import FROZEN
 
     device = accelerator.device()
@@ -87,12 +88,12 @@ def draw_labels(rows, k, seed, batch=4096):
                 ids = torch.cat([ids, ids[:1].expand(batch - n, -1)])
             with accelerator.autocast_bf16():
                 logits, _ = teacher(ids[:, :-1].to(device))
-            log_p = torch.log_softmax(logits.float(), dim=-1)
+            cdf = torch.softmax(logits.float(), dim=-1).cumsum(-1)
+            uniform = torch.rand(cdf.shape[:-1] + (k,), device=device) * cdf[..., -1:]
+            draws = torch.stack([(cdf < uniform[..., j:j + 1]).sum(-1) for j in range(k)], -1)
+            draws = draws.clamp(max=cdf.shape[-1] - 1).to(torch.int32)
             accelerator.sync()
-            for j in range(k):  # one small graph per draw (a (batch, 15, V) Gumbel tensor each)
-                draw = (log_p + gumbel(log_p.shape, device)).argmax(-1)
-                accelerator.sync()
-                out[begin:begin + n, :, j] = draw[:n].to(torch.int32).cpu().numpy().astype(np.uint16)
+            out[begin:begin + n] = draws[:n].cpu().numpy().astype(np.uint16)
             if begin % (256 * batch) == 0:
                 print(f"multi-label sampling: {begin + n}/{len(rows)} rows", flush=True)
     del teacher
