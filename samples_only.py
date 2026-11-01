@@ -12,6 +12,8 @@ minimizer (q = p_T) and changes only the conditioning:
   - GAMMA (tail reweighting): g_j <- (q_j - [y = j]) / max(q_j, FLOOR)^GAMMA, recentered.
     E[g_j] ~ q_j^(1-GAMMA) (z_S - z_T)_j near the optimum: GAMMA = 1 is the logit-space natural
     gradient (the Euclidean centered-logit MSE's direction), 0 is the NLL.
+  - DAMP: w_k ~ (lambda_k + lambda_DAMP)^-ALPHA, a damped whitening that equalizes only the
+    directions above the damping eigenvalue (bounded noise amplification).
   - ALPHA (self-whitening): P = U diag(w) U^T + w_perp (I - U U^T), with U the top-RANK
     eigenvectors of the student's own centered-logit second moment (A S A^T, A the vocabulary-
     centered head, S the final hidden states' second moment on the current batch), refreshed
@@ -26,8 +28,10 @@ from torch.nn import functional as F
 import accelerator
 
 
-def self_whitening(head, second_moment, rank, alpha, floor):
-    """Host float64: U (V, rank), w (rank,), w_perp from the head (V, d) and S (d, d)."""
+def self_whitening(head, second_moment, rank, alpha, floor, damp=None):
+    """Host float64: U (V, rank), w (rank,), w_perp from the head (V, d) and S (d, d).
+    damp: index k of the eigenvalue tau = lambda_k added before weighting
+    (w ~ (lambda + tau)^-alpha: only directions above tau are equalized)."""
     head = np.asarray(head, dtype=np.float64)
     head = head - head.mean(axis=0, keepdims=True)
     s_values, s_vectors = np.linalg.eigh(np.asarray(second_moment, dtype=np.float64))
@@ -35,7 +39,7 @@ def self_whitening(head, second_moment, rank, alpha, floor):
     u, singular, _ = np.linalg.svd(head @ root, full_matrices=False)
     values = singular ** 2
     kept = np.maximum(values[:rank], floor * values[0])
-    w = kept ** -alpha
+    w = (kept + (values[damp] if damp is not None else 0.0)) ** -alpha
     w = w * kept.sum() / (w * kept).sum()
     w_perp = float(np.exp(np.log(w).mean()))
     info = {"top8_share": float(values[:8].sum() / values.sum()), "lambda_0": float(values[0]),
@@ -45,10 +49,10 @@ def self_whitening(head, second_moment, rank, alpha, floor):
 
 class SampleNllLoss:
     def __init__(self, updates, lambda0=0.0, alpha=None, gamma=0.0, hold=0.5, end=0.8,
-                 rank=511, refresh=100, floor=1e-5, q_floor=1e-4):
+                 rank=511, refresh=100, floor=1e-5, q_floor=1e-4, damp=None):
         self.updates, self.lambda0, self.alpha, self.gamma = updates, lambda0, alpha, gamma
         self.hold, self.end, self.rank, self.refresh = hold, end, rank, refresh
-        self.floor, self.q_floor = floor, q_floor
+        self.floor, self.q_floor, self.damp = floor, q_floor, damp
         self.calls = 0
         self.positions = 0
         self.basis = None
@@ -78,7 +82,7 @@ class SampleNllLoss:
                     h = hidden.detach().float().reshape(-1, hidden.shape[-1])
                     moment = (h.T @ h / h.shape[0]).cpu().numpy()
                     head = model.lm_head.weight.detach().float().cpu().numpy()
-                    basis, w, w_perp, info = self_whitening(head, moment, self.rank, self.alpha, self.floor)
+                    basis, w, w_perp, info = self_whitening(head, moment, self.rank, self.alpha, self.floor, self.damp)
                     if self.basis is None or self.calls % (10 * self.refresh) == 0:
                         print(f"self-whitening at update {self.calls}: {info}", flush=True)
                     self.info = info
