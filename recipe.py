@@ -71,6 +71,13 @@ QUERY = None
 # HIDDEN_ANNEAL of the updates; None keeps the recipe's loss.
 HIDDEN = None
 HIDDEN_ANNEAL = 0.5
+# Intervention (deployable: no teacher weights): before distilling, train PRETRAIN steps of
+# the teacher's own recipe (next-token NLL on hard labels, AdamW 0.9/0.95, LR 0.003, weight
+# decay 0.1, batch 4096, its 10,000-update cosine schedule, seed 42 shuffle) on the training
+# inputs (teacher samples), from the same initialization; then distill from there. Charged
+# to the budget: distillation gets the remaining compute. The docs found that 300 updates
+# of that recipe (a rerun of the teacher's run) cut the B3 KL from 0.044 to 0.029.
+PRETRAIN = None
 
 
 class QueryRows:
@@ -116,14 +123,17 @@ def set_radii(distribution):
     print(f"RADIUS teacher: {count} matrices rescaled", flush=True)
 
 
+_PRETRAINED = None  # the PRETRAIN phase's model directory, once trained
+
+
 def warm_start(distribution):
     """Load WARM's weights (save_pretrained layout) into the student, exactly; then set
     the Hyperball radii if RADIUS asks."""
-    if WARM is None:
+    if WARM is None and _PRETRAINED is None:
         if RADIUS == "teacher":
             set_radii(distribution)
         return
-    path = Path(os.environ["ICD_SHARED_WORKDIR"]) / WARM
+    path = _PRETRAINED or Path(os.environ["ICD_SHARED_WORKDIR"]) / WARM
     state = load_file(str(path / "model.safetensors"), device="cpu")
     missing, unexpected = distribution.model.load_state_dict(state, strict=False)
     tied = distribution.model.config.tie_word_embeddings
@@ -155,6 +165,54 @@ def evaluate_only(seed, output):
             "updates": 0, "completed_steps": 0}
 
 
+def pretrain(seed, output):
+    """The PRETRAIN phase; returns its trained positions. Its model is kept with the cell's
+    snapshots (the TPU runner restores them when a preempted cell reruns, so a rerun skips
+    the phase)."""
+    global _PRETRAINED
+    import json as _json
+
+    from experiments.true_target.spec import BATCH, TARGET_LR, TARGET_SEED, TARGET_STEPS
+
+    path = Path(output).parents[1] / "model" / "snapshots" / f"pretrain-{PRETRAIN}"
+    if not (path / "model.safetensors").exists():
+        target = frozen_manifest()
+        all_configs["d8"] = type(all_configs["d8"]).from_dict(target["architecture"])
+        all_configs["d8"].bos_token_id = BOS
+        all_configs["d8"].eos_token_id = EOS
+        rows, _ = student_training_data(TARGET_STEPS * BATCH, "teacher_samples", target)
+
+        def snapshot(model, completed_steps):
+            if completed_steps == PRETRAIN:
+                path.mkdir(parents=True, exist_ok=True)
+                state = {k: v.detach().to("cpu", copy=True) for k, v in model.model.state_dict().items()}
+                model.model.save_pretrained(str(path), state_dict=state)
+
+        run_id = os.environ.get("WANDB_RUN_ID")
+        if run_id:
+            os.environ["WANDB_RUN_ID"] = run_id + "-pre"  # its own W&B run
+        try:
+            train(
+                LMDistribution("d8"), rows, TokenRows(DATA / "samples_tune", 4096),
+                learning_rate=TARGET_LR, num_epochs=1.0, batch_size=BATCH,
+                num_micro_batches=BATCH // 1024, num_evals=3, weight_decay=0.1, grad_norm=1.0,
+                data_seed=TARGET_SEED, model_seed=seed,
+                dataset_name=f"ctx16-pretrain-teacher-recipe-{PRETRAIN}", optimizer_name="adamw",
+                wandb_tags=["infinite_compute_distillation", "pretrain_phase", "d8"],
+                wandb_online=True, save_model=False, force_run=True, qk_norm=QK_NORM,
+                eval_batch_size=512, torch_compile=False, stop_at_step=PRETRAIN,
+                post_optimizer_step_callback=snapshot,
+            )
+        finally:
+            if run_id:
+                os.environ["WANDB_RUN_ID"] = run_id
+        if not (path / "model.safetensors").exists():
+            raise RuntimeError(f"the pretrain phase did not reach step {PRETRAIN}")
+        (path / "phase.json").write_text(_json.dumps({"steps": PRETRAIN, "rows_per_step": BATCH}))
+    _PRETRAINED = path
+    return PRETRAIN * BATCH * PAYLOAD
+
+
 def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
     if EVAL_ONLY:
         target = frozen_manifest()
@@ -164,7 +222,8 @@ def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
         return evaluate_only(seed, output)
     # Every update trains the student on, and labels with the teacher, ROWS x 15 positions.
     per_update = ROWS * PAYLOAD * (TRAIN_FLOPS + FORWARD_FLOPS) * params
-    updates = int(budget_flops // per_update)
+    pre_positions = pretrain(seed, output) if PRETRAIN else 0
+    updates = int((budget_flops - TRAIN_FLOPS * params * pre_positions) // per_update)
     target = frozen_manifest()
     dataset, _ = student_training_data(updates * ROWS, "teacher_samples", target)
     if ROW_ORDER is not None:
@@ -208,7 +267,7 @@ def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
         LMDistribution("d8"), dataset, validation, learning_rate=lr, num_epochs=1.0,
         batch_size=ROWS, num_micro_batches=max(1, ROWS // MICRO_ROWS), num_evals=30, weight_decay=0.0,
         grad_norm=1.0, data_seed=None, model_seed=seed,
-        dataset_name=f"ctx16-warm-{Path(WARM or 'random').name}-{RADIUS or 'own'}{'-wide' if WIDE else ''}{'-query' if QUERY else ''}{'-hidden' if HIDDEN else ''}-r{ROWS}-b{budget_index}", optimizer_name="muonh",
+        dataset_name=f"ctx16-warm-{Path(WARM or 'random').name}-{RADIUS or 'own'}{'-wide' if WIDE else ''}{'-query' if QUERY else ''}{'-hidden' if HIDDEN else ''}{f'-pre{PRETRAIN}' if PRETRAIN else ''}-r{ROWS}-b{budget_index}", optimizer_name="muonh",
         optimizer_factory=build_optimizer,
         wandb_tags=["infinite_compute_distillation", "distill_loop", "d8", "ctx16"],
         wandb_online=True, save_model=True, force_run=True, qk_norm=QK_NORM,
@@ -221,7 +280,7 @@ def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
     outcome = model.training_outcome
     return {
         "model_path": str(model.path),
-        "student_train_tokens": loss.positions,
+        "student_train_tokens": loss.positions + pre_positions,
         "forward_tokens": loss.positions,
         "divergent": bool(outcome.get("nonfinite")),
         "updates": updates,
