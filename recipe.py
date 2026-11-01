@@ -49,11 +49,34 @@ AUX_TEMPERATURE = 2.0
 # init. EVAL_ONLY evaluates WARM itself, without training (the KL a warm start begins from).
 WARM = None
 EVAL_ONLY = False
+# "teacher": rescale every matrix the MuonH/AdamH Hyperball keeps at a fixed norm (the
+# hidden linear weights and the output head) to the golden teacher's Frobenius norm, after
+# the init; the directions stay the init's. Separates "wrong fixed radii" from "wrong
+# directions" (uses only the teacher's 58 matrix norms).
+RADIUS = None
+
+
+def set_radii(distribution):
+    import torch
+
+    from experiments.true_target.spec import FROZEN
+
+    teacher = load_file(str(FROZEN / "model.safetensors"), device="cpu")
+    count = 0
+    with torch.no_grad():
+        for name, param in distribution.model.named_parameters():
+            if param.ndim == 2 and "embed_tokens" not in name and name in teacher:
+                param.mul_(teacher[name].float().norm() / param.detach().float().norm().cpu())
+                count += 1
+    print(f"RADIUS teacher: {count} matrices rescaled", flush=True)
 
 
 def warm_start(distribution):
-    """Load WARM's weights (save_pretrained layout) into the student, exactly."""
+    """Load WARM's weights (save_pretrained layout) into the student, exactly; then set
+    the Hyperball radii if RADIUS asks."""
     if WARM is None:
+        if RADIUS == "teacher":
+            set_radii(distribution)
         return
     path = Path(os.environ["ICD_SHARED_WORKDIR"]) / WARM
     state = load_file(str(path / "model.safetensors"), device="cpu")
@@ -62,6 +85,8 @@ def warm_start(distribution):
     if unexpected or set(missing) - ({"lm_head.weight"} if tied else set()):
         raise RuntimeError(f"{WARM} does not fit the student: {missing} {unexpected}")
     print(f"WARM_START {WARM}: {len(state)} tensors", flush=True)
+    if RADIUS == "teacher":
+        set_radii(distribution)
 
 
 def evaluate_only(seed, output):
@@ -124,7 +149,7 @@ def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
         LMDistribution("d8"), dataset, validation, learning_rate=lr, num_epochs=1.0,
         batch_size=ROWS, num_micro_batches=max(1, ROWS // MICRO_ROWS), num_evals=30, weight_decay=0.0,
         grad_norm=1.0, data_seed=None, model_seed=seed,
-        dataset_name=f"ctx16-warm-{Path(WARM or 'random').name}-muonh-r{ROWS}-b{budget_index}", optimizer_name="muonh",
+        dataset_name=f"ctx16-warm-{Path(WARM or 'random').name}-{RADIUS or 'own'}-r{ROWS}-b{budget_index}", optimizer_name="muonh",
         optimizer_factory=build_optimizer,
         wandb_tags=["infinite_compute_distillation", "distill_loop", "d8", "ctx16"],
         wandb_online=True, save_model=True, force_run=True, qk_norm=QK_NORM,
