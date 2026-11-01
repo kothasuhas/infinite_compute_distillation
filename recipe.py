@@ -66,6 +66,11 @@ WIDE = None
 # rows become uniform random tokens after BOS; {"substitute": r}: each token after BOS is
 # replaced by a uniform random token with probability r. Same rows, updates and compute.
 QUERY = None
+# Understanding experiment (white box, not a loop candidate): weight at step 0 of a per-layer
+# residual-stream cosine term against the teacher (layer_cosine.py), annealed to 0 by
+# HIDDEN_ANNEAL of the updates; None keeps the recipe's loss.
+HIDDEN = None
+HIDDEN_ANNEAL = 0.5
 
 
 class QueryRows:
@@ -181,7 +186,12 @@ def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
     all_configs["d8"].bos_token_id = BOS
     all_configs["d8"].eos_token_id = EOS
     assert MICRO_ROWS == ROWS, "the aux schedule counts one loss call per update"
-    loss = AuxTemperatureDistillationLoss(updates, AUX_LAMBDA0, AUX_TEMPERATURE)
+    if HIDDEN:
+        from layer_cosine import LayerCosineAuxLoss
+
+        loss = LayerCosineAuxLoss(updates, AUX_LAMBDA0, AUX_TEMPERATURE, HIDDEN, HIDDEN_ANNEAL)
+    else:
+        loss = AuxTemperatureDistillationLoss(updates, AUX_LAMBDA0, AUX_TEMPERATURE)
     output.mkdir(parents=True, exist_ok=True)
     log = (output / "train-log.jsonl").open("a")
 
@@ -198,7 +208,7 @@ def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
         LMDistribution("d8"), dataset, validation, learning_rate=lr, num_epochs=1.0,
         batch_size=ROWS, num_micro_batches=max(1, ROWS // MICRO_ROWS), num_evals=30, weight_decay=0.0,
         grad_norm=1.0, data_seed=None, model_seed=seed,
-        dataset_name=f"ctx16-warm-{Path(WARM or 'random').name}-{RADIUS or 'own'}{'-wide' if WIDE else ''}{'-query' if QUERY else ''}-r{ROWS}-b{budget_index}", optimizer_name="muonh",
+        dataset_name=f"ctx16-warm-{Path(WARM or 'random').name}-{RADIUS or 'own'}{'-wide' if WIDE else ''}{'-query' if QUERY else ''}{'-hidden' if HIDDEN else ''}-r{ROWS}-b{budget_index}", optimizer_name="muonh",
         optimizer_factory=build_optimizer,
         wandb_tags=["infinite_compute_distillation", "distill_loop", "d8", "ctx16"],
         wandb_online=True, save_model=True, force_run=True, qk_norm=QK_NORM,
