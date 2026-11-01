@@ -350,7 +350,7 @@ def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
     return {
         "model_path": str(model.path),
         "student_train_tokens": loss.positions + pre_positions,
-        "forward_tokens": 0 if OBJECTIVE == "samples" else loss.positions,
+        "forward_tokens": loss.teacher_positions if OBJECTIVE == "samples" else loss.positions,
         "divergent": bool(outcome.get("nonfinite")),
         "updates": updates,
         "completed_steps": outcome.get("completed_steps"),

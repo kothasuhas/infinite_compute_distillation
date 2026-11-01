@@ -48,23 +48,60 @@ def self_whitening(head, second_moment, rank, alpha, floor, damp=None):
 
 
 class SampleNllLoss:
+    """basis: "self" (the student's centered-logit second moment, refreshed every REFRESH
+    updates, or computed once at FREEZE x updates and kept) or "teacher" (diagnostic: the
+    teacher's whitening from its logits on the first batch, as whiten_plain.py; one teacher
+    forward). The auxiliary is off before FREEZE. scale multiplies the auxiliary's logit
+    gradient (1 / V matches whiten_plain's mse_w for gamma = 1: E[c(1 - e_y / q_y)] ~ z_S - z_T).
+    target "teacher" (diagnostic upper bound): the auxiliary is whiten_plain's exact
+    whitened centered-logit MSE against the teacher's logits, on top of the hard-label NLL."""
+
     def __init__(self, updates, lambda0=0.0, alpha=None, gamma=0.0, hold=0.5, end=0.8,
-                 rank=511, refresh=100, floor=1e-5, q_floor=1e-4, damp=None):
+                 rank=511, refresh=100, floor=1e-5, q_floor=1e-4, damp=None, basis="self",
+                 freeze=None, scale=1.0, target="samples"):
         self.updates, self.lambda0, self.alpha, self.gamma = updates, lambda0, alpha, gamma
         self.hold, self.end, self.rank, self.refresh = hold, end, rank, refresh
         self.floor, self.q_floor, self.damp = floor, q_floor, damp
+        self.basis_source, self.freeze, self.scale, self.target = basis, freeze, scale, target
         self.calls = 0
         self.positions = 0
+        self.teacher_positions = 0
+        self.teacher = None
         self.basis = None
         self.info = {}
 
     def weight(self, step):
         fraction = step / max(1, self.updates)
+        if self.freeze is not None and fraction < self.freeze:
+            return 0.0
         if fraction <= self.hold:
             return self.lambda0
         if fraction >= self.end:
             return 0.0
         return self.lambda0 * (self.end - fraction) / (self.end - self.hold)
+
+    def teacher_logits(self, prefixes):
+        from experiments.true_target import native
+        from experiments.true_target.spec import FROZEN
+
+        if self.teacher is None:
+            self.teacher = native.load_decoder(FROZEN, device=prefixes.device)
+            self.teacher.eval()
+        with torch.no_grad():
+            logits, cache = self.teacher(prefixes)
+            del cache
+        self.teacher_positions += prefixes.numel()
+        return logits.detach().float()
+
+    def set_basis(self, basis, w, w_perp, info, device):
+        print(f"whitening basis ({self.basis_source}) at update {self.calls}: {info}", flush=True)
+        self.info = info
+        self.basis = torch.as_tensor(basis, dtype=torch.float32).to(device)
+        self.w_minus_perp = torch.as_tensor(w - w_perp, dtype=torch.float32).to(device)
+        self.w_perp = w_perp
+
+    def whiten(self, g):
+        return self.w_perp * g + ((g @ self.basis) * self.w_minus_perp) @ self.basis.T
 
     def __call__(self, student, input_ids):
         prefixes, labels = input_ids[:, :-1], input_ids[:, 1:]
@@ -78,25 +115,37 @@ class SampleNllLoss:
         if lam > 0:
             # Float32 statistics (the step runs under bf16 autocast; numpy has no bf16).
             with torch.no_grad(), torch.autocast(accelerator.device_type(), enabled=False):
-                if self.alpha is not None and (self.basis is None or self.calls % self.refresh == 0):
+                teacher = None
+                if self.target == "teacher" or (self.basis_source == "teacher" and self.basis is None):
+                    teacher = self.teacher_logits(prefixes).reshape(-1, vocab)
+                if self.alpha is not None and self.basis_source == "teacher" and self.basis is None:
+                    from whiten_plain import whitening
+
+                    self.set_basis(*whitening(teacher.cpu().numpy(), self.rank, self.alpha), logits.device)
+                elif self.alpha is not None and self.basis_source == "self" and (
+                        self.basis is None or (self.freeze is None and self.calls % self.refresh == 0)):
                     h = hidden.detach().float().reshape(-1, hidden.shape[-1])
                     moment = (h.T @ h / h.shape[0]).cpu().numpy()
                     head = model.lm_head.weight.detach().float().cpu().numpy()
                     basis, w, w_perp, info = self_whitening(head, moment, self.rank, self.alpha, self.floor, self.damp)
                     if self.basis is None or self.calls % (10 * self.refresh) == 0:
-                        print(f"self-whitening at update {self.calls}: {info}", flush=True)
-                    self.info = info
-                    device = logits.device
-                    self.basis = torch.as_tensor(basis, dtype=torch.float32).to(device)
-                    self.w_minus_perp = torch.as_tensor(w - w_perp, dtype=torch.float32).to(device)
-                    self.w_perp = w_perp
-                q = F.softmax(flat.detach(), dim=-1)
-                g = q - F.one_hot(labels.reshape(-1), vocab).float()
-                if self.gamma:
-                    g = g / q.clamp_min(self.q_floor) ** self.gamma
+                        self.set_basis(basis, w, w_perp, info, logits.device)
+                    else:
+                        self.basis = torch.as_tensor(basis, dtype=torch.float32).to(logits.device)
+                        self.w_minus_perp = torch.as_tensor(w - w_perp, dtype=torch.float32).to(logits.device)
+                        self.w_perp = w_perp
+                if self.target == "teacher":
+                    g = flat.detach() - teacher
                     g = g - g.mean(dim=-1, keepdim=True)
+                else:
+                    q = F.softmax(flat.detach(), dim=-1)
+                    g = q - F.one_hot(labels.reshape(-1), vocab).float()
+                    if self.gamma:
+                        g = g / q.clamp_min(self.q_floor) ** self.gamma
+                        g = g - g.mean(dim=-1, keepdim=True)
                 if self.alpha is not None:
-                    g = self.w_perp * g + ((g @ self.basis) * self.w_minus_perp) @ self.basis.T
+                    g = self.whiten(g)
+                g = g * self.scale
             surrogate = (flat * g).sum() / flat.shape[0]
             loss = loss + lam * (surrogate - surrogate.detach())
         self.calls += 1
