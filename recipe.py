@@ -111,6 +111,11 @@ WEIGHT_DECAY = 0.0
 # the FLOPs of logit distillation); training sees only the K + 1 hard tokens per position.
 # None = one label per position (the stored sample).
 MULTI_K = None
+# Polyak-Ruppert: LR_SCHEDULE "constant" (after the 1% warmup) and AVERAGE_FROM = f swaps in the
+# uniform average of the weights over the last (1 - f) of the updates (asymptotically
+# Fisher-efficient for any conditioning; Polyak & Juditsky 1992). None = last iterate.
+LR_SCHEDULE = "cos"
+AVERAGE_FROM = None
 EMA = None
 
 
@@ -303,9 +308,15 @@ def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
     def average(model, completed_steps):
         import torch
 
-        if EMA is None or completed_steps < max(1, updates // 100):
+        if AVERAGE_FROM is not None:
+            start = int(AVERAGE_FROM * updates)
+            if completed_steps <= start:
+                return
+            decay = 1.0 - 1.0 / (completed_steps - start)  # uniform average from start
+        elif EMA is None or completed_steps < max(1, updates // 100):
             return
-        decay = 1.0 - 1.0 / max(1.0, EMA * updates)
+        else:
+            decay = 1.0 - 1.0 / max(1.0, EMA * updates)
         with torch.no_grad():
             for name, param in model.named_parameters():
                 if name not in averaged:
@@ -315,7 +326,7 @@ def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
             if completed_steps == updates:
                 for name, param in model.named_parameters():
                     param.copy_(averaged[name])
-                print(f"EMA: swapped the weight average (time constant {EMA} x {updates} updates) into the student", flush=True)
+                print(f"weight average swapped in (EMA {EMA}, uniform from {AVERAGE_FROM})", flush=True)
 
     if OBJECTIVE == "samples":
         from samples_only import SampleNllLoss
@@ -346,8 +357,8 @@ def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
     model = train(
         LMDistribution("d8"), dataset, validation, learning_rate=lr, num_epochs=1.0,
         batch_size=ROWS, num_micro_batches=max(1, ROWS // MICRO_ROWS), num_evals=30, weight_decay=WEIGHT_DECAY,
-        grad_norm=1.0, data_seed=None, model_seed=seed,
-        dataset_name=f"ctx16-warm-{Path(WARM or 'random').name}-{RADIUS or 'own'}{'-wide' if WIDE else ''}{'-query' if QUERY else ''}{'-hidden' if HIDDEN else ''}{f'-pre{PRETRAIN_DATA}{PRETRAIN}' if PRETRAIN else ''}{f'-mse{MSE_ALPHA}' if MSE_ALPHA is not None else ''}{'-samples' if OBJECTIVE == 'samples' else ''}{f'-data{DATA_BUDGET}' if DATA_BUDGET is not None else ''}{'-' + OPTIMIZER if OPTIMIZER != 'muonh' else ''}{f'-ema{EMA}' if EMA else ''}{f'-k{MULTI_K}' if MULTI_K else ''}-r{ROWS}-b{budget_index}", optimizer_name=OPTIMIZER,
+        grad_norm=1.0, data_seed=None, model_seed=seed, lr_schedule=LR_SCHEDULE,
+        dataset_name=f"ctx16-warm-{Path(WARM or 'random').name}-{RADIUS or 'own'}{'-wide' if WIDE else ''}{'-query' if QUERY else ''}{'-hidden' if HIDDEN else ''}{f'-pre{PRETRAIN_DATA}{PRETRAIN}' if PRETRAIN else ''}{f'-mse{MSE_ALPHA}' if MSE_ALPHA is not None else ''}{'-samples' if OBJECTIVE == 'samples' else ''}{f'-data{DATA_BUDGET}' if DATA_BUDGET is not None else ''}{'-' + OPTIMIZER if OPTIMIZER != 'muonh' else ''}{f'-ema{EMA}' if EMA else ''}{f'-k{MULTI_K}' if MULTI_K else ''}{f'-{LR_SCHEDULE}' if LR_SCHEDULE != 'cos' else ''}{f'-avg{AVERAGE_FROM}' if AVERAGE_FROM is not None else ''}-r{ROWS}-b{budget_index}", optimizer_name=OPTIMIZER,
         optimizer_factory=build_optimizer if OPTIMIZER == "muonh" else None,
         wandb_tags=["infinite_compute_distillation", "distill_loop", "d8", "ctx16"],
         wandb_online=True, save_model=True, force_run=True, qk_norm=QK_NORM,
