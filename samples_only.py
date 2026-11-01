@@ -23,6 +23,8 @@ import numpy as np
 import torch
 from torch.nn import functional as F
 
+import accelerator
+
 
 def self_whitening(head, second_moment, rank, alpha, floor):
     """Host float64: U (V, rank), w (rank,), w_perp from the head (V, d) and S (d, d)."""
@@ -70,7 +72,8 @@ class SampleNllLoss:
         flat = logits.reshape(-1, vocab)
         loss = F.cross_entropy(flat, labels.reshape(-1))
         if lam > 0:
-            with torch.no_grad():
+            # Float32 statistics (the step runs under bf16 autocast; numpy has no bf16).
+            with torch.no_grad(), torch.autocast(accelerator.device_type(), enabled=False):
                 if self.alpha is not None and (self.basis is None or self.calls % self.refresh == 0):
                     h = hidden.detach().float().reshape(-1, hidden.shape[-1])
                     moment = (h.T @ h / h.shape[0]).cpu().numpy()
