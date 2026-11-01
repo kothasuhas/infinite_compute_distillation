@@ -47,6 +47,58 @@ def self_whitening(head, second_moment, rank, alpha, floor, damp=None):
     return u[:, :rank].copy(), w, w_perp, info
 
 
+class MultiLabelRows:
+    """Rows of the training split with K extra sampled next tokens per position appended:
+    input_ids (rows, 16 + 15 K); SampleNllLoss splits them off."""
+
+    def __init__(self, rows, labels):
+        self.rows, self.labels = rows, labels
+
+    def __len__(self):
+        return len(self.rows)
+
+    def __getitem__(self, idx):
+        ids = np.asarray(self.rows[idx]["input_ids"])
+        extra = self.labels[idx]
+        return {"input_ids": np.concatenate([ids, extra.reshape(extra.shape[0], -1)], axis=1)
+                if ids.ndim == 2 else np.concatenate([ids, extra.reshape(-1)])}
+
+
+def draw_labels(rows, k, seed, batch=4096):
+    """The sampler's step at every visited prefix, drawn K times: for each row and position,
+    K independent next tokens from p_T(. | prefix) (Gumbel-max with the sampler's 48-bit
+    Gumbel noise, BF16 forward, FP32 softmax). One teacher forward per row, before training
+    (a data-collection step: the same forward the sampler ran to draw the row's own next
+    token). Returns uint16 (rows, 15, K)."""
+    from experiments.true_target import native
+    from experiments.true_target.sample_shards import gumbel
+    from experiments.true_target.spec import FROZEN
+
+    device = accelerator.device()
+    teacher = native.load_decoder(FROZEN, device=device)
+    teacher.eval()
+    accelerator.manual_seed(seed)
+    out = np.empty((len(rows), rows[0:1]["input_ids"].shape[1] - 1, k), dtype=np.uint16)
+    with torch.inference_mode():
+        for begin in range(0, len(rows), batch):
+            ids = torch.as_tensor(np.asarray(rows[begin:begin + batch]["input_ids"]), dtype=torch.long)
+            n = ids.shape[0]
+            if n < batch:  # one compiled shape
+                ids = torch.cat([ids, ids[:1].expand(batch - n, -1)])
+            with accelerator.autocast_bf16():
+                logits, _ = teacher(ids[:, :-1].to(device))
+            log_p = torch.log_softmax(logits.float(), dim=-1)
+            accelerator.sync()
+            for j in range(k):  # one small graph per draw (a (batch, 15, V) Gumbel tensor each)
+                draw = (log_p + gumbel(log_p.shape, device)).argmax(-1)
+                accelerator.sync()
+                out[begin:begin + n, :, j] = draw[:n].to(torch.int32).cpu().numpy().astype(np.uint16)
+            if begin % (256 * batch) == 0:
+                print(f"multi-label sampling: {begin + n}/{len(rows)} rows", flush=True)
+    del teacher
+    return out
+
+
 class SampleNllLoss:
     """basis: "self" (the student's centered-logit second moment, refreshed every REFRESH
     updates, or computed once at FREEZE x updates and kept) or "teacher" (diagnostic: the
@@ -144,6 +196,9 @@ class SampleNllLoss:
         return (a * weight) @ self.basis.T + rho_perp * self.w_perp * residual
 
     def __call__(self, student, input_ids):
+        extra = None
+        if input_ids.shape[1] > 16:  # MultiLabelRows: K more sampled next tokens per position
+            input_ids, extra = input_ids[:, :16], input_ids[:, 16:].reshape(input_ids.shape[0], 15, -1)
         prefixes, labels = input_ids[:, :-1], input_ids[:, 1:]
         lam = self.weight(self.calls)
         model = student.model
@@ -151,7 +206,11 @@ class SampleNllLoss:
         logits = model.lm_head(hidden).float()
         vocab = logits.shape[-1]
         flat = logits.reshape(-1, vocab)
-        loss = F.cross_entropy(flat, labels.reshape(-1))
+        if extra is None:
+            loss = F.cross_entropy(flat, labels.reshape(-1))
+        else:  # cross-entropy to the empirical distribution of the K + 1 sampled tokens
+            every = torch.cat([labels[..., None], extra], -1).reshape(flat.shape[0], -1)
+            loss = -F.log_softmax(flat, dim=-1).gather(-1, every).mean()
         if lam > 0:
             # Float32 statistics (the step runs under bf16 autocast; numpy has no bf16).
             with torch.no_grad(), torch.autocast(accelerator.device_type(), enabled=False):

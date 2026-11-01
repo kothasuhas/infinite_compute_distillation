@@ -106,6 +106,11 @@ DATA_BUDGET = None
 # and saved); None = the last iterate.
 OPTIMIZER = "muonh"
 WEIGHT_DECAY = 0.0
+# Samples-only with K labels per prefix: before training, the sampler's step is repeated K
+# times at every visited prefix (one teacher forward per row, charged as forward_tokens, i.e.
+# the FLOPs of logit distillation); training sees only the K + 1 hard tokens per position.
+# None = one label per position (the stored sample).
+MULTI_K = None
 EMA = None
 
 
@@ -275,6 +280,12 @@ def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
         dataset = TokenRows(dataset.path, len(dataset), order.astype(np.int64))
     if QUERY:
         dataset = QueryRows(dataset, QUERY, seed)
+    sampled_positions = 0
+    if OBJECTIVE == "samples" and MULTI_K:
+        from samples_only import MultiLabelRows, draw_labels
+
+        dataset = MultiLabelRows(dataset, draw_labels(dataset, MULTI_K, seed + 7))
+        sampled_positions = len(dataset) * PAYLOAD
     validation = TokenRows(DATA / "samples_tune", 4096)
     if WIDE:
         # The harness evaluator refuses students without the teacher's architecture (the
@@ -336,7 +347,7 @@ def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
         LMDistribution("d8"), dataset, validation, learning_rate=lr, num_epochs=1.0,
         batch_size=ROWS, num_micro_batches=max(1, ROWS // MICRO_ROWS), num_evals=30, weight_decay=WEIGHT_DECAY,
         grad_norm=1.0, data_seed=None, model_seed=seed,
-        dataset_name=f"ctx16-warm-{Path(WARM or 'random').name}-{RADIUS or 'own'}{'-wide' if WIDE else ''}{'-query' if QUERY else ''}{'-hidden' if HIDDEN else ''}{f'-pre{PRETRAIN_DATA}{PRETRAIN}' if PRETRAIN else ''}{f'-mse{MSE_ALPHA}' if MSE_ALPHA is not None else ''}{'-samples' if OBJECTIVE == 'samples' else ''}{f'-data{DATA_BUDGET}' if DATA_BUDGET is not None else ''}{'-' + OPTIMIZER if OPTIMIZER != 'muonh' else ''}{f'-ema{EMA}' if EMA else ''}-r{ROWS}-b{budget_index}", optimizer_name=OPTIMIZER,
+        dataset_name=f"ctx16-warm-{Path(WARM or 'random').name}-{RADIUS or 'own'}{'-wide' if WIDE else ''}{'-query' if QUERY else ''}{'-hidden' if HIDDEN else ''}{f'-pre{PRETRAIN_DATA}{PRETRAIN}' if PRETRAIN else ''}{f'-mse{MSE_ALPHA}' if MSE_ALPHA is not None else ''}{'-samples' if OBJECTIVE == 'samples' else ''}{f'-data{DATA_BUDGET}' if DATA_BUDGET is not None else ''}{'-' + OPTIMIZER if OPTIMIZER != 'muonh' else ''}{f'-ema{EMA}' if EMA else ''}{f'-k{MULTI_K}' if MULTI_K else ''}-r{ROWS}-b{budget_index}", optimizer_name=OPTIMIZER,
         optimizer_factory=build_optimizer if OPTIMIZER == "muonh" else None,
         wandb_tags=["infinite_compute_distillation", "distill_loop", "d8", "ctx16"],
         wandb_online=True, save_model=True, force_run=True, qk_norm=QK_NORM,
@@ -350,7 +361,7 @@ def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
     return {
         "model_path": str(model.path),
         "student_train_tokens": loss.positions + pre_positions,
-        "forward_tokens": loss.teacher_positions if OBJECTIVE == "samples" else loss.positions,
+        "forward_tokens": loss.teacher_positions + sampled_positions if OBJECTIVE == "samples" else loss.positions,
         "divergent": bool(outcome.get("nonfinite")),
         "updates": updates,
         "completed_steps": outcome.get("completed_steps"),
