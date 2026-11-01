@@ -54,7 +54,9 @@ class SampleNllLoss:
     forward). The auxiliary is off before FREEZE. scale multiplies the auxiliary's logit
     gradient (1 / V matches whiten_plain's mse_w for gamma = 1: E[c(1 - e_y / q_y)] ~ z_S - z_T).
     target "teacher" (diagnostic upper bound): the auxiliary is whiten_plain's exact
-    whitened centered-logit MSE against the teacher's logits, on top of the hard-label NLL."""
+    whitened centered-logit MSE against the teacher's logits, on top of the hard-label NLL;
+    "teacher_kl" (diagnostic): the whitened exact KL gradient W (q - p_T), the noiseless version
+    of the only bounded samples-only estimator W (q - e_y)."""
 
     def __init__(self, updates, lambda0=0.0, alpha=None, gamma=0.0, hold=0.5, end=0.8,
                  rank=511, refresh=100, floor=1e-5, q_floor=1e-4, damp=None, basis="self",
@@ -145,7 +147,7 @@ class SampleNllLoss:
             # Float32 statistics (the step runs under bf16 autocast; numpy has no bf16).
             with torch.no_grad(), torch.autocast(accelerator.device_type(), enabled=False):
                 teacher = None
-                if self.target == "teacher" or (self.basis_source == "teacher" and self.basis is None):
+                if self.target in ("teacher", "teacher_kl") or (self.basis_source == "teacher" and self.basis is None):
                     teacher = self.teacher_logits(prefixes).reshape(-1, vocab)
                 if self.alpha is not None and self.basis_source == "teacher" and self.basis is None:
                     from whiten_plain import whitening
@@ -166,6 +168,8 @@ class SampleNllLoss:
                 if self.target == "teacher":
                     g = flat.detach() - teacher
                     g = g - g.mean(dim=-1, keepdim=True)
+                elif self.target == "teacher_kl":  # diagnostic: the KL gradient q - p_T, no label noise
+                    g = F.softmax(flat.detach(), dim=-1) - F.softmax(teacher, dim=-1)
                 else:
                     q = F.softmax(flat.detach(), dim=-1)
                     g = q - F.one_hot(labels.reshape(-1), vocab).float()
