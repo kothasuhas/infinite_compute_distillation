@@ -87,6 +87,18 @@ PRETRAIN_DATA = "samples"
 # Euclidean MSE). None keeps the recipe's auxiliary.
 MSE_ALPHA = None
 MSE_LAMBDA0 = 4.0
+# Samples-only distillation (samples_only.py): "samples" trains on the rows' sampled next
+# tokens as hard labels (no teacher logits, weights or forward passes; forward_tokens = 0);
+# "logits" is the recipe's logit distillation. The update count still charges the teacher
+# forward (6 + 2 FLOPs per parameter and position), so every objective sees the budget's
+# tokens: comparisons are at equal training tokens, and samples-only spends 0.75 x the FLOPs.
+OBJECTIVE = "logits"
+# The samples objective's annealed auxiliary (SampleNllLoss keywords): lambda0, alpha
+# (self-whitening exponent, None = off), gamma (tail reweighting); {} is plain NLL.
+SAMPLE_AUX = {}
+# Finite data: train on only the rows of budget DATA_BUDGET (its update count x ROWS rows),
+# reshuffled each epoch, for as many epochs as the budget's updates need; None = fresh rows.
+DATA_BUDGET = None
 
 
 class QueryRows:
@@ -239,7 +251,16 @@ def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
     updates = int((budget_flops - TRAIN_FLOPS * params * pre_positions) // per_update)
     target = frozen_manifest()
     dataset, _ = student_training_data(updates * ROWS, "teacher_samples", target)
-    if ROW_ORDER is not None:
+    if DATA_BUDGET is not None:
+        from loop.cell import UPDATES as BASE_UPDATES
+
+        unique = BASE_UPDATES[DATA_BUDGET] * 4096
+        rng = np.random.default_rng(seed)
+        pool = rng.permutation(dataset.metadata["num_sequences"])[:unique]
+        epochs = -(-updates * ROWS // unique)
+        order = np.concatenate([rng.permutation(pool) for _ in range(epochs)])[:updates * ROWS]
+        dataset = TokenRows(dataset.path, len(order), order.astype(np.int64))
+    elif ROW_ORDER is not None:
         rng = np.random.default_rng(seed)
         available = dataset.metadata["num_sequences"]
         order = rng.permutation(available if ROW_ORDER == "all" else len(dataset))[:len(dataset)]
@@ -258,7 +279,11 @@ def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
     all_configs["d8"].bos_token_id = BOS
     all_configs["d8"].eos_token_id = EOS
     assert MICRO_ROWS == ROWS, "the aux schedule counts one loss call per update"
-    if MSE_ALPHA is not None:
+    if OBJECTIVE == "samples":
+        from samples_only import SampleNllLoss
+
+        loss = SampleNllLoss(updates, **SAMPLE_AUX)
+    elif MSE_ALPHA is not None:
         from whiten_plain import WhitenedMseAuxLoss
 
         loss = WhitenedMseAuxLoss(updates, MSE_LAMBDA0, MSE_ALPHA)
@@ -284,21 +309,21 @@ def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
         LMDistribution("d8"), dataset, validation, learning_rate=lr, num_epochs=1.0,
         batch_size=ROWS, num_micro_batches=max(1, ROWS // MICRO_ROWS), num_evals=30, weight_decay=0.0,
         grad_norm=1.0, data_seed=None, model_seed=seed,
-        dataset_name=f"ctx16-warm-{Path(WARM or 'random').name}-{RADIUS or 'own'}{'-wide' if WIDE else ''}{'-query' if QUERY else ''}{'-hidden' if HIDDEN else ''}{f'-pre{PRETRAIN_DATA}{PRETRAIN}' if PRETRAIN else ''}{f'-mse{MSE_ALPHA}' if MSE_ALPHA is not None else ''}-r{ROWS}-b{budget_index}", optimizer_name="muonh",
+        dataset_name=f"ctx16-warm-{Path(WARM or 'random').name}-{RADIUS or 'own'}{'-wide' if WIDE else ''}{'-query' if QUERY else ''}{'-hidden' if HIDDEN else ''}{f'-pre{PRETRAIN_DATA}{PRETRAIN}' if PRETRAIN else ''}{f'-mse{MSE_ALPHA}' if MSE_ALPHA is not None else ''}{'-samples' if OBJECTIVE == 'samples' else ''}{f'-data{DATA_BUDGET}' if DATA_BUDGET is not None else ''}-r{ROWS}-b{budget_index}", optimizer_name="muonh",
         optimizer_factory=build_optimizer,
         wandb_tags=["infinite_compute_distillation", "distill_loop", "d8", "ctx16"],
         wandb_online=True, save_model=True, force_run=True, qk_norm=QK_NORM,
         eval_batch_size=512, torch_compile=False, async_checkpointing=True,
         checkpoint_interval_steps=2000, post_init_callback=warm_start,
         post_backward_callback=record, post_eval_callback=evaluated,
-        training_loss_fn=loss, training_objective="teacher_cross_entropy",
+        training_loss_fn=loss, training_objective="sample_nll" if OBJECTIVE == "samples" else "teacher_cross_entropy",
     )
     log.close()
     outcome = model.training_outcome
     return {
         "model_path": str(model.path),
         "student_train_tokens": loss.positions + pre_positions,
-        "forward_tokens": loss.positions,
+        "forward_tokens": 0 if OBJECTIVE == "samples" else loss.positions,
         "divergent": bool(outcome.get("nonfinite")),
         "updates": updates,
         "completed_steps": outcome.get("completed_steps"),
