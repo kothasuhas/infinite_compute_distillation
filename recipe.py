@@ -99,6 +99,14 @@ SAMPLE_AUX = {}
 # Finite data: train on only the rows of budget DATA_BUDGET (its update count x ROWS rows),
 # reshuffled each epoch, for as many epochs as the budget's updates need; None = fresh rows.
 DATA_BUDGET = None
+# Label-noise controls (samples-only finding: hard labels make the update noise-dominated).
+# OPTIMIZER "muonh" (the golden recipe) or "adamw" (the teacher's own recipe: betas 0.9/0.95,
+# WEIGHT_DECAY). EMA: average of the weights with time constant EMA x the updates (started
+# after warmup), swapped into the student after the last update (it is what is evaluated
+# and saved); None = the last iterate.
+OPTIMIZER = "muonh"
+WEIGHT_DECAY = 0.0
+EMA = None
 
 
 class QueryRows:
@@ -279,6 +287,25 @@ def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
     all_configs["d8"].bos_token_id = BOS
     all_configs["d8"].eos_token_id = EOS
     assert MICRO_ROWS == ROWS, "the aux schedule counts one loss call per update"
+    averaged = {}
+
+    def average(model, completed_steps):
+        import torch
+
+        if EMA is None or completed_steps < max(1, updates // 100):
+            return
+        decay = 1.0 - 1.0 / max(1.0, EMA * updates)
+        with torch.no_grad():
+            for name, param in model.named_parameters():
+                if name not in averaged:
+                    averaged[name] = param.detach().clone()
+                else:
+                    averaged[name].lerp_(param.detach(), 1.0 - decay)
+            if completed_steps == updates:
+                for name, param in model.named_parameters():
+                    param.copy_(averaged[name])
+                print(f"EMA: swapped the weight average (time constant {EMA} x {updates} updates) into the student", flush=True)
+
     if OBJECTIVE == "samples":
         from samples_only import SampleNllLoss
 
@@ -307,15 +334,15 @@ def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
 
     model = train(
         LMDistribution("d8"), dataset, validation, learning_rate=lr, num_epochs=1.0,
-        batch_size=ROWS, num_micro_batches=max(1, ROWS // MICRO_ROWS), num_evals=30, weight_decay=0.0,
+        batch_size=ROWS, num_micro_batches=max(1, ROWS // MICRO_ROWS), num_evals=30, weight_decay=WEIGHT_DECAY,
         grad_norm=1.0, data_seed=None, model_seed=seed,
-        dataset_name=f"ctx16-warm-{Path(WARM or 'random').name}-{RADIUS or 'own'}{'-wide' if WIDE else ''}{'-query' if QUERY else ''}{'-hidden' if HIDDEN else ''}{f'-pre{PRETRAIN_DATA}{PRETRAIN}' if PRETRAIN else ''}{f'-mse{MSE_ALPHA}' if MSE_ALPHA is not None else ''}{'-samples' if OBJECTIVE == 'samples' else ''}{f'-data{DATA_BUDGET}' if DATA_BUDGET is not None else ''}-r{ROWS}-b{budget_index}", optimizer_name="muonh",
-        optimizer_factory=build_optimizer,
+        dataset_name=f"ctx16-warm-{Path(WARM or 'random').name}-{RADIUS or 'own'}{'-wide' if WIDE else ''}{'-query' if QUERY else ''}{'-hidden' if HIDDEN else ''}{f'-pre{PRETRAIN_DATA}{PRETRAIN}' if PRETRAIN else ''}{f'-mse{MSE_ALPHA}' if MSE_ALPHA is not None else ''}{'-samples' if OBJECTIVE == 'samples' else ''}{f'-data{DATA_BUDGET}' if DATA_BUDGET is not None else ''}{'-' + OPTIMIZER if OPTIMIZER != 'muonh' else ''}{f'-ema{EMA}' if EMA else ''}-r{ROWS}-b{budget_index}", optimizer_name=OPTIMIZER,
+        optimizer_factory=build_optimizer if OPTIMIZER == "muonh" else None,
         wandb_tags=["infinite_compute_distillation", "distill_loop", "d8", "ctx16"],
         wandb_online=True, save_model=True, force_run=True, qk_norm=QK_NORM,
         eval_batch_size=512, torch_compile=False, async_checkpointing=True,
         checkpoint_interval_steps=2000, post_init_callback=warm_start,
-        post_backward_callback=record, post_eval_callback=evaluated,
+        post_backward_callback=record, post_eval_callback=evaluated, post_optimizer_step_callback=average,
         training_loss_fn=loss, training_objective="sample_nll" if OBJECTIVE == "samples" else "teacher_cross_entropy",
     )
     log.close()
