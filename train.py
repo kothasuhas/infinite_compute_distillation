@@ -525,6 +525,14 @@ def train(
                 f"total_steps={total_steps}"
             )
         print(f"Resuming training from completed step {start_step}/{total_steps}")
+        # A loss with an update-indexed schedule counts its own calls (one per update in
+        # the distillation recipes); a resumed process must continue that count, or the
+        # schedule restarts (an annealed auxiliary term would come back at full weight).
+        if training_loss_fn is not None and hasattr(training_loss_fn, "calls"):
+            training_loss_fn.calls = start_step
+            if hasattr(training_loss_fn, "positions"):
+                training_loss_fn.positions = start_step * batch_size * (len(train_dataset[0]["input_ids"]) - 1)
+            print(f"loss schedule resumed at update {start_step}")
     if start_step >= loop_end_step and start_step < total_steps:
         print(
             f"Checkpoint already reached requested stop_at_step={loop_end_step}; "
