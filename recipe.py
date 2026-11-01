@@ -59,6 +59,41 @@ RADIUS = None
 # d8 student, so the cell's FLOP count (from the teacher's parameters) understates its compute.
 # Tests whether exact width (spurious minima, symmetric plateaus) causes the floor.
 WIDE = None
+# Understanding experiment (black box: teacher outputs only): also query the teacher off the
+# sample distribution. The problem is realizable, so any input distribution with full support
+# has the same minimizers; inputs the teacher never produces separate student solutions that
+# fit its samples equally well (model-extraction style probing). {"random": f}: a fraction f of
+# rows become uniform random tokens after BOS; {"substitute": r}: each token after BOS is
+# replaced by a uniform random token with probability r. Same rows, updates and compute.
+QUERY = None
+
+
+class QueryRows:
+    """Training rows with off-distribution queries mixed in (see QUERY); deterministic per
+    row position."""
+
+    def __init__(self, rows, query, seed):
+        self.rows, self.query, self.seed = rows, query, seed
+
+    def __len__(self):
+        return len(self.rows)
+
+    def __getitem__(self, idx):
+        if not isinstance(idx, slice):
+            return self.rows[idx]
+        start = idx.indices(len(self.rows))[0]
+        ids = np.array(self.rows[idx]["input_ids"], copy=True)
+        rng = np.random.default_rng((self.seed, 7919, start))
+        from experiments.true_target.spec import VOCAB
+
+        if "random" in self.query:
+            chosen = rng.random(len(ids)) < self.query["random"]
+            ids[chosen, 1:] = rng.integers(0, VOCAB, size=(int(chosen.sum()), ids.shape[1] - 1))
+        if "substitute" in self.query:
+            mask = rng.random((len(ids), ids.shape[1] - 1)) < self.query["substitute"]
+            body = ids[:, 1:]
+            body[mask] = rng.integers(0, VOCAB, size=int(mask.sum()))
+        return {"input_ids": ids}
 
 
 def set_radii(distribution):
@@ -132,6 +167,8 @@ def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
         available = dataset.metadata["num_sequences"]
         order = rng.permutation(available if ROW_ORDER == "all" else len(dataset))[:len(dataset)]
         dataset = TokenRows(dataset.path, len(dataset), order.astype(np.int64))
+    if QUERY:
+        dataset = QueryRows(dataset, QUERY, seed)
     validation = TokenRows(DATA / "samples_tune", 4096)
     if WIDE:
         # The harness evaluator refuses students without the teacher's architecture (the
@@ -161,7 +198,7 @@ def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
         LMDistribution("d8"), dataset, validation, learning_rate=lr, num_epochs=1.0,
         batch_size=ROWS, num_micro_batches=max(1, ROWS // MICRO_ROWS), num_evals=30, weight_decay=0.0,
         grad_norm=1.0, data_seed=None, model_seed=seed,
-        dataset_name=f"ctx16-warm-{Path(WARM or 'random').name}-{RADIUS or 'own'}{'-wide' if WIDE else ''}-r{ROWS}-b{budget_index}", optimizer_name="muonh",
+        dataset_name=f"ctx16-warm-{Path(WARM or 'random').name}-{RADIUS or 'own'}{'-wide' if WIDE else ''}{'-query' if QUERY else ''}-r{ROWS}-b{budget_index}", optimizer_name="muonh",
         optimizer_factory=build_optimizer,
         wandb_tags=["infinite_compute_distillation", "distill_loop", "d8", "ctx16"],
         wandb_online=True, save_model=True, force_run=True, qk_norm=QK_NORM,
