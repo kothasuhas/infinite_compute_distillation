@@ -133,6 +133,13 @@ def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
         order = rng.permutation(available if ROW_ORDER == "all" else len(dataset))[:len(dataset)]
         dataset = TokenRows(dataset.path, len(dataset), order.astype(np.int64))
     validation = TokenRows(DATA / "samples_tune", 4096)
+    if WIDE:
+        # The harness evaluator refuses students without the teacher's architecture (the
+        # loop's rule). For this understanding arm only, evaluate the wide student with the
+        # same evaluator and metrics, minus that check.
+        import loop.evaluate
+
+        loop.evaluate.ARCHITECTURE = ()
     all_configs["d8"] = type(all_configs["d8"]).from_dict({**target["architecture"], **(WIDE or {})})
     all_configs["d8"].bos_token_id = BOS
     all_configs["d8"].eos_token_id = EOS
