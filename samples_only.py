@@ -60,12 +60,12 @@ class SampleNllLoss:
 
     def __init__(self, updates, lambda0=0.0, alpha=None, gamma=0.0, hold=0.5, end=0.8,
                  rank=511, refresh=100, floor=1e-5, q_floor=1e-4, damp=None, basis="self",
-                 freeze=None, scale=1.0, target="samples", wiener=None):
+                 freeze=None, scale=1.0, target="samples", wiener=None, gate="mean"):
         self.updates, self.lambda0, self.alpha, self.gamma = updates, lambda0, alpha, gamma
         self.hold, self.end, self.rank, self.refresh = hold, end, rank, refresh
         self.floor, self.q_floor, self.damp = floor, q_floor, damp
         self.basis_source, self.freeze, self.scale, self.target = basis, freeze, scale, target
-        self.wiener = wiener
+        self.wiener, self.gate_kind = wiener, gate
         self.gate = None
         self.calls = 0
         self.positions = 0
@@ -107,7 +107,7 @@ class SampleNllLoss:
     def whiten(self, g):
         return self.w_perp * g + ((g @ self.basis) * self.w_minus_perp) @ self.basis.T
 
-    def gated_whiten(self, g):
+    def gated_whiten(self, g, h=None):
         """Wiener-gated whitening: direction k gets rho_k w_k, rho_k = M_k^2 / (M_k^2 + v_k / (2T)),
         M_k the EMA (window T = WIENER x updates) of the batch-mean projection of g on u_k and v_k
         the EMA of its within-batch variance / positions; the residual outside U is gated the
@@ -115,8 +115,16 @@ class SampleNllLoss:
         a = g @ self.basis
         residual = g - a @ self.basis.T
         n = g.shape[0]
-        stats = (a.mean(0), a.var(0, unbiased=False) / n,
-                 residual.mean(0), (residual.var(0, unbiased=False) / n).sum())
+        if self.gate_kind == "head":
+            # Signal of direction k = the head's gradient along u_k, G_k = mean_i a_ik h_i
+            # (context-dependent errors count; they cancel in the plain batch mean); noise =
+            # its sampling variance mean_i a_ik^2 |h_i|^2 / n (an upper bound).
+            hh = h.square().sum(1, keepdim=True)
+            stats = (a.T @ h / n, (a.square() * hh).mean(0) / n,
+                     residual.T @ h / n, (residual.square().sum(1, keepdim=True) * hh).mean() / n)
+        else:
+            stats = (a.mean(0), a.var(0, unbiased=False) / n,
+                     residual.mean(0), (residual.var(0, unbiased=False) / n).sum())
         window = max(1.0, self.wiener * self.updates)
         if self.gate is None:
             self.gate = [x.clone() for x in stats]
@@ -124,7 +132,8 @@ class SampleNllLoss:
             for ema, x in zip(self.gate, stats):
                 ema.lerp_(x, 1.0 / window)
         mean, var, mean_perp, var_perp = self.gate
-        rho = mean.square() / (mean.square() + var / (2 * window) + 1e-30)
+        signal = mean.square() if mean.ndim == 1 else mean.square().sum(1)
+        rho = signal / (signal + var / (2 * window) + 1e-30)
         signal_perp = mean_perp.square().sum()
         rho_perp = signal_perp / (signal_perp + var_perp / (2 * window) + 1e-30)
         if self.calls % 500 == 0:
@@ -177,7 +186,8 @@ class SampleNllLoss:
                         g = g / q.clamp_min(self.q_floor) ** self.gamma
                         g = g - g.mean(dim=-1, keepdim=True)
                 if self.alpha is not None:
-                    g = self.whiten(g) if self.wiener is None else self.gated_whiten(g)
+                    g = self.whiten(g) if self.wiener is None else self.gated_whiten(
+                        g, hidden.detach().float().reshape(-1, hidden.shape[-1]))
                 g = g * self.scale
             surrogate = (flat * g).sum() / flat.shape[0]
             loss = loss + lam * (surrogate - surrogate.detach())
