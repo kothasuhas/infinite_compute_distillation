@@ -15,8 +15,13 @@ first 50% of updates and annealed linearly to zero by 80%.
 """
 
 import json
+import os
+from pathlib import Path
 
 import numpy as np
+from safetensors.torch import load_file
+
+import accelerator
 
 from configs import all_configs
 from distribution import LMDistribution
@@ -38,9 +43,55 @@ ROW_ORDER = "all"
 # Task t015: auxiliary T=2 KL weight, held for 50% of updates, linearly to 0 by 80%.
 AUX_LAMBDA0 = 1.0
 AUX_TEMPERATURE = 2.0
+# Understanding experiment (not a loop candidate): start the student from WARM (a model
+# directory under the shared workdir: the golden teacher, or a snapshot of its own training
+# run) instead of the seed-42 initialization, with a fresh optimizer; None keeps the random
+# init. EVAL_ONLY evaluates WARM itself, without training (the KL a warm start begins from).
+WARM = None
+EVAL_ONLY = False
+
+
+def warm_start(distribution):
+    """Load WARM's weights (save_pretrained layout) into the student, exactly."""
+    if WARM is None:
+        return
+    path = Path(os.environ["ICD_SHARED_WORKDIR"]) / WARM
+    state = load_file(str(path / "model.safetensors"), device="cpu")
+    missing, unexpected = distribution.model.load_state_dict(state, strict=False)
+    tied = distribution.model.config.tie_word_embeddings
+    if unexpected or set(missing) - ({"lm_head.weight"} if tied else set()):
+        raise RuntimeError(f"{WARM} does not fit the student: {missing} {unexpected}")
+    print(f"WARM_START {WARM}: {len(state)} tensors", flush=True)
+
+
+def evaluate_only(seed, output):
+    """Save WARM as the cell's student without training it (the cell's W&B run records
+    that no training happened)."""
+    import wandb
+
+    run = wandb.init(id=os.environ["WANDB_RUN_ID"], name=f"warm-init-{Path(WARM).name}",
+                     config={"warm": WARM, "eval_only": True, "seed": seed},
+                     tags=["infinite_compute_distillation", "warm_start", "eval_only"])
+    run.log({"updates": 0})
+    run.finish()
+    distribution = LMDistribution("d8")
+    distribution.set_qk_norm(qk_norm=QK_NORM)
+    distribution.distribution_init(device=accelerator.device(), seed=seed)
+    warm_start(distribution)
+    path = Path(output) / "warm-model"
+    state = {k: v.detach().to("cpu", copy=True) for k, v in distribution.model.state_dict().items()}
+    distribution.model.save_pretrained(str(path), state_dict=state)
+    return {"model_path": str(path), "student_train_tokens": 0, "forward_tokens": 0,
+            "updates": 0, "completed_steps": 0}
 
 
 def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
+    if EVAL_ONLY:
+        target = frozen_manifest()
+        all_configs["d8"] = type(all_configs["d8"]).from_dict(target["architecture"])
+        all_configs["d8"].bos_token_id = BOS
+        all_configs["d8"].eos_token_id = EOS
+        return evaluate_only(seed, output)
     # Every update trains the student on, and labels with the teacher, ROWS x 15 positions.
     per_update = ROWS * PAYLOAD * (TRAIN_FLOPS + FORWARD_FLOPS) * params
     updates = int(budget_flops // per_update)
@@ -73,11 +124,12 @@ def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
         LMDistribution("d8"), dataset, validation, learning_rate=lr, num_epochs=1.0,
         batch_size=ROWS, num_micro_batches=max(1, ROWS // MICRO_ROWS), num_evals=30, weight_decay=0.0,
         grad_norm=1.0, data_seed=None, model_seed=seed,
-        dataset_name=f"ctx16-loop-samples-muonh-r{ROWS}-b{budget_index}", optimizer_name="muonh",
+        dataset_name=f"ctx16-warm-{Path(WARM or 'random').name}-muonh-r{ROWS}-b{budget_index}", optimizer_name="muonh",
         optimizer_factory=build_optimizer,
         wandb_tags=["infinite_compute_distillation", "distill_loop", "d8", "ctx16"],
         wandb_online=True, save_model=True, force_run=True, qk_norm=QK_NORM,
-        eval_batch_size=512, torch_compile=False, async_checkpointing=False,
+        eval_batch_size=512, torch_compile=False, async_checkpointing=True,
+        checkpoint_interval_steps=2000, post_init_callback=warm_start,
         post_backward_callback=record, post_eval_callback=evaluated,
         training_loss_fn=loss, training_objective="teacher_cross_entropy",
     )

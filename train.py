@@ -543,7 +543,10 @@ def train(
     checkpoint_wandb_run_id = None
     if latest_checkpoint is not None:
         checkpoint_wandb_run_id = latest_checkpoint.get("wandb_run_id")
-    wandb_run_id = checkpoint_wandb_run_id or run_state.get("wandb_run_id")
+    # A cell names its W&B run (WANDB_RUN_ID); a resumed process logs to its own run.
+    wandb_run_id = (
+        os.environ.get("WANDB_RUN_ID") or checkpoint_wandb_run_id or run_state.get("wandb_run_id")
+    )
 
     if wandb_online:
         if checkpointing_enabled and wandb_run_id is None:
