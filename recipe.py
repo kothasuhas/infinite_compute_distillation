@@ -55,6 +55,17 @@ EVAL_ONLY = False
 # the init; the directions stay the init's. Separates "wrong fixed radii" from "wrong
 # directions" (uses only the teacher's 58 matrix norms).
 RADIUS = None
+# P1 Level 1 switches, samples version (p1_init.py). TRANSPLANT = (k, eps): copy the teacher's layers
+# k..7, final norm and lm_head into the student (noise eps * ||W|| per matrix). FREEZE_FROM = k: no
+# updates to layers >= k, the final norm and lm_head. TOP_LR_MULT: those same tensors (layers >= TOP_FROM,
+# final norm, lm_head) get TOP_LR_MULT x the learning rate of their optimizer group (fused MuonH stack).
+# SNAPSHOT_FRACTIONS: save the student at these fractions of its updates (model/snapshots/step-N).
+TRANSPLANT = None
+FREEZE_FROM = None
+TOP_FROM = 4
+TOP_LR_MULT = 1.0
+SNAPSHOT_FRACTIONS = ()
+_SEED = 0  # the cell's seed, for the transplant noise
 # Understanding experiment: a wider student than the teacher (overrides of the teacher's
 # architecture, e.g. {"intermediate_size": 3584}); same rows and updates per budget as the
 # d8 student, so the cell's FLOP count (from the teacher's parameters) understates its compute.
@@ -173,12 +184,60 @@ def set_radii(distribution):
 _PRETRAINED = None  # the PRETRAIN phase's model directory, once trained
 
 
+def p1_switches(distribution):
+    """TRANSPLANT and FREEZE_FROM."""
+    import p1_init
+    from experiments.true_target.spec import FROZEN
+
+    if TRANSPLANT is not None:
+        k, eps = TRANSPLANT
+        teacher = load_file(str(FROZEN / "model.safetensors"), device="cpu")
+        n = p1_init.transplant(distribution.model, teacher, k, eps, _SEED)
+        print(f"TRANSPLANT teacher layers {k}..7 + final norm + lm_head, eps {eps}: {n} tensors", flush=True)
+    if FREEZE_FROM is not None:
+        n = p1_init.freeze_from(distribution.model, FREEZE_FROM)
+        print(f"FREEZE_FROM {FREEZE_FROM}: {n} tensors frozen", flush=True)
+
+
+def top_build_optimizer(model, optimizer_name, learning_rate, weight_decay, beta1, beta2,
+                        masked_weight_decay=True, adamh_adam_lr=None, optimizer_epsilon=1e-8):
+    """The fused MuonH optimizer with the top tensors (layers >= TOP_FROM, final norm, lm_head)
+    of every group at TOP_LR_MULT x that group's learning rate."""
+    import p1_init
+    from experiments.true_target import muon_backend
+    from experiments.true_target.assignment2_hyperball import ADAMH_DEFAULT_ADAM_LR_RATIO
+    from experiments.true_target.muon_fused import FusedMatrixOptimizer
+    from experiments.true_target.muonh import provenance
+
+    if optimizer_name != "muonh" or weight_decay != 0:
+        raise ValueError("MuonH requires optimizer_name='muonh' and weight_decay=0")
+    aux_lr = learning_rate * ADAMH_DEFAULT_ADAM_LR_RATIO if adamh_adam_lr is None else adamh_adam_lr
+    base, config = muon_backend.factory(model, "muonh", learning_rate, 0., beta2, beta1=beta1,
+                                        masked_weight_decay=masked_weight_decay, adamh_adam_lr=aux_lr,
+                                        optimizer_epsilon=optimizer_epsilon)
+    top = {id(p) for name, p in model.named_parameters() if p1_init.is_top(name, TOP_FROM)}
+    groups = []
+    for group in base.param_groups:
+        for chosen, mult in ((False, 1.0), (True, TOP_LR_MULT)):
+            ps = [p for p in group["params"] if (id(p) in top) == chosen]
+            if ps:
+                groups.append(dict(params=ps, mode=group["mode"], lr=group["lr"] * mult,
+                                   weight_decay=group["weight_decay"]))
+    optimizer = FusedMatrixOptimizer(groups, betas=base.defaults["betas"], eps=base.defaults["eps"])
+    config.update(provenance(), implementation_variant="fused_by_shape_top_lr",
+                  top_from=TOP_FROM, top_lr_mult=TOP_LR_MULT)
+    print(f"top-LR optimizer: layers >= {TOP_FROM}, final norm, lm_head at {TOP_LR_MULT} x LR "
+          f"({sum(len(g['params']) for g in groups if g['lr'] != learning_rate and g['mode'] == 'muonh')} MuonH tensors)", flush=True)
+    return optimizer, config
+
+
 def warm_start(distribution):
     """Load WARM's weights (save_pretrained layout) into the student, exactly; then set
     the Hyperball radii if RADIUS asks."""
     if WARM is None and _PRETRAINED is None:
         if RADIUS == "teacher":
             set_radii(distribution)
+        p1_switches(distribution)
         return
     path = _PRETRAINED or Path(os.environ["ICD_SHARED_WORKDIR"]) / WARM
     state = load_file(str(path / "model.safetensors"), device="cpu")
@@ -352,6 +411,19 @@ def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
         loss = AuxTemperatureDistillationLoss(updates, AUX_LAMBDA0, AUX_TEMPERATURE)
     output.mkdir(parents=True, exist_ok=True)
     log = (output / "train-log.jsonl").open("a")
+    global _SEED
+    _SEED = seed
+    assert TOP_LR_MULT == 1.0 or FAST_STEP, "TOP_LR_MULT needs the fused optimizer (FAST_STEP)"
+    marks = {max(1, round(updates * f)) for f in SNAPSHOT_FRACTIONS}
+
+    def step_callback(model, completed_steps):
+        average(model, completed_steps)
+        if completed_steps in marks:
+            path = Path(output).parents[1] / "model" / "snapshots" / f"step-{completed_steps}"
+            path.mkdir(parents=True, exist_ok=True)
+            state = {k: v.detach().to("cpu", copy=True) for k, v in model.model.state_dict().items()}
+            model.model.save_pretrained(str(path), state_dict=state)
+            print(f"snapshot at update {completed_steps}", flush=True)
 
     def record(_model, step, value):
         if step % 50 == 0 or step == updates:
@@ -380,15 +452,15 @@ def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
         LMDistribution("d8"), dataset, validation, learning_rate=lr, num_epochs=1.0,
         batch_size=ROWS, num_micro_batches=max(1, ROWS // MICRO_ROWS), num_evals=30, weight_decay=WEIGHT_DECAY,
         grad_norm=1.0, data_seed=None, model_seed=seed, lr_schedule=LR_SCHEDULE,
-        dataset_name=f"ctx16-warm-{Path(WARM or 'random').name}-{RADIUS or 'own'}{'-wide' if WIDE else ''}{'-query' if QUERY else ''}{'-hidden' if HIDDEN else ''}{f'-pre{PRETRAIN_DATA}{PRETRAIN}' if PRETRAIN else ''}{f'-mse{MSE_ALPHA}' if MSE_ALPHA is not None else ''}{'-samples' if OBJECTIVE == 'samples' else ''}{f'-data{DATA_BUDGET}' if DATA_BUDGET is not None else ''}{'-' + OPTIMIZER if OPTIMIZER != 'muonh' else ''}{f'-ema{EMA}' if EMA else ''}{f'-k{MULTI_K}' if MULTI_K else ''}{f'-{LR_SCHEDULE}' if LR_SCHEDULE != 'cos' else ''}{f'-avg{AVERAGE_FROM}' if AVERAGE_FROM is not None else ''}-r{ROWS}-b{budget_index}", optimizer_name=OPTIMIZER,
-        optimizer_factory=((fused_build_optimizer if FAST_STEP else build_optimizer)
-                           if OPTIMIZER == "muonh" else None),
+        dataset_name=f"ctx16-warm-{Path(WARM or 'random').name}-{RADIUS or 'own'}{'-wide' if WIDE else ''}{'-query' if QUERY else ''}{'-hidden' if HIDDEN else ''}{f'-pre{PRETRAIN_DATA}{PRETRAIN}' if PRETRAIN else ''}{f'-mse{MSE_ALPHA}' if MSE_ALPHA is not None else ''}{'-samples' if OBJECTIVE == 'samples' else ''}{f'-data{DATA_BUDGET}' if DATA_BUDGET is not None else ''}{'-' + OPTIMIZER if OPTIMIZER != 'muonh' else ''}{f'-ema{EMA}' if EMA else ''}{f'-k{MULTI_K}' if MULTI_K else ''}{f'-{LR_SCHEDULE}' if LR_SCHEDULE != 'cos' else ''}{f'-avg{AVERAGE_FROM}' if AVERAGE_FROM is not None else ''}{'-tp' + str(TRANSPLANT[0]) + 'e' + str(TRANSPLANT[1]) if TRANSPLANT else ''}{'-freeze' + str(FREEZE_FROM) if FREEZE_FROM is not None else ''}{'-toplr' + str(TOP_LR_MULT) if TOP_LR_MULT != 1.0 else ''}{'-cv' + SAMPLE_AUX.get('coupled', '') if SAMPLE_AUX.get('coupled') else ''}-r{ROWS}-b{budget_index}", optimizer_name=OPTIMIZER,
+        optimizer_factory=(((top_build_optimizer if TOP_LR_MULT != 1.0 else fused_build_optimizer)
+                            if FAST_STEP else build_optimizer) if OPTIMIZER == "muonh" else None),
         loss_read_interval=50 if FAST_STEP else 1,
         wandb_tags=["infinite_compute_distillation", "distill_loop", "d8", "ctx16"],
         wandb_online=True, save_model=True, force_run=True, qk_norm=QK_NORM,
         eval_batch_size=512, torch_compile=False, async_checkpointing=True,
         checkpoint_interval_steps=2000, post_init_callback=init,
-        post_backward_callback=record, post_eval_callback=evaluated, post_optimizer_step_callback=average,
+        post_backward_callback=record, post_eval_callback=evaluated, post_optimizer_step_callback=step_callback,
         training_loss_fn=loss, training_objective="sample_nll" if OBJECTIVE == "samples" else "teacher_cross_entropy",
     )
     log.close()

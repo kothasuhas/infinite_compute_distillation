@@ -1,0 +1,48 @@
+"""P1 Level 1 understanding switches (operator cells only; research_plan.md v9).
+
+transplant: copy the teacher's decoder layers k..L-1, final norm and lm_head into the student,
+optionally with relative Gaussian noise eps * ||W|| on each copied matrix; the layers below k keep
+the student's own fresh init. freeze_from: stop gradients to decoder layers >= k, the final norm
+and lm_head. Both act on a HF causal LM whose parameter names match the teacher's safetensors."""
+import re
+
+import torch
+
+LAYER = re.compile(r"(?:^|\.)layers\.(\d+)\.")
+
+
+def layer_of(name):
+    m = LAYER.search(name)
+    return int(m.group(1)) if m else None
+
+
+def is_top(name, k):
+    i = layer_of(name)
+    return (i is not None and i >= k) or name.startswith(("model.norm.", "lm_head."))
+
+
+def transplant(model, teacher_state, k, eps=0.0, seed=0):
+    """Returns the number of tensors copied."""
+    generator = torch.Generator().manual_seed(1_000_003 + seed)
+    copied = 0
+    with torch.no_grad():
+        for name, param in model.named_parameters():
+            if not is_top(name, k):
+                continue
+            value = teacher_state[name].to(torch.float32)
+            if eps > 0 and value.ndim == 2:
+                noise = torch.randn(value.shape, generator=generator)
+                value = value + eps * value.norm() * noise / noise.norm()
+            param.copy_(value.to(param.dtype).to(param.device))
+            copied += 1
+    return copied
+
+
+def freeze_from(model, k):
+    """Returns the number of tensors frozen."""
+    frozen = 0
+    for name, param in model.named_parameters():
+        if is_top(name, k):
+            param.requires_grad_(False)
+            frozen += 1
+    return frozen
