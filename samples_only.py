@@ -113,12 +113,19 @@ class SampleNllLoss:
 
     def __init__(self, updates, lambda0=0.0, alpha=None, gamma=0.0, hold=0.5, end=0.8,
                  rank=511, refresh=100, floor=1e-5, q_floor=1e-4, damp=None, basis="self",
-                 freeze=None, scale=1.0, target="samples", wiener=None, gate="mean"):
+                 freeze=None, scale=1.0, target="samples", wiener=None, gate="mean", coupled=None):
         self.updates, self.lambda0, self.alpha, self.gamma = updates, lambda0, alpha, gamma
         self.hold, self.end, self.rank, self.refresh = hold, end, rank, refresh
         self.floor, self.q_floor, self.damp = floor, q_floor, damp
         self.basis_source, self.freeze, self.scale, self.target = basis, freeze, scale, target
         self.wiener, self.gate_kind = wiener, gate
+        # coupled: None = train on the stored rows; "control" = rows generated online from BOS
+        # (teacher forward charged), plain NLL; "adaptive" = the same rows plus the coupled-Gumbel
+        # control variate: the student draws ytilde = argmax(log q + G) with the sampler's own
+        # Gumbel noise G, and the logit gradient is (q - e_y) - beta (q - e_ytilde), beta the
+        # variance-optimal coefficient over the batch, clamped to [0, 1]. E[e_ytilde] = q, so the
+        # gradient stays unbiased (up to the O(1/batch) dependence of beta on the batch).
+        self.coupled = coupled
         self.gate = None
         self.calls = 0
         self.positions = 0
@@ -196,10 +203,38 @@ class SampleNllLoss:
         weight = rho * (self.w_minus_perp + self.w_perp)
         return (a * weight) @ self.basis.T + rho_perp * self.w_perp * residual
 
+    @torch.no_grad()
+    def generate(self, size, device):
+        """Unconditional rows from BOS with the sampler's 48-bit Gumbel-max and KV cache; returns
+        ids (size, 16) and the Gumbel noise G (size, 15, V) used at each position."""
+        from experiments.true_target import native
+        from experiments.true_target.sample_shards import gumbel
+        from experiments.true_target.spec import BOS, FROZEN, PAYLOAD
+
+        if self.teacher is None:
+            self.teacher = native.load_decoder(FROZEN, device=device)
+            self.teacher.eval()
+        ids = torch.full((size, 1), BOS, device=device, dtype=torch.long)
+        rows, noise, past = [ids], [], None
+        for _ in range(PAYLOAD):
+            with accelerator.autocast_bf16():
+                logits, past = self.teacher(ids, past=past, last_only=True)
+            log_p = torch.log_softmax(logits[:, -1].float(), dim=-1)
+            g = gumbel(log_p.shape, device)
+            ids = (log_p + g).argmax(-1, keepdim=True)
+            rows.append(ids)
+            noise.append(g)
+            accelerator.sync()
+        self.teacher_positions += size * PAYLOAD
+        return torch.cat(rows, dim=1), torch.stack(noise, 1)
+
     def __call__(self, student, input_ids):
         extra = None
         if input_ids.shape[1] > 16:  # MultiLabelRows: K more sampled next tokens per position
             input_ids, extra = input_ids[:, :16], input_ids[:, 16:].reshape(input_ids.shape[0], 15, -1)
+        noise = None
+        if self.coupled is not None:
+            input_ids, noise = self.generate(input_ids.shape[0], input_ids.device)
         prefixes, labels = input_ids[:, :-1], input_ids[:, 1:]
         lam = self.weight(self.calls)
         model = student.model
@@ -209,6 +244,23 @@ class SampleNllLoss:
         flat = logits.reshape(-1, vocab)
         if extra is None:
             loss = F.cross_entropy(flat, labels.reshape(-1))
+            if self.coupled == "adaptive":
+                with torch.no_grad(), torch.autocast(accelerator.device_type(), enabled=False):
+                    log_q = F.log_softmax(flat.detach(), dim=-1)
+                    q = log_q.exp()
+                    y = labels.reshape(-1)
+                    yt = (log_q + noise.reshape(-1, vocab)).argmax(-1)
+                    qy, qt = q.gather(-1, y[:, None])[:, 0], q.gather(-1, yt[:, None])[:, 0]
+                    qq = (q * q).sum(-1)
+                    same = (y == yt).float()
+                    # beta = Cov[e_y - q, e_yt - q] / E|e_yt - q|^2 over the positions of the batch
+                    beta = ((same - qy - qt + qq).sum() / (1 - 2 * qt + qq).sum()).clamp(0.0, 1.0)
+                    g = q - F.one_hot(y, vocab).float() - beta * (q - F.one_hot(yt, vocab).float())
+                surrogate = (flat * g).sum() / flat.shape[0]
+                loss = loss.detach() + surrogate - surrogate.detach()
+                if self.calls % 200 == 0:
+                    print(f"coupled cv: update {self.calls} beta {float(beta):.3f} "
+                          f"P(y != yt) {float(1 - same.mean()):.3f}", flush=True)
         else:  # cross-entropy to the empirical distribution of the K + 1 sampled tokens
             every = torch.cat([labels[..., None], extra], -1).reshape(flat.shape[0], -1)
             loss = -F.log_softmax(flat, dim=-1).gather(-1, every).mean()
