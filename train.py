@@ -713,6 +713,12 @@ def train(
             current_loss = loss_fn(step)
             read_loss = (
                 loss_read_interval <= 1
+                # The process's first update reads the loss, so the optimizer creates its state
+                # in a graph of its own: created in the same graph as the forward, backward and
+                # parameter updates, PyTorch/XLA 2.6 gave the Adam groups' moments the values of
+                # parameters (m of the norm weights read 512 = |ones(512)|^2) and training
+                # diverged for some seeds.
+                or step == start_step
                 or (step + 1) % loss_read_interval == 0
                 or (step + 1) % eval_steps == 0
                 or step + 1 >= loop_end_step
