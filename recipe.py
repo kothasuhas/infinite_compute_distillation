@@ -27,6 +27,7 @@ from configs import all_configs
 from distribution import LMDistribution
 from experiments.true_target.data import TokenRows
 from experiments.true_target.aux_temperature import AuxTemperatureDistillationLoss
+from experiments.true_target.muon_fused import build_optimizer as fused_build_optimizer
 from experiments.true_target.muonh import build_optimizer
 from experiments.true_target.spec import BOS, DATA, EOS, PAYLOAD, QK_NORM, frozen_manifest
 from experiments.true_target.training_data import student_training_data
@@ -115,6 +116,9 @@ MULTI_K = None
 # uniform average of the weights over the last (1 - f) of the updates (asymptotically
 # Fisher-efficient for any conditioning; Polyak & Juditsky 1992). None = last iterate.
 LR_SCHEDULE = "cos"
+# Training-stack speed: MuonH batched by matrix shape (muon_fused.py, same arithmetic) and one
+# XLA graph per update with the loss read every 50 updates (train(loss_read_interval)).
+FAST_STEP = True
 AVERAGE_FROM = None
 EMA = None
 
@@ -359,7 +363,9 @@ def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
         batch_size=ROWS, num_micro_batches=max(1, ROWS // MICRO_ROWS), num_evals=30, weight_decay=WEIGHT_DECAY,
         grad_norm=1.0, data_seed=None, model_seed=seed, lr_schedule=LR_SCHEDULE,
         dataset_name=f"ctx16-warm-{Path(WARM or 'random').name}-{RADIUS or 'own'}{'-wide' if WIDE else ''}{'-query' if QUERY else ''}{'-hidden' if HIDDEN else ''}{f'-pre{PRETRAIN_DATA}{PRETRAIN}' if PRETRAIN else ''}{f'-mse{MSE_ALPHA}' if MSE_ALPHA is not None else ''}{'-samples' if OBJECTIVE == 'samples' else ''}{f'-data{DATA_BUDGET}' if DATA_BUDGET is not None else ''}{'-' + OPTIMIZER if OPTIMIZER != 'muonh' else ''}{f'-ema{EMA}' if EMA else ''}{f'-k{MULTI_K}' if MULTI_K else ''}{f'-{LR_SCHEDULE}' if LR_SCHEDULE != 'cos' else ''}{f'-avg{AVERAGE_FROM}' if AVERAGE_FROM is not None else ''}-r{ROWS}-b{budget_index}", optimizer_name=OPTIMIZER,
-        optimizer_factory=build_optimizer if OPTIMIZER == "muonh" else None,
+        optimizer_factory=((fused_build_optimizer if FAST_STEP else build_optimizer)
+                           if OPTIMIZER == "muonh" else None),
+        loss_read_interval=50 if FAST_STEP else 1,
         wandb_tags=["infinite_compute_distillation", "distill_loop", "d8", "ctx16"],
         wandb_online=True, save_model=True, force_run=True, qk_norm=QK_NORM,
         eval_batch_size=512, torch_compile=False, async_checkpointing=True,

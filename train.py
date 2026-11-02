@@ -28,6 +28,7 @@ import torch
 import wandb
 
 import accelerator
+import xla_ops  # noqa: F401  (registers XLA lowerings for host-fallback ops)
 from torch.nn import DataParallel
 from tqdm import tqdm
 
@@ -266,6 +267,28 @@ def set_optimizer_betas(optimizer, optimizer_betas):
         )
 
 
+_SPMD_MESH = None
+
+
+def _spmd_shard(input_ids):
+    """With XLA_USE_SPMD=1 (a cell given a whole TPU host), split the batch across the host's
+    chips along its first dimension; XLA then runs data parallel and all-reduces gradients
+    itself. Otherwise unchanged (one chip, or CUDA)."""
+    global _SPMD_MESH
+    if os.environ.get("XLA_USE_SPMD") != "1":
+        return input_ids
+    import numpy as np
+    import torch_xla.distributed.spmd as xs
+    import torch_xla.runtime as xr
+
+    if _SPMD_MESH is None:
+        count = xr.global_runtime_device_count()
+        _SPMD_MESH = xs.Mesh(np.arange(count), (count, 1), ("data", "model"))
+        print(f"SPMD: batch split over {count} chips", flush=True)
+    xs.mark_sharding(input_ids, _SPMD_MESH, ("data", None))
+    return input_ids
+
+
 def train(
     distribution,
     train_dataset,
@@ -313,6 +336,7 @@ def train(
     eval_batch_size=None,
     lr_scheduler_factory=None,
     training_loss_fn=None,
+    loss_read_interval=1,
     training_objective="sample_nll",
 ):
     validate_precision(precision)
@@ -632,7 +656,7 @@ def train(
         current_loss = 0.0
         for micro_batch in range(num_micro_batches):
             batch_idx = (step * num_micro_batches + micro_batch) % len(train_batches)
-            input_ids = train_batches[batch_idx].to(accelerator.device())
+            input_ids = _spmd_shard(train_batches[batch_idx].to(accelerator.device()))
             if torch_compile_enabled and hasattr(torch.compiler, "cudagraph_mark_step_begin"):
                 torch.compiler.cudagraph_mark_step_begin()
             with autocast_context(precision):
@@ -644,6 +668,11 @@ def train(
             loss = loss / num_micro_batches
             loss.backward()
             current_loss = current_loss + loss.detach()
+        if loss_read_interval > 1:
+            # The loss stays on the device: forward, backward and the optimizer step then form
+            # one graph per update, and the host reads the loss every loss_read_interval updates
+            # (on XLA, tracing the next update overlaps executing this one).
+            return current_loss
         # Read the loss after backward: on XLA one graph then runs forward and backward
         # together (reading it before backward would trace the forward twice).
         accelerator.sync()
@@ -682,6 +711,41 @@ def train(
     try:
         for step in range(start_step, loop_end_step):
             current_loss = loss_fn(step)
+            read_loss = (
+                loss_read_interval <= 1
+                or (step + 1) % loss_read_interval == 0
+                or (step + 1) % eval_steps == 0
+                or step + 1 >= loop_end_step
+            )
+            if not read_loss:
+                # Device-only update: no host read, logging or non-finite check this step.
+                if post_backward_callback is not None:
+                    post_backward_callback(distribution.module, step + 1, current_loss)
+                if grad_norm is not None:
+                    torch.nn.utils.clip_grad_norm_(distribution.module.parameters(), max_norm=grad_norm)
+                optimizer.step()
+                scheduler.step()
+                optimizer.zero_grad()
+                accelerator.sync()
+                completed_steps = step + 1
+                if post_optimizer_step_callback is not None:
+                    post_optimizer_step_callback(distribution.module, completed_steps)
+                last_completed_step = completed_steps
+                completed_training = completed_steps >= total_steps
+                progress_bar.update(1)
+                should_checkpoint = checkpointing_enabled and (
+                    completed_steps % checkpoint_interval_steps == 0 or stop_requested
+                )
+                if should_checkpoint:
+                    checkpoint_manager.save_latest_async(
+                        make_checkpoint_payload(completed_steps), force=stop_requested
+                    )
+                if stop_requested:
+                    interrupted = True
+                    print(f"Stopping at step {completed_steps}/{total_steps} (signal {received_signal}).")
+                    break
+                continue
+            current_loss = float(current_loss)
             if bool(stop_on_nonfinite_loss) and not math.isfinite(float(current_loss)):
                 stopped_nonfinite = True
                 optimizer.zero_grad()
