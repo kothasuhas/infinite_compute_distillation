@@ -24,6 +24,14 @@ METHOD_NAMES = tuple(WHITENED_OBJECTIVES.values())
 GPU_ENV = dict(ENV, ICD_SLURM_PARTITIONS=GPU_PARTITIONS)
 
 
+def gpu_options():
+    """Persist evidence-based node exclusions for this sweep and its retries."""
+    path = OUTPUT / 'node_exclusions.json'
+    if not path.exists():
+        return {}
+    return dict(exclude=','.join(json.loads(path.read_text())['nodes']))
+
+
 @contextmanager
 def plot_lock():
     OUTPUT.mkdir(parents=True, exist_ok=True)
@@ -82,7 +90,7 @@ def submit_cells(cells, dependency=None):
     print(f'Whitened MSE: {len(cells)} cells on {QUEUE}, no concurrency cap', flush=True)
     return launch_job_array(calls_for(cells), QUEUE, GPUS, cpus=CPUS, mem=MEM,
                             max_concurrent=MAX_CONCURRENT, dependency=dependency,
-                            extra_env=GPU_ENV, time_limit='24:00:00')
+                            extra_env=GPU_ENV, **gpu_options(), time_limit='24:00:00')
 
 
 def submit_finalizer(job, round_number=0, retry_round=0):
@@ -117,7 +125,7 @@ def watch_debug(debug_job):
     if not states or any(state.strip() != 'PENDING' for state in states):
         raise RuntimeError('Refusing to replace the gate of a sweep already running')
     replacement = launch_job('debug()', QUEUE, GPUS, cpus=CPUS, mem=MEM,
-                             extra_env=GPU_ENV, time_limit='00:45:00')
+                             extra_env=GPU_ENV, **gpu_options(), time_limit='00:45:00')
     subprocess.run(['scontrol', 'update', f'JobId={record["sweep"]}',
                     f'Dependency=afterok:{replacement}'], check=True)
     watcher = launch_job(f'watch_debug(debug_job={replacement!r})', 'cpu', 0,
@@ -246,7 +254,7 @@ def pipeline(submit=False):
     for method in METHOD_NAMES:
         write_json(RESULTS / method / 'required.json', [[t, lr] for m, t, lr in cells if m == method])
     gpu_debug = launch_job('debug()', QUEUE, GPUS, cpus=CPUS, mem=MEM,
-                           extra_env=GPU_ENV, time_limit='00:45:00')
+                           extra_env=GPU_ENV, **gpu_options(), time_limit='00:45:00')
     sweep = submit_cells(cells, dependency=f'afterok:{gpu_debug}')
     finalizer = submit_finalizer(sweep)
     record = dict(debug=gpu_debug, sweep=sweep, finalize=finalizer, methods=METHOD_NAMES,
@@ -275,6 +283,7 @@ def update_queue(submit=False):
                 arrays.add(str(value['job']))
     stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     updates = [update_array_policy(array, QUEUE, max_concurrent=MAX_CONCURRENT,
+                                  exclude=gpu_options().get('exclude'),
                                   submit=submit, audit_path=OUTPUT / f'queue_update_{stamp}_{array}.json')
                for array in sorted(arrays)]
     if submit:

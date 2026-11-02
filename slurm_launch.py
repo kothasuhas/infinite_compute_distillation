@@ -124,7 +124,7 @@ def launch_job_array(function_calls, queue, gpus, mem=None, cpus=2, max_concurre
     return submit_script(script)
 
 
-def update_array_policy(job_id, queue, *, max_concurrent=None, submit=False, audit_path=None):
+def update_array_policy(job_id, queue, *, max_concurrent=None, exclude=None, submit=False, audit_path=None):
     """Broaden pending GPU cells and change an array throttle, preserving running cells."""
     if not re.fullmatch(r'\d+', str(job_id)):
         raise ValueError('Expected a Slurm array ID')
@@ -152,11 +152,16 @@ def update_array_policy(job_id, queue, *, max_concurrent=None, submit=False, aud
             raise RuntimeError(f'Refusing to update unrecognized GPU array cell {task}')
         command = ['scontrol', 'update', f'JobId={task}',
                    f'Account={account}', f'Partition={partitions}']
+        if exclude:
+            existing = before.get('ExcNodeList', '')
+            existing = '' if existing == '(null)' else existing
+            exclusions = ','.join(dict.fromkeys(filter(None, (existing+','+exclude).split(','))))
+            command.append(f'ExcNodeList={exclusions}')
         changes.append(dict(task=task, before=before, command=command))
     throttle = ['scontrol', 'update', f'JobId={job_id}',
                 f'ArrayTaskThrottle={max_concurrent or 0}']
     receipt = dict(array=str(job_id), active=True, queue=queue, account=account,
-                   partitions=partitions, max_concurrent=max_concurrent,
+                   partitions=partitions, max_concurrent=max_concurrent, exclude=exclude,
                    changes=changes, throttle_command=throttle, submitted=submit)
 
     def save():
@@ -176,7 +181,8 @@ def update_array_policy(job_id, queue, *, max_concurrent=None, submit=False, aud
             change['skipped_state'] = current['JobState']
             continue
         if (current.get('Account') == account
-                and set(current.get('Partition', '').split(',')) == set(partitions.split(','))):
+                and set(current.get('Partition', '').split(',')) == set(partitions.split(','))
+                and (not exclude or set(exclude.split(',')) <= set(current.get('ExcNodeList', '').split(',')))):
             change['unchanged'] = True
             continue
         result = subprocess.run(change['command'], capture_output=True, text=True)

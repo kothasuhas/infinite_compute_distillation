@@ -53,7 +53,7 @@ class SlurmTest(unittest.TestCase):
             # One pending cell starts between planning and applying the update.
             state = 'RUNNING' if task == '100_1' and queries[task] > 1 else 'PENDING'
             return (f'JobId=500 ArrayJobId=100 UserId={settings.USER}(123) '
-                    f'JobState={state} ReqTRES=cpu=2,gres/gpu=1 Partition=jag-standard')
+                    f'JobState={state} ReqTRES=cpu=2,gres/gpu=1 Partition=jag-standard ExcNodeList=existing1')
 
         def run(command, **kwargs):
             if command[0] == 'squeue':
@@ -64,10 +64,11 @@ class SlurmTest(unittest.TestCase):
         with patch.multiple(settings, SLURM_ACCOUNT='example', SLURM_PARTITIONS='jag-standard'), \
                 patch.object(slurm_launch.subprocess, 'check_output', side_effect=details), \
                 patch.object(slurm_launch.subprocess, 'run', side_effect=run):
-            receipt = slurm_launch.update_array_policy('100', 'jag_sc_loprio', submit=True)
+            receipt = slurm_launch.update_array_policy('100', 'jag_sc_loprio', exclude='failed1', submit=True)
         self.assertEqual(len(mutations), 2)
         self.assertIn('JobId=100_0', mutations[0])
         self.assertIn('Partition=jag-standard,sc-loprio', mutations[0])
+        self.assertIn('ExcNodeList=existing1,failed1', mutations[0])
         self.assertEqual(mutations[-1], ['scontrol', 'update', 'JobId=100', 'ArrayTaskThrottle=0'])
         self.assertEqual(receipt['changes'][1]['skipped_state'], 'RUNNING')
         self.assertTrue(receipt['throttle_applied'])
