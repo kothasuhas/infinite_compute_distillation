@@ -92,7 +92,7 @@ MSE_LAMBDA0 = 4.0
 # "logits" is the recipe's logit distillation. The update count still charges the teacher
 # forward (6 + 2 FLOPs per parameter and position), so every objective sees the budget's
 # tokens: comparisons are at equal training tokens, and samples-only spends 0.75 x the FLOPs.
-OBJECTIVE = "logits"
+OBJECTIVE = "samples"
 # The samples objective's annealed auxiliary (SampleNllLoss keywords): lambda0, alpha
 # (self-whitening exponent, None = off), gamma (tail reweighting); {} is plain NLL.
 SAMPLE_AUX = {}
