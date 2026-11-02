@@ -1,6 +1,6 @@
 """Run one local GPU experiment cell, or the original DCLM teacher."""
 import argparse
-from experiments.true_target.spec import BATCH, QUARTER_BATCH, HORIZONS, TARGET_SEED, STUDENT_SEED
+from experiments.true_target.spec import BATCH, QUARTER_BATCH, HORIZONS, TARGET_SEED, STUDENT_SEED, WHITENED_OBJECTIVES
 
 METHODS = {
     'adamw_seed123': dict(optimizer_name='adamw', batch_size=BATCH, student_seed=STUDENT_SEED),
@@ -16,6 +16,8 @@ METHODS = {
     'adamw_logits_from_teacher': dict(optimizer_name='adamw', batch_size=BATCH, student_seed=TARGET_SEED,
                                      objective='teacher_cross_entropy', initialization='teacher_checkpoint'),
 }
+METHODS.update({method: dict(optimizer_name='adamw', batch_size=BATCH, student_seed=TARGET_SEED,
+                             objective=objective) for objective, method in WHITENED_OBJECTIVES.items()})
 
 
 def main():

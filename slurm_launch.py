@@ -20,6 +20,8 @@ def queue_info(queue):
     cpu = queue in {'cpu', 'john'}
     account = settings.SLURM_CPU_ACCOUNT if cpu else settings.SLURM_ACCOUNT
     partitions = settings.SLURM_CPU_PARTITION if cpu else settings.SLURM_PARTITIONS
+    if queue == 'jag':
+        partitions = 'jag-standard'
     if not account or not partitions:
         kind = 'CPU' if cpu else 'GPU'
         raise ValueError(f'{kind} Slurm configuration is missing. Set ICD_SLURM_ACCOUNT and '

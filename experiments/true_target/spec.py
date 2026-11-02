@@ -33,6 +33,11 @@ SAMPLE_SEEDS = {"train": 202610220, "tune": 202610221, "test": 202610222}
 TARGET_SEED = 42
 STUDENT_SEED = 123
 QK_NORM = False  # Actual LMDistribution/train default and original d8 AdamW recipe.
+WHITENED_OBJECTIVES = {
+    'kl_whitened_mse_scheduled': 'adamw_wmse_scheduled_seed42',
+    'whitened_mse_only': 'adamw_wmse_only_seed42',
+    'kl_whitened_mse_fixed': 'adamw_wmse_fixed_seed42',
+}
 
 
 def write_json(path, obj):
@@ -80,6 +85,10 @@ def experiment_variant(optimizer_name="adamw", batch_size=BATCH, student_seed=ST
         raise ValueError(objective)
     if initialization != "random":
         raise ValueError(f"Unsupported student initialization: {initialization}")
+    if objective in WHITENED_OBJECTIVES:
+        if (optimizer_name, batch_size, student_seed) != ('adamw', BATCH, TARGET_SEED):
+            raise ValueError('Whitened-MSE comparisons require AdamW, batch 4096, seed 42')
+        return WHITENED_OBJECTIVES[objective]
     if objective == "teacher_cross_entropy":
         if (optimizer_name, batch_size, student_seed) == ("adamw", BATCH, TARGET_SEED):
             return "adamw_logits_seed42"

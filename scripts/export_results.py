@@ -8,7 +8,7 @@ from experiments.true_target.spec import RESULTS, ROOT, experiment_variant, expe
 FIELDS = ['name', 'lr', 'model_seed', 'optimizer', 'training_objective', 'student_initialization',
           'batch_size', 'num_micro_batches', 'input_tokens', 'predicted_tokens', 'final_validation_nll',
           'complete', 'divergent', 'test', 'target_sha256', 'distillation', 'training_source', 'training_data',
-          'target_kind']
+          'target_kind', 'distillation_training', 'initialization']
 
 
 def export(method, output_dir=None):

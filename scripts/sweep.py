@@ -1,7 +1,7 @@
 """Print a full sweep by default; submit only with --submit and explicit cluster settings."""
 import argparse
 import importlib
-from experiments.true_target.spec import HORIZONS, LEARNING_RATES, RESULTS, write_json
+from experiments.true_target.spec import HORIZONS, LEARNING_RATES, RESULTS, WHITENED_OBJECTIVES, write_json
 from scripts.train_one import METHODS
 
 
@@ -50,6 +50,9 @@ def main():
     args = parser.parse_args()
     if args.method == 'adamw_seed123':
         baseline(args.submit)
+    elif args.method in WHITENED_OBJECTIVES.values():
+        from experiments.true_target.launch_whitened_mse import pipeline
+        pipeline(args.submit)
     elif args.method == 'adamw_random_target':
         from experiments.random_target.launch import pipeline
         pipeline(args.submit)

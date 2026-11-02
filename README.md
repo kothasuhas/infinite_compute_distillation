@@ -141,6 +141,45 @@ uv run --frozen --extra train python -m scripts.export_results --method adamw_lo
 uv run --frozen python -m scripts.plot_adamw_logits_dclm_seed42
 ```
 
+## Whitened logit MSE ablations
+
+Three methods use the original trained target, the exact teacher-sampled train/tune/test arrays,
+seed-42 students, AdamW, batch 4096 (four microbatches), and the existing five horizons and LR grid:
+
+| Method | Training objective |
+|---|---|
+| `adamw_wmse_scheduled_seed42` | KL + λ(t) × whitened MSE; λ=4 through 50%, linear decay to 0 at 80%, then KL only |
+| `adamw_wmse_only_seed42` | Whitened MSE alone with constant multiplier 1; no KL training term |
+| `adamw_wmse_fixed_seed42` | KL + 4 × whitened MSE throughout training |
+
+The coefficient ablation keeps the baseline cosine **optimizer LR** schedule. Whitening uses the
+FP64 second moment of centered teacher logits on all 61,440 positions in the first effective
+4096-sequence batch, retaining the top 511 eigenvectors. Inverse-eigenvalue weights are rescaled
+to preserve their eigenvalue-weighted total; the complement uses their geometric mean. The
+identical frozen basis is cached across all cells with teacher, data, source, and first-batch hashes.
+It never uses held-out data. Loss projections run in FP32, and the teacher stays frozen.
+
+```bash
+# Preview all 75 cells; add --submit for the jag-only GPU gate and sweep.
+uv run --frozen --extra train python -m experiments.true_target.launch_whitened_mse
+
+# Individual cell (fetch the original teacher and sample data first).
+uv run --frozen --extra train python -m scripts.train_one \
+  --method adamw_wmse_scheduled_seed42 --tokens 62914560 --lr 0.001
+
+# Regenerate the three combined LR/KL figures and the comparison to KL only.
+uv run --frozen python -m scripts.plot_whitened_mse
+```
+
+All three methods select LRs using the same independent tune sample NLL, then evaluate the same
+full-vocabulary conditional KL on held-out teacher-sample prefixes. The left panels retain local
+quadratics in log LR; right panels and the comparison use linear KL axes. Standalone LR figures
+are omitted for these methods. Interpolated optima are estimates, not additional trained models.
+The launcher limits the combined grid to eight concurrent GPUs, checks all three objectives on
+a real GPU before release, retries incomplete cells, and expands boundary LR optima at most twice.
+A CPU monitor records progress and refreshes partial figures; the finalizer exports portable
+result bundles and plots under the central `results/` and `plots/` directories.
+
 ## Download evaluated student models
 
 The [public model repository](https://huggingface.co/kothasuhas/infinite_compute_distillation) contains the teacher at its root and every fully evaluated finite student checkpoint available at the publication snapshot. Students are organized under `students/<method>/<run>/`, including all measured LRs and horizons. Each includes its original weights/config, matching tokenizer, and measured evaluation metadata.

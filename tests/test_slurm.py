@@ -33,6 +33,14 @@ class SlurmTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'ICD_SLURM_ACCOUNT'):
                 slurm_launch.queue_info('gpu')
 
+    def test_jag_queue_does_not_inherit_miso_partitions(self):
+        import settings
+        import slurm_launch
+        with patch.multiple(settings, SLURM_ACCOUNT='example',
+                            SLURM_PARTITIONS='jag-standard,miso,miso-lo'):
+            self.assertEqual(slurm_launch.queue_info('jag'), ('example', 'jag-standard'))
+            self.assertEqual(slurm_launch.queue_info('gpu'), ('example', 'jag-standard,miso,miso-lo'))
+
 
 if __name__ == '__main__':
     unittest.main()

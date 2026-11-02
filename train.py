@@ -615,6 +615,8 @@ def train(
 
     def loss_fn(step):
         current_loss = 0.0
+        if training_loss_fn is not None and hasattr(training_loss_fn, 'set_progress'):
+            training_loss_fn.set_progress(step, total_steps)
         for micro_batch in range(num_micro_batches):
             batch_idx = (step * num_micro_batches + micro_batch) % len(train_batches)
             input_ids = train_batches[batch_idx].to("cuda:0")

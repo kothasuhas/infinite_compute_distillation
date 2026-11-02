@@ -1,0 +1,22 @@
+{
+  "max_eigenvalue": 29467.39354323385,
+  "min_selected_eigenvalue": 0.7280472691043465,
+  "provenance": {
+    "alpha": 1.0,
+    "first_batch_sha256": "91dd41cda508dafb8ae5a305ba7f22d68920a148d02f9cbec37dc6c38838d008",
+    "fit_positions": 61440,
+    "fit_sequences": 4096,
+    "native_sha256": "48c63b1b0d044a2e5a33c548430953910412c1873f9fe9cefc08958cae7e7284",
+    "rank": 511,
+    "source_sha256": "9b60990ce624aa0373a1fd9117fabb39442b2f0d3beea6c3f97fba197fe8961e",
+    "target_sha256": {
+      "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+      "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+    },
+    "training_sha256": "978065b71a90b74392097d8c9a3e7cb2f4c66277ceb4e3ff5a7828cd8f68a2ae"
+  },
+  "sha256": "75c01fc8fad002c1f78d354a21a0d7319b01f079cf31dc0c31f47a072c2f590c",
+  "w_perp": 12.505477889198117,
+  "weight_max": 116.66944885253906,
+  "weight_min": 0.002882537664845586
+}
