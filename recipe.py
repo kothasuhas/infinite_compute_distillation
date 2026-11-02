@@ -119,6 +119,10 @@ LR_SCHEDULE = "cos"
 # Training-stack speed: MuonH batched by matrix shape (muon_fused.py, same arithmetic) and one
 # XLA graph per update with the loss read every 50 updates (train(loss_read_interval)).
 FAST_STEP = True
+# Training-stack speed: compile the student's forward pass with TorchDynamo's openxla backend
+# (PyTorch/XLA stops re-tracing it every update). The teacher, used only by some objectives
+# here, stays traced.
+COMPILE_FORWARD = True
 AVERAGE_FROM = None
 EMA = None
 
@@ -358,6 +362,14 @@ def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
         log.write(json.dumps({"step": step, **stats}) + "\n")
         log.flush()
 
+    init = warm_start
+    if COMPILE_FORWARD:
+        import torch
+
+        def init(distribution):
+            warm_start(distribution)
+            distribution.model.forward = torch.compile(distribution.model.forward, backend="openxla")
+
     model = train(
         LMDistribution("d8"), dataset, validation, learning_rate=lr, num_epochs=1.0,
         batch_size=ROWS, num_micro_batches=max(1, ROWS // MICRO_ROWS), num_evals=30, weight_decay=WEIGHT_DECAY,
@@ -369,7 +381,7 @@ def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
         wandb_tags=["infinite_compute_distillation", "distill_loop", "d8", "ctx16"],
         wandb_online=True, save_model=True, force_run=True, qk_norm=QK_NORM,
         eval_batch_size=512, torch_compile=False, async_checkpointing=True,
-        checkpoint_interval_steps=2000, post_init_callback=warm_start,
+        checkpoint_interval_steps=2000, post_init_callback=init,
         post_backward_callback=record, post_eval_callback=evaluated, post_optimizer_step_callback=average,
         training_loss_fn=loss, training_objective="sample_nll" if OBJECTIVE == "samples" else "teacher_cross_entropy",
     )
