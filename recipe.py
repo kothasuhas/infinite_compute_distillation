@@ -119,7 +119,7 @@ LR_SCHEDULE = "cos"
 # Training-stack speed: MuonH batched by matrix shape (muon_fused.py, same arithmetic) and one
 # XLA graph per update with the loss read every 50 updates (train(loss_read_interval)).
 FAST_STEP = True
-# Training-stack speed: compile the student's forward pass with TorchDynamo's openxla backend
+# Training-stack speed: compile the student's decoder forward pass with TorchDynamo's openxla backend
 # (PyTorch/XLA stops re-tracing it every update). The teacher, used only by some objectives
 # here, stays traced.
 COMPILE_FORWARD = True
@@ -368,7 +368,9 @@ def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
 
         def init(distribution):
             warm_start(distribution)
-            distribution.model.forward = torch.compile(distribution.model.forward, backend="openxla")
+            # The decoder stack: SampleNllLoss calls model.model and lm_head directly.
+            inner = distribution.model.model
+            inner.forward = torch.compile(inner.forward, backend="openxla")
 
     model = train(
         LMDistribution("d8"), dataset, validation, learning_rate=lr, num_epochs=1.0,
