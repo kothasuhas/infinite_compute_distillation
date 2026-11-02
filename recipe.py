@@ -366,6 +366,10 @@ def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
     if COMPILE_FORWARD:
         import torch
 
+        import fp32_attention
+
+        fp32_attention.install()
+
         def init(distribution):
             warm_start(distribution)
             # The decoder stack: SampleNllLoss calls model.model and lm_head directly.
