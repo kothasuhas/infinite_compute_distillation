@@ -126,6 +126,11 @@ class SampleNllLoss:
         # variance-optimal coefficient over the batch, clamped to [0, 1]. E[e_ytilde] = q, so the
         # gradient stays unbiased (up to the O(1/batch) dependence of beta on the batch).
         self.coupled = coupled
+        # "adaptive_pool2": also pools positions 0 and 1 (prefixes BOS and BOS x1) over every row
+        # generated so far in this run (running next-token counts, the run's own data only): those
+        # positions train on the pooled empirical distribution (Rao-Blackwell), the others on the
+        # coupled control variate.
+        self.pool0 = self.pool1 = None
         self.gate = None
         self.calls = 0
         self.positions = 0
@@ -244,7 +249,7 @@ class SampleNllLoss:
         flat = logits.reshape(-1, vocab)
         if extra is None:
             loss = F.cross_entropy(flat, labels.reshape(-1))
-            if self.coupled == "adaptive":
+            if self.coupled in ("adaptive", "adaptive_pool2"):
                 with torch.no_grad(), torch.autocast(accelerator.device_type(), enabled=False):
                     log_q = F.log_softmax(flat.detach(), dim=-1)
                     q = log_q.exp()
@@ -254,8 +259,26 @@ class SampleNllLoss:
                     qq = (q * q).sum(-1)
                     same = (y == yt).float()
                     # beta = Cov[e_y - q, e_yt - q] / E|e_yt - q|^2 over the positions of the batch
-                    beta = ((same - qy - qt + qq).sum() / (1 - 2 * qt + qq).sum()).clamp(0.0, 1.0)
-                    g = q - F.one_hot(y, vocab).float() - beta * (q - F.one_hot(yt, vocab).float())
+                    keep = torch.ones_like(same)
+                    target = F.one_hot(y, vocab).float()
+                    if self.coupled == "adaptive_pool2":
+                        n = labels.shape[0]
+                        if self.pool0 is None:
+                            self.pool0 = torch.zeros(vocab, device=flat.device)
+                            self.pool1 = torch.zeros(vocab, vocab, device=flat.device)
+                        self.pool0 += F.one_hot(labels[:, 0], vocab).float().sum(0)
+                        self.pool1.index_put_((labels[:, 0], labels[:, 1]), torch.ones(n, device=flat.device), accumulate=True)
+                        t = target.reshape(n, -1, vocab)
+                        t[:, 0] = (self.pool0 / self.pool0.sum())[None]
+                        row1 = self.pool1[labels[:, 0]]
+                        t[:, 1] = row1 / row1.sum(-1, keepdim=True)
+                        target = t.reshape(-1, vocab)
+                        keep = keep.reshape(n, -1)
+                        keep[:, :2] = 0
+                        keep = keep.reshape(-1)
+                    # beta = Cov[e_y - q, e_yt - q] / E|e_yt - q|^2 over the batch's unpooled positions
+                    beta = (((same - qy - qt + qq) * keep).sum() / ((1 - 2 * qt + qq) * keep).sum()).clamp(0.0, 1.0)
+                    g = q - target - (beta * keep)[:, None] * (q - F.one_hot(yt, vocab).float())
                 surrogate = (flat * g).sum() / flat.shape[0]
                 loss = loss.detach() + surrogate - surrogate.detach()
                 if self.calls % 200 == 0:
