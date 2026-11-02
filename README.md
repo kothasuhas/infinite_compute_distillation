@@ -160,7 +160,7 @@ identical frozen basis is cached across all cells with teacher, data, source, an
 It never uses held-out data. Loss projections run in FP32, and the teacher stays frozen.
 
 ```bash
-# Preview all 75 cells; add --submit for the jag-only GPU gate and sweep.
+# Preview all 75 cells; add --submit for the jag/sc-loprio GPU gate and sweep.
 uv run --frozen --extra train python -m experiments.true_target.launch_whitened_mse
 
 # Individual cell (fetch the original teacher and sample data first).
@@ -175,8 +175,10 @@ All three methods select LRs using the same independent tune sample NLL, then ev
 full-vocabulary conditional KL on held-out teacher-sample prefixes. The left panels retain local
 quadratics in log LR; right panels and the comparison use linear KL axes. Standalone LR figures
 are omitted for these methods. Interpolated optima are estimates, not additional trained models.
-The launcher limits the combined grid to eight concurrent GPUs, checks all three objectives on
-a real GPU before release, retries incomplete cells, and expands boundary LR optima at most twice.
+The launcher uses `jag-standard,sc-loprio` with no array concurrency cap, checks all three objectives
+on a real GPU before release, retries incomplete cells, and expands boundary LR optima at most twice.
+To apply this queue policy to an existing sweep while preserving running cells, use
+`python -m experiments.true_target.launch_whitened_mse --update-queue --submit`.
 A CPU monitor records progress and refreshes partial figures; the finalizer exports portable
 result bundles and plots under the central `results/` and `plots/` directories.
 

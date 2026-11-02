@@ -1,24 +1,27 @@
-"""Jag-only 3 objectives x 5 horizons x 5 LRs, with GPU gate and recovery."""
+"""Whitened-MSE sweeps on jag/sc-loprio, with GPU gate and recovery."""
 import argparse
 from contextlib import contextmanager
+from datetime import datetime, timezone
 import fcntl
 import json
 import math
 import subprocess
 import time
 
-from experiments.true_target.launch import CPUS, MEM, ENV, GPUS, MAX_CONCURRENT
+from experiments.true_target.launch import CPUS, MEM, ENV, GPUS
 from experiments.true_target.spec import (
     BATCH, CONTEXT, DATA, HORIZONS, LEARNING_RATES, PAYLOAD, RESULTS, TARGET_SEED,
     WHITENED_OBJECTIVES, frozen_manifest, student_id, write_json,
 )
 from scripts.train_one import METHODS
-from slurm_launch import launch_job, launch_job_array
+from slurm_launch import launch_job, launch_job_array, QUEUE_PARTITIONS, update_array_policy
 
-QUEUE = 'jag'
+QUEUE = 'jag_sc_loprio'
+MAX_CONCURRENT = None
+GPU_PARTITIONS = QUEUE_PARTITIONS[QUEUE]
 OUTPUT = RESULTS / 'whitened_mse_pipeline'
 METHOD_NAMES = tuple(WHITENED_OBJECTIVES.values())
-GPU_ENV = dict(ENV, ICD_SLURM_PARTITIONS='jag-standard')
+GPU_ENV = dict(ENV, ICD_SLURM_PARTITIONS=GPU_PARTITIONS)
 
 
 @contextmanager
@@ -70,13 +73,13 @@ def debug():
 
 
 def calls_for(cells):
-    # Across all three methods: longest-running horizons first, eight GPUs total.
+    # Across all three methods: longest-running horizons first.
     return [f'train_student(method={method!r}, tokens={tokens}, lr={lr!r})'
             for method, tokens, lr in sorted(cells, key=lambda c: (-c[1], c[0], c[2]))]
 
 
 def submit_cells(cells, dependency=None):
-    print(f'Whitened MSE: {len(cells)} cells on {QUEUE}, {MAX_CONCURRENT} concurrent total', flush=True)
+    print(f'Whitened MSE: {len(cells)} cells on {QUEUE}, no concurrency cap', flush=True)
     return launch_job_array(calls_for(cells), QUEUE, GPUS, cpus=CPUS, mem=MEM,
                             max_concurrent=MAX_CONCURRENT, dependency=dependency,
                             extra_env=GPU_ENV, time_limit='24:00:00')
@@ -222,7 +225,7 @@ def monitor():
 def pipeline(submit=False):
     cells = [(method, tokens, lr) for method in METHOD_NAMES
              for tokens in HORIZONS for lr in LEARNING_RATES]
-    print(f'Jag only: 3 objectives x 5 horizons x 5 LRs = {len(cells)} cells; submit={submit}')
+    print(f'{GPU_PARTITIONS}, uncapped: 3 objectives x 5 horizons x 5 LRs = {len(cells)} cells; submit={submit}')
     for call in calls_for(cells):
         print(call)
     if not submit:
@@ -247,7 +250,7 @@ def pipeline(submit=False):
     sweep = submit_cells(cells, dependency=f'afterok:{gpu_debug}')
     finalizer = submit_finalizer(sweep)
     record = dict(debug=gpu_debug, sweep=sweep, finalize=finalizer, methods=METHOD_NAMES,
-                  gpu_queue=QUEUE, gpu_partitions='jag-standard', max_concurrent=MAX_CONCURRENT,
+                  gpu_queue=QUEUE, gpu_partitions=GPU_PARTITIONS, max_concurrent=MAX_CONCURRENT,
                   batch_size=BATCH, student_seed=TARGET_SEED, horizons=HORIZONS,
                   learning_rates=LEARNING_RATES, target_sha256=manifest['sha256'])
     write_json(path, record)
@@ -260,8 +263,30 @@ def pipeline(submit=False):
     return record
 
 
+def update_queue(submit=False):
+    """Apply the current queue/cap settings to already-submitted pending arrays."""
+    path = OUTPUT / 'pipeline.json'
+    record = json.loads(path.read_text())
+    arrays = {str(record['sweep'])}
+    for pattern in ('retry_*.json', 'lr_expansion_*.json'):
+        for receipt in OUTPUT.glob(pattern):
+            value = json.loads(receipt.read_text())
+            if value.get('job'):
+                arrays.add(str(value['job']))
+    stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
+    updates = [update_array_policy(array, QUEUE, max_concurrent=MAX_CONCURRENT,
+                                  submit=submit, audit_path=OUTPUT / f'queue_update_{stamp}_{array}.json')
+               for array in sorted(arrays)]
+    if submit:
+        record.update(gpu_queue=QUEUE, gpu_partitions=GPU_PARTITIONS,
+                      max_concurrent=MAX_CONCURRENT, scheduling_updated_utc=stamp)
+        write_json(path, record)
+    return updates
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--submit', action='store_true')
+    parser.add_argument('--update-queue', action='store_true', help='Update pending arrays; preserve running cells')
     args = parser.parse_args()
-    pipeline(args.submit)
+    (update_queue if args.update_queue else pipeline)(args.submit)

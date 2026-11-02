@@ -10,6 +10,8 @@ import subprocess
 import settings
 from utils import extract_import_statement
 
+QUEUE_PARTITIONS = {'jag': 'jag-standard', 'jag_sc_loprio': 'jag-standard,sc-loprio'}
+
 
 def exclude_directive(extra_exclude=None, use_default_exclusions=True):
     exclusions = ','.join(filter(None, [settings.SLURM_EXCLUDE if use_default_exclusions else '', extra_exclude]))
@@ -20,8 +22,7 @@ def queue_info(queue):
     cpu = queue in {'cpu', 'john'}
     account = settings.SLURM_CPU_ACCOUNT if cpu else settings.SLURM_ACCOUNT
     partitions = settings.SLURM_CPU_PARTITION if cpu else settings.SLURM_PARTITIONS
-    if queue == 'jag':
-        partitions = 'jag-standard'
+    partitions = QUEUE_PARTITIONS.get(queue, partitions)
     if not account or not partitions:
         kind = 'CPU' if cpu else 'GPU'
         raise ValueError(f'{kind} Slurm configuration is missing. Set ICD_SLURM_ACCOUNT and '
@@ -121,3 +122,89 @@ def launch_job_array(function_calls, queue, gpus, mem=None, cpus=2, max_concurre
                            extra_env=extra_env, use_default_exclusions=use_default_exclusions,
                            time_limit=time_limit, max_concurrent=max_concurrent, array=True)
     return submit_script(script)
+
+
+def update_array_policy(job_id, queue, *, max_concurrent=None, submit=False, audit_path=None):
+    """Broaden pending GPU cells and change an array throttle, preserving running cells."""
+    if not re.fullmatch(r'\d+', str(job_id)):
+        raise ValueError('Expected a Slurm array ID')
+    if max_concurrent is not None and max_concurrent <= 0:
+        raise ValueError('Use None for no array concurrency limit')
+    account, partitions = queue_info(queue)
+
+    def details(task):
+        output = subprocess.check_output(['scontrol', 'show', 'job', '-o', str(task)], text=True)
+        return dict(re.findall(r'(?:^|\s)(\w+)=([^\s]+)', output))
+
+    queued = subprocess.run(['squeue', '-r', '-h', '-j', str(job_id), '-o', '%i|%T'],
+                            capture_output=True, text=True)
+    if not queued.stdout.strip():
+        return dict(array=str(job_id), active=False, changes=[])
+    queued.check_returncode()
+    pending = [line.split('|')[0] for line in queued.stdout.splitlines()
+               if line.split('|')[1] == 'PENDING']
+    changes = []
+    for task in pending:
+        before = details(task)
+        if (before.get('ArrayJobId') != str(job_id)
+                or not before.get('UserId', '').startswith(settings.USER+'(')
+                or 'gres/gpu=' not in before.get('ReqTRES', '')):
+            raise RuntimeError(f'Refusing to update unrecognized GPU array cell {task}')
+        command = ['scontrol', 'update', f'JobId={task}',
+                   f'Account={account}', f'Partition={partitions}']
+        changes.append(dict(task=task, before=before, command=command))
+    throttle = ['scontrol', 'update', f'JobId={job_id}',
+                f'ArrayTaskThrottle={max_concurrent or 0}']
+    receipt = dict(array=str(job_id), active=True, queue=queue, account=account,
+                   partitions=partitions, max_concurrent=max_concurrent,
+                   changes=changes, throttle_command=throttle, submitted=submit)
+
+    def save():
+        if audit_path is not None:
+            Path(audit_path).parent.mkdir(parents=True, exist_ok=True)
+            Path(audit_path).write_text(json.dumps(receipt, indent=2, sort_keys=True)+'\n')
+
+    save()
+    print(f'Array {job_id}: {len(changes)} pending cells -> {partitions}; '
+          f'concurrency={max_concurrent or "unlimited"}; submit={submit}', flush=True)
+    if not submit:
+        return receipt
+    # Keep the old throttle until pending cells have their expanded eligibility.
+    for change in changes:
+        current = details(change['task'])
+        if current['JobState'] != 'PENDING':
+            change['skipped_state'] = current['JobState']
+            continue
+        if (current.get('Account') == account
+                and set(current.get('Partition', '').split(',')) == set(partitions.split(','))):
+            change['unchanged'] = True
+            continue
+        result = subprocess.run(change['command'], capture_output=True, text=True)
+        if result.returncode:
+            after = details(change['task'])
+            if after['JobState'] == 'PENDING':
+                receipt['error'] = result.stderr
+                save()
+                result.check_returncode()
+            change['skipped_state'] = after['JobState']
+        else:
+            change['applied'] = True
+    save()
+    result = subprocess.run(throttle, capture_output=True, text=True)
+    if result.returncode:
+        # Slurm can apply this to all live tasks yet return nonzero because
+        # other tasks in the array have already completed. Verify live state.
+        state = subprocess.check_output(['scontrol', 'show', 'job', '-o', str(job_id)], text=True)
+        caps = [int(n) for n in re.findall(r'ArrayTaskThrottle=(\d+)', state)]
+        task_ids = re.findall(r'ArrayTaskId=([^\s]+)', state)
+        verified_unlimited = (max_concurrent is None and not any(caps)
+                              and not any('%' in value for value in task_ids))
+        if not verified_unlimited:
+            receipt['error'] = result.stderr
+            save()
+            result.check_returncode()
+        receipt['throttle_response'] = result.stderr
+        receipt['verified_unlimited'] = True
+    receipt['throttle_applied'] = True
+    save()
+    return receipt
