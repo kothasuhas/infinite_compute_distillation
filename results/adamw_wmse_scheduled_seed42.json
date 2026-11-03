@@ -1,0 +1,2448 @@
+{
+  "method": "adamw_wmse_scheduled_seed42",
+  "required": [
+    [
+      62914560,
+      0.0003
+    ],
+    [
+      62914560,
+      0.001
+    ],
+    [
+      62914560,
+      0.003
+    ],
+    [
+      62914560,
+      0.006
+    ],
+    [
+      62914560,
+      0.01
+    ],
+    [
+      125829120,
+      0.0003
+    ],
+    [
+      125829120,
+      0.001
+    ],
+    [
+      125829120,
+      0.003
+    ],
+    [
+      125829120,
+      0.006
+    ],
+    [
+      125829120,
+      0.01
+    ],
+    [
+      251658240,
+      0.0003
+    ],
+    [
+      251658240,
+      0.001
+    ],
+    [
+      251658240,
+      0.003
+    ],
+    [
+      251658240,
+      0.006
+    ],
+    [
+      251658240,
+      0.01
+    ],
+    [
+      503316480,
+      0.0003
+    ],
+    [
+      503316480,
+      0.001
+    ],
+    [
+      503316480,
+      0.003
+    ],
+    [
+      503316480,
+      0.006
+    ],
+    [
+      503316480,
+      0.01
+    ],
+    [
+      1006632960,
+      0.0003
+    ],
+    [
+      1006632960,
+      0.001
+    ],
+    [
+      1006632960,
+      0.003
+    ],
+    [
+      1006632960,
+      0.006
+    ],
+    [
+      1006632960,
+      0.01
+    ]
+  ],
+  "runs": [
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "distillation": {
+        "alpha": 1.0,
+        "covariance": "FP64 centered-logit second moment; no across-position centering",
+        "fit_data": "first effective training batch; frozen across all LRs and horizons",
+        "fit_positions": 61440,
+        "fit_sequences": 4096,
+        "hard_label_weight": 0.0,
+        "kl_weight": 1.0,
+        "mse_multiplier": 4.0,
+        "mse_schedule": "hold_50pct_linear_to_zero_80pct",
+        "name": "kl_whitened_mse_scheduled",
+        "native_sha256": "48c63b1b0d044a2e5a33c548430953910412c1873f9fe9cefc08958cae7e7284",
+        "projection": "FP32 outside autocast",
+        "rank": 511,
+        "source_sha256": "9b60990ce624aa0373a1fd9117fabb39442b2f0d3beea6c3f97fba197fe8961e",
+        "teacher_inference": "native PyTorch, BF16 autocast, FP32 softmax",
+        "temperature": 1.0,
+        "vocabulary": 4096
+      },
+      "distillation_training": {
+        "last_mse_multiplier": 0.0,
+        "last_optimizer_step": 16383,
+        "supervised_positions": 1006632960,
+        "teacher_forward_calls": 65536,
+        "teacher_frozen": true,
+        "total_steps": 16384,
+        "whitening": {
+          "max_eigenvalue": 29467.39354323385,
+          "min_selected_eigenvalue": 0.7280472691043465,
+          "provenance": {
+            "alpha": 1.0,
+            "first_batch_sha256": "91dd41cda508dafb8ae5a305ba7f22d68920a148d02f9cbec37dc6c38838d008",
+            "fit_positions": 61440,
+            "fit_sequences": 4096,
+            "native_sha256": "48c63b1b0d044a2e5a33c548430953910412c1873f9fe9cefc08958cae7e7284",
+            "rank": 511,
+            "source_sha256": "9b60990ce624aa0373a1fd9117fabb39442b2f0d3beea6c3f97fba197fe8961e",
+            "target_sha256": {
+              "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+              "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+            },
+            "training_sha256": "978065b71a90b74392097d8c9a3e7cb2f4c66277ceb4e3ff5a7828cd8f68a2ae"
+          },
+          "sha256": "75c01fc8fad002c1f78d354a21a0d7319b01f079cf31dc0c31f47a072c2f590c",
+          "w_perp": 12.505477889198117,
+          "weight_max": 116.66944885253906,
+          "weight_min": 0.002882537664845586
+        }
+      },
+      "final_validation_nll": 3.97388219460845,
+      "initialization": {
+        "audit_state_sha256": "5a5e1328ca1487b764f3c1578bb70a6460210ae51d0ebe2784dac616b16636b0",
+        "comparison": "exact",
+        "cpu_capability": "AVX512",
+        "model_seed": 42,
+        "proof": "/nlp/scr/kotha/infinite_compute_distillation/cache/true_target/adamw_seed42/initialization_proof.json",
+        "roundoff_check": null,
+        "same_host_reference_sha256": "8ee800c0d2f90771c3d398f609f8020f88e5fb533cca16bf3f8cba1043562b0a",
+        "state_sha256": "8ee800c0d2f90771c3d398f609f8020f88e5fb533cca16bf3f8cba1043562b0a",
+        "teacher_initialization_matches": true
+      },
+      "input_tokens": 1073741824,
+      "lr": 0.001,
+      "model_seed": 42,
+      "name": "d8-t1006632960-lr0.001-seed42",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "predicted_tokens": 1006632960,
+      "student_initialization": "random",
+      "target_kind": "trained",
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.050860060376976435,
+          "se": 0.0001343350944817898,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 3.970319887954247,
+          "se": 0.0018547498852771762,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 3.970318290684645,
+          "se": 0.0013731122462158807,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      },
+      "training_data": {
+        "available_sequences": 67108864,
+        "order": "fixed contiguous prefix without repetition",
+        "predicted_tokens": 1006632960,
+        "repeated_sequences": 0,
+        "sequence_presentations": 67108864,
+        "sha256": "978065b71a90b74392097d8c9a3e7cb2f4c66277ceb4e3ff5a7828cd8f68a2ae",
+        "source": "teacher_samples",
+        "split": "samples_train",
+        "unique_predicted_tokens": 1006632960,
+        "unique_sequences": 67108864
+      },
+      "training_objective": "kl_whitened_mse_scheduled",
+      "training_source": "teacher_samples"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "distillation": {
+        "alpha": 1.0,
+        "covariance": "FP64 centered-logit second moment; no across-position centering",
+        "fit_data": "first effective training batch; frozen across all LRs and horizons",
+        "fit_positions": 61440,
+        "fit_sequences": 4096,
+        "hard_label_weight": 0.0,
+        "kl_weight": 1.0,
+        "mse_multiplier": 4.0,
+        "mse_schedule": "hold_50pct_linear_to_zero_80pct",
+        "name": "kl_whitened_mse_scheduled",
+        "native_sha256": "48c63b1b0d044a2e5a33c548430953910412c1873f9fe9cefc08958cae7e7284",
+        "projection": "FP32 outside autocast",
+        "rank": 511,
+        "source_sha256": "9b60990ce624aa0373a1fd9117fabb39442b2f0d3beea6c3f97fba197fe8961e",
+        "teacher_inference": "native PyTorch, BF16 autocast, FP32 softmax",
+        "temperature": 1.0,
+        "vocabulary": 4096
+      },
+      "distillation_training": {
+        "last_mse_multiplier": 0.0,
+        "last_optimizer_step": 16383,
+        "supervised_positions": 1006632960,
+        "teacher_forward_calls": 65536,
+        "teacher_frozen": true,
+        "total_steps": 16384,
+        "whitening": {
+          "max_eigenvalue": 29467.39354323385,
+          "min_selected_eigenvalue": 0.7280472691043465,
+          "provenance": {
+            "alpha": 1.0,
+            "first_batch_sha256": "91dd41cda508dafb8ae5a305ba7f22d68920a148d02f9cbec37dc6c38838d008",
+            "fit_positions": 61440,
+            "fit_sequences": 4096,
+            "native_sha256": "48c63b1b0d044a2e5a33c548430953910412c1873f9fe9cefc08958cae7e7284",
+            "rank": 511,
+            "source_sha256": "9b60990ce624aa0373a1fd9117fabb39442b2f0d3beea6c3f97fba197fe8961e",
+            "target_sha256": {
+              "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+              "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+            },
+            "training_sha256": "978065b71a90b74392097d8c9a3e7cb2f4c66277ceb4e3ff5a7828cd8f68a2ae"
+          },
+          "sha256": "75c01fc8fad002c1f78d354a21a0d7319b01f079cf31dc0c31f47a072c2f590c",
+          "w_perp": 12.505477889198117,
+          "weight_max": 116.66944885253906,
+          "weight_min": 0.002882537664845586
+        }
+      },
+      "final_validation_nll": 3.962540127336979,
+      "initialization": {
+        "audit_state_sha256": "5a5e1328ca1487b764f3c1578bb70a6460210ae51d0ebe2784dac616b16636b0",
+        "comparison": "exact",
+        "cpu_capability": "AVX2",
+        "model_seed": 42,
+        "proof": "/nlp/scr/kotha/infinite_compute_distillation/cache/true_target/adamw_seed42/initialization_proof.json",
+        "roundoff_check": null,
+        "same_host_reference_sha256": "eea7f35cc97a35b52b10dd9a95ea116981e7d09164a50cbcc0b85a3b8204b71d",
+        "state_sha256": "eea7f35cc97a35b52b10dd9a95ea116981e7d09164a50cbcc0b85a3b8204b71d",
+        "teacher_initialization_matches": true
+      },
+      "input_tokens": 1073741824,
+      "lr": 0.003,
+      "model_seed": 42,
+      "name": "d8-t1006632960-lr0.003-seed42",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "predicted_tokens": 1006632960,
+      "student_initialization": "random",
+      "target_kind": "trained",
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.0395809964603151,
+          "se": 0.00011237801117984461,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 3.9595033457644604,
+          "se": 0.001849959141571355,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 3.9589503141007754,
+          "se": 0.0013695130515523457,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9199223488321877,
+          "se": 0.00182361169982953,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196831865319837,
+          "se": 0.0026895272771686606,
+          "sequences": 65536
+        }
+      },
+      "training_data": {
+        "available_sequences": 67108864,
+        "order": "fixed contiguous prefix without repetition",
+        "predicted_tokens": 1006632960,
+        "repeated_sequences": 0,
+        "sequence_presentations": 67108864,
+        "sha256": "978065b71a90b74392097d8c9a3e7cb2f4c66277ceb4e3ff5a7828cd8f68a2ae",
+        "source": "teacher_samples",
+        "split": "samples_train",
+        "unique_predicted_tokens": 1006632960,
+        "unique_sequences": 67108864
+      },
+      "training_objective": "kl_whitened_mse_scheduled",
+      "training_source": "teacher_samples"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "distillation": {
+        "alpha": 1.0,
+        "covariance": "FP64 centered-logit second moment; no across-position centering",
+        "fit_data": "first effective training batch; frozen across all LRs and horizons",
+        "fit_positions": 61440,
+        "fit_sequences": 4096,
+        "hard_label_weight": 0.0,
+        "kl_weight": 1.0,
+        "mse_multiplier": 4.0,
+        "mse_schedule": "hold_50pct_linear_to_zero_80pct",
+        "name": "kl_whitened_mse_scheduled",
+        "native_sha256": "48c63b1b0d044a2e5a33c548430953910412c1873f9fe9cefc08958cae7e7284",
+        "projection": "FP32 outside autocast",
+        "rank": 511,
+        "source_sha256": "9b60990ce624aa0373a1fd9117fabb39442b2f0d3beea6c3f97fba197fe8961e",
+        "teacher_inference": "native PyTorch, BF16 autocast, FP32 softmax",
+        "temperature": 1.0,
+        "vocabulary": 4096
+      },
+      "distillation_training": {
+        "last_mse_multiplier": 0.0,
+        "last_optimizer_step": 16383,
+        "supervised_positions": 1006632960,
+        "teacher_forward_calls": 65536,
+        "teacher_frozen": true,
+        "total_steps": 16384,
+        "whitening": {
+          "max_eigenvalue": 29467.39354323385,
+          "min_selected_eigenvalue": 0.7280472691043465,
+          "provenance": {
+            "alpha": 1.0,
+            "first_batch_sha256": "91dd41cda508dafb8ae5a305ba7f22d68920a148d02f9cbec37dc6c38838d008",
+            "fit_positions": 61440,
+            "fit_sequences": 4096,
+            "native_sha256": "48c63b1b0d044a2e5a33c548430953910412c1873f9fe9cefc08958cae7e7284",
+            "rank": 511,
+            "source_sha256": "9b60990ce624aa0373a1fd9117fabb39442b2f0d3beea6c3f97fba197fe8961e",
+            "target_sha256": {
+              "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+              "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+            },
+            "training_sha256": "978065b71a90b74392097d8c9a3e7cb2f4c66277ceb4e3ff5a7828cd8f68a2ae"
+          },
+          "sha256": "75c01fc8fad002c1f78d354a21a0d7319b01f079cf31dc0c31f47a072c2f590c",
+          "w_perp": 12.505477889198117,
+          "weight_max": 116.66944885253906,
+          "weight_min": 0.002882537664845586
+        }
+      },
+      "final_validation_nll": 3.955254787579179,
+      "initialization": {
+        "audit_state_sha256": "5a5e1328ca1487b764f3c1578bb70a6460210ae51d0ebe2784dac616b16636b0",
+        "comparison": "exact",
+        "cpu_capability": "AVX512",
+        "model_seed": 42,
+        "proof": "/nlp/scr/kotha/infinite_compute_distillation/cache/true_target/adamw_seed42/initialization_proof.json",
+        "roundoff_check": null,
+        "same_host_reference_sha256": "8ee800c0d2f90771c3d398f609f8020f88e5fb533cca16bf3f8cba1043562b0a",
+        "state_sha256": "8ee800c0d2f90771c3d398f609f8020f88e5fb533cca16bf3f8cba1043562b0a",
+        "teacher_initialization_matches": true
+      },
+      "input_tokens": 1073741824,
+      "lr": 0.006,
+      "model_seed": 42,
+      "name": "d8-t1006632960-lr0.006-seed42",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "predicted_tokens": 1006632960,
+      "student_initialization": "random",
+      "target_kind": "trained",
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.0321469553155449,
+          "se": 9.881994217483716e-05,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 3.951606783265561,
+          "se": 0.001846376094164263,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 3.95157493062743,
+          "se": 0.0013668196591133971,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      },
+      "training_data": {
+        "available_sequences": 67108864,
+        "order": "fixed contiguous prefix without repetition",
+        "predicted_tokens": 1006632960,
+        "repeated_sequences": 0,
+        "sequence_presentations": 67108864,
+        "sha256": "978065b71a90b74392097d8c9a3e7cb2f4c66277ceb4e3ff5a7828cd8f68a2ae",
+        "source": "teacher_samples",
+        "split": "samples_train",
+        "unique_predicted_tokens": 1006632960,
+        "unique_sequences": 67108864
+      },
+      "training_objective": "kl_whitened_mse_scheduled",
+      "training_source": "teacher_samples"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "distillation": {
+        "alpha": 1.0,
+        "covariance": "FP64 centered-logit second moment; no across-position centering",
+        "fit_data": "first effective training batch; frozen across all LRs and horizons",
+        "fit_positions": 61440,
+        "fit_sequences": 4096,
+        "hard_label_weight": 0.0,
+        "kl_weight": 1.0,
+        "mse_multiplier": 4.0,
+        "mse_schedule": "hold_50pct_linear_to_zero_80pct",
+        "name": "kl_whitened_mse_scheduled",
+        "native_sha256": "48c63b1b0d044a2e5a33c548430953910412c1873f9fe9cefc08958cae7e7284",
+        "projection": "FP32 outside autocast",
+        "rank": 511,
+        "source_sha256": "9b60990ce624aa0373a1fd9117fabb39442b2f0d3beea6c3f97fba197fe8961e",
+        "teacher_inference": "native PyTorch, BF16 autocast, FP32 softmax",
+        "temperature": 1.0,
+        "vocabulary": 4096
+      },
+      "distillation_training": {
+        "last_mse_multiplier": 0.0,
+        "last_optimizer_step": 2047,
+        "supervised_positions": 125829120,
+        "teacher_forward_calls": 8192,
+        "teacher_frozen": true,
+        "total_steps": 2048,
+        "whitening": {
+          "max_eigenvalue": 29467.39354323385,
+          "min_selected_eigenvalue": 0.7280472691043465,
+          "provenance": {
+            "alpha": 1.0,
+            "first_batch_sha256": "91dd41cda508dafb8ae5a305ba7f22d68920a148d02f9cbec37dc6c38838d008",
+            "fit_positions": 61440,
+            "fit_sequences": 4096,
+            "native_sha256": "48c63b1b0d044a2e5a33c548430953910412c1873f9fe9cefc08958cae7e7284",
+            "rank": 511,
+            "source_sha256": "9b60990ce624aa0373a1fd9117fabb39442b2f0d3beea6c3f97fba197fe8961e",
+            "target_sha256": {
+              "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+              "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+            },
+            "training_sha256": "978065b71a90b74392097d8c9a3e7cb2f4c66277ceb4e3ff5a7828cd8f68a2ae"
+          },
+          "sha256": "75c01fc8fad002c1f78d354a21a0d7319b01f079cf31dc0c31f47a072c2f590c",
+          "w_perp": 12.505477889198117,
+          "weight_max": 116.66944885253906,
+          "weight_min": 0.002882537664845586
+        }
+      },
+      "final_validation_nll": 4.311393208801746,
+      "initialization": {
+        "audit_state_sha256": "5a5e1328ca1487b764f3c1578bb70a6460210ae51d0ebe2784dac616b16636b0",
+        "comparison": "exact",
+        "cpu_capability": "AVX512",
+        "model_seed": 42,
+        "proof": "/nlp/scr/kotha/infinite_compute_distillation/cache/true_target/adamw_seed42/initialization_proof.json",
+        "roundoff_check": null,
+        "same_host_reference_sha256": "8ee800c0d2f90771c3d398f609f8020f88e5fb533cca16bf3f8cba1043562b0a",
+        "state_sha256": "8ee800c0d2f90771c3d398f609f8020f88e5fb533cca16bf3f8cba1043562b0a",
+        "teacher_initialization_matches": true
+      },
+      "input_tokens": 134217728,
+      "lr": 0.0003,
+      "model_seed": 42,
+      "name": "d8-t125829120-lr0.0003-seed42",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "predicted_tokens": 125829120,
+      "student_initialization": "random",
+      "target_kind": "trained",
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.3888947383607899,
+          "se": 0.0007116883674956378,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.308314482001151,
+          "se": 0.0019135117625850415,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.307720291753867,
+          "se": 0.0013753508291986104,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.919419744649531,
+          "se": 0.001823512795303071,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.919673463699837,
+          "se": 0.0026896290623691275,
+          "sequences": 65536
+        }
+      },
+      "training_data": {
+        "available_sequences": 67108864,
+        "order": "fixed contiguous prefix without repetition",
+        "predicted_tokens": 125829120,
+        "repeated_sequences": 0,
+        "sequence_presentations": 8388608,
+        "sha256": "978065b71a90b74392097d8c9a3e7cb2f4c66277ceb4e3ff5a7828cd8f68a2ae",
+        "source": "teacher_samples",
+        "split": "samples_train",
+        "unique_predicted_tokens": 125829120,
+        "unique_sequences": 8388608
+      },
+      "training_objective": "kl_whitened_mse_scheduled",
+      "training_source": "teacher_samples"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "distillation": {
+        "alpha": 1.0,
+        "covariance": "FP64 centered-logit second moment; no across-position centering",
+        "fit_data": "first effective training batch; frozen across all LRs and horizons",
+        "fit_positions": 61440,
+        "fit_sequences": 4096,
+        "hard_label_weight": 0.0,
+        "kl_weight": 1.0,
+        "mse_multiplier": 4.0,
+        "mse_schedule": "hold_50pct_linear_to_zero_80pct",
+        "name": "kl_whitened_mse_scheduled",
+        "native_sha256": "48c63b1b0d044a2e5a33c548430953910412c1873f9fe9cefc08958cae7e7284",
+        "projection": "FP32 outside autocast",
+        "rank": 511,
+        "source_sha256": "9b60990ce624aa0373a1fd9117fabb39442b2f0d3beea6c3f97fba197fe8961e",
+        "teacher_inference": "native PyTorch, BF16 autocast, FP32 softmax",
+        "temperature": 1.0,
+        "vocabulary": 4096
+      },
+      "distillation_training": {
+        "last_mse_multiplier": 0.0,
+        "last_optimizer_step": 2047,
+        "supervised_positions": 125829120,
+        "teacher_forward_calls": 8192,
+        "teacher_frozen": true,
+        "total_steps": 2048,
+        "whitening": {
+          "max_eigenvalue": 29467.39354323385,
+          "min_selected_eigenvalue": 0.7280472691043465,
+          "provenance": {
+            "alpha": 1.0,
+            "first_batch_sha256": "91dd41cda508dafb8ae5a305ba7f22d68920a148d02f9cbec37dc6c38838d008",
+            "fit_positions": 61440,
+            "fit_sequences": 4096,
+            "native_sha256": "48c63b1b0d044a2e5a33c548430953910412c1873f9fe9cefc08958cae7e7284",
+            "rank": 511,
+            "source_sha256": "9b60990ce624aa0373a1fd9117fabb39442b2f0d3beea6c3f97fba197fe8961e",
+            "target_sha256": {
+              "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+              "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+            },
+            "training_sha256": "978065b71a90b74392097d8c9a3e7cb2f4c66277ceb4e3ff5a7828cd8f68a2ae"
+          },
+          "sha256": "75c01fc8fad002c1f78d354a21a0d7319b01f079cf31dc0c31f47a072c2f590c",
+          "w_perp": 12.505477889198117,
+          "weight_max": 116.66944885253906,
+          "weight_min": 0.002882537664845586
+        }
+      },
+      "final_validation_nll": 4.045841075479984,
+      "initialization": {
+        "audit_state_sha256": "5a5e1328ca1487b764f3c1578bb70a6460210ae51d0ebe2784dac616b16636b0",
+        "comparison": "exact",
+        "cpu_capability": "AVX512",
+        "model_seed": 42,
+        "proof": "/nlp/scr/kotha/infinite_compute_distillation/cache/true_target/adamw_seed42/initialization_proof.json",
+        "roundoff_check": null,
+        "same_host_reference_sha256": "8ee800c0d2f90771c3d398f609f8020f88e5fb533cca16bf3f8cba1043562b0a",
+        "state_sha256": "8ee800c0d2f90771c3d398f609f8020f88e5fb533cca16bf3f8cba1043562b0a",
+        "teacher_initialization_matches": true
+      },
+      "input_tokens": 134217728,
+      "lr": 0.001,
+      "model_seed": 42,
+      "name": "d8-t125829120-lr0.001-seed42",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "predicted_tokens": 125829120,
+      "student_initialization": "random",
+      "target_kind": "trained",
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.12343563499963395,
+          "se": 0.0003181573478732198,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.04285538032218,
+          "se": 0.0018697109699087422,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.042642823828828,
+          "se": 0.0013763440661905394,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.919419744649531,
+          "se": 0.001823512795303071,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.919673463699837,
+          "se": 0.0026896290623691275,
+          "sequences": 65536
+        }
+      },
+      "training_data": {
+        "available_sequences": 67108864,
+        "order": "fixed contiguous prefix without repetition",
+        "predicted_tokens": 125829120,
+        "repeated_sequences": 0,
+        "sequence_presentations": 8388608,
+        "sha256": "978065b71a90b74392097d8c9a3e7cb2f4c66277ceb4e3ff5a7828cd8f68a2ae",
+        "source": "teacher_samples",
+        "split": "samples_train",
+        "unique_predicted_tokens": 125829120,
+        "unique_sequences": 8388608
+      },
+      "training_objective": "kl_whitened_mse_scheduled",
+      "training_source": "teacher_samples"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "distillation": {
+        "alpha": 1.0,
+        "covariance": "FP64 centered-logit second moment; no across-position centering",
+        "fit_data": "first effective training batch; frozen across all LRs and horizons",
+        "fit_positions": 61440,
+        "fit_sequences": 4096,
+        "hard_label_weight": 0.0,
+        "kl_weight": 1.0,
+        "mse_multiplier": 4.0,
+        "mse_schedule": "hold_50pct_linear_to_zero_80pct",
+        "name": "kl_whitened_mse_scheduled",
+        "native_sha256": "48c63b1b0d044a2e5a33c548430953910412c1873f9fe9cefc08958cae7e7284",
+        "projection": "FP32 outside autocast",
+        "rank": 511,
+        "source_sha256": "9b60990ce624aa0373a1fd9117fabb39442b2f0d3beea6c3f97fba197fe8961e",
+        "teacher_inference": "native PyTorch, BF16 autocast, FP32 softmax",
+        "temperature": 1.0,
+        "vocabulary": 4096
+      },
+      "distillation_training": {
+        "last_mse_multiplier": 0.0,
+        "last_optimizer_step": 2047,
+        "supervised_positions": 125829120,
+        "teacher_forward_calls": 8192,
+        "teacher_frozen": true,
+        "total_steps": 2048,
+        "whitening": {
+          "max_eigenvalue": 29467.39354323385,
+          "min_selected_eigenvalue": 0.7280472691043465,
+          "provenance": {
+            "alpha": 1.0,
+            "first_batch_sha256": "91dd41cda508dafb8ae5a305ba7f22d68920a148d02f9cbec37dc6c38838d008",
+            "fit_positions": 61440,
+            "fit_sequences": 4096,
+            "native_sha256": "48c63b1b0d044a2e5a33c548430953910412c1873f9fe9cefc08958cae7e7284",
+            "rank": 511,
+            "source_sha256": "9b60990ce624aa0373a1fd9117fabb39442b2f0d3beea6c3f97fba197fe8961e",
+            "target_sha256": {
+              "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+              "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+            },
+            "training_sha256": "978065b71a90b74392097d8c9a3e7cb2f4c66277ceb4e3ff5a7828cd8f68a2ae"
+          },
+          "sha256": "75c01fc8fad002c1f78d354a21a0d7319b01f079cf31dc0c31f47a072c2f590c",
+          "w_perp": 12.505477889198117,
+          "weight_max": 116.66944885253906,
+          "weight_min": 0.002882537664845586
+        }
+      },
+      "final_validation_nll": 4.000769555568695,
+      "initialization": {
+        "audit_state_sha256": "5a5e1328ca1487b764f3c1578bb70a6460210ae51d0ebe2784dac616b16636b0",
+        "comparison": "exact",
+        "cpu_capability": "AVX512",
+        "model_seed": 42,
+        "proof": "/nlp/scr/kotha/infinite_compute_distillation/cache/true_target/adamw_seed42/initialization_proof.json",
+        "roundoff_check": null,
+        "same_host_reference_sha256": "8ee800c0d2f90771c3d398f609f8020f88e5fb533cca16bf3f8cba1043562b0a",
+        "state_sha256": "8ee800c0d2f90771c3d398f609f8020f88e5fb533cca16bf3f8cba1043562b0a",
+        "teacher_initialization_matches": true
+      },
+      "input_tokens": 134217728,
+      "lr": 0.003,
+      "model_seed": 42,
+      "name": "d8-t125829120-lr0.003-seed42",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "predicted_tokens": 125829120,
+      "student_initialization": "random",
+      "target_kind": "trained",
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.07785355805327399,
+          "se": 0.0002062634499204871,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 3.9972733034219345,
+          "se": 0.001859850928460761,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 3.9970768283913003,
+          "se": 0.0013749962412086716,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.919419744649531,
+          "se": 0.001823512795303071,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.919673463699837,
+          "se": 0.0026896290623691275,
+          "sequences": 65536
+        }
+      },
+      "training_data": {
+        "available_sequences": 67108864,
+        "order": "fixed contiguous prefix without repetition",
+        "predicted_tokens": 125829120,
+        "repeated_sequences": 0,
+        "sequence_presentations": 8388608,
+        "sha256": "978065b71a90b74392097d8c9a3e7cb2f4c66277ceb4e3ff5a7828cd8f68a2ae",
+        "source": "teacher_samples",
+        "split": "samples_train",
+        "unique_predicted_tokens": 125829120,
+        "unique_sequences": 8388608
+      },
+      "training_objective": "kl_whitened_mse_scheduled",
+      "training_source": "teacher_samples"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "distillation": {
+        "alpha": 1.0,
+        "covariance": "FP64 centered-logit second moment; no across-position centering",
+        "fit_data": "first effective training batch; frozen across all LRs and horizons",
+        "fit_positions": 61440,
+        "fit_sequences": 4096,
+        "hard_label_weight": 0.0,
+        "kl_weight": 1.0,
+        "mse_multiplier": 4.0,
+        "mse_schedule": "hold_50pct_linear_to_zero_80pct",
+        "name": "kl_whitened_mse_scheduled",
+        "native_sha256": "48c63b1b0d044a2e5a33c548430953910412c1873f9fe9cefc08958cae7e7284",
+        "projection": "FP32 outside autocast",
+        "rank": 511,
+        "source_sha256": "9b60990ce624aa0373a1fd9117fabb39442b2f0d3beea6c3f97fba197fe8961e",
+        "teacher_inference": "native PyTorch, BF16 autocast, FP32 softmax",
+        "temperature": 1.0,
+        "vocabulary": 4096
+      },
+      "distillation_training": {
+        "last_mse_multiplier": 0.0,
+        "last_optimizer_step": 2047,
+        "supervised_positions": 125829120,
+        "teacher_forward_calls": 8192,
+        "teacher_frozen": true,
+        "total_steps": 2048,
+        "whitening": {
+          "max_eigenvalue": 29467.39354323385,
+          "min_selected_eigenvalue": 0.7280472691043465,
+          "provenance": {
+            "alpha": 1.0,
+            "first_batch_sha256": "91dd41cda508dafb8ae5a305ba7f22d68920a148d02f9cbec37dc6c38838d008",
+            "fit_positions": 61440,
+            "fit_sequences": 4096,
+            "native_sha256": "48c63b1b0d044a2e5a33c548430953910412c1873f9fe9cefc08958cae7e7284",
+            "rank": 511,
+            "source_sha256": "9b60990ce624aa0373a1fd9117fabb39442b2f0d3beea6c3f97fba197fe8961e",
+            "target_sha256": {
+              "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+              "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+            },
+            "training_sha256": "978065b71a90b74392097d8c9a3e7cb2f4c66277ceb4e3ff5a7828cd8f68a2ae"
+          },
+          "sha256": "75c01fc8fad002c1f78d354a21a0d7319b01f079cf31dc0c31f47a072c2f590c",
+          "w_perp": 12.505477889198117,
+          "weight_max": 116.66944885253906,
+          "weight_min": 0.002882537664845586
+        }
+      },
+      "final_validation_nll": 3.999169312417507,
+      "initialization": {
+        "audit_state_sha256": "5a5e1328ca1487b764f3c1578bb70a6460210ae51d0ebe2784dac616b16636b0",
+        "comparison": "exact",
+        "cpu_capability": "AVX512",
+        "model_seed": 42,
+        "proof": "/nlp/scr/kotha/infinite_compute_distillation/cache/true_target/adamw_seed42/initialization_proof.json",
+        "roundoff_check": null,
+        "same_host_reference_sha256": "8ee800c0d2f90771c3d398f609f8020f88e5fb533cca16bf3f8cba1043562b0a",
+        "state_sha256": "8ee800c0d2f90771c3d398f609f8020f88e5fb533cca16bf3f8cba1043562b0a",
+        "teacher_initialization_matches": true
+      },
+      "input_tokens": 134217728,
+      "lr": 0.006,
+      "model_seed": 42,
+      "name": "d8-t125829120-lr0.006-seed42",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "predicted_tokens": 125829120,
+      "student_initialization": "random",
+      "target_kind": "trained",
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.07630628516683124,
+          "se": 0.0002034350575401271,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 3.9957260296368986,
+          "se": 0.0018608366122467674,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 3.9953820960711255,
+          "se": 0.0013761978355334111,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.919419744649531,
+          "se": 0.001823512795303071,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.919673463699837,
+          "se": 0.0026896290623691275,
+          "sequences": 65536
+        }
+      },
+      "training_data": {
+        "available_sequences": 67108864,
+        "order": "fixed contiguous prefix without repetition",
+        "predicted_tokens": 125829120,
+        "repeated_sequences": 0,
+        "sequence_presentations": 8388608,
+        "sha256": "978065b71a90b74392097d8c9a3e7cb2f4c66277ceb4e3ff5a7828cd8f68a2ae",
+        "source": "teacher_samples",
+        "split": "samples_train",
+        "unique_predicted_tokens": 125829120,
+        "unique_sequences": 8388608
+      },
+      "training_objective": "kl_whitened_mse_scheduled",
+      "training_source": "teacher_samples"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "distillation": {
+        "alpha": 1.0,
+        "covariance": "FP64 centered-logit second moment; no across-position centering",
+        "fit_data": "first effective training batch; frozen across all LRs and horizons",
+        "fit_positions": 61440,
+        "fit_sequences": 4096,
+        "hard_label_weight": 0.0,
+        "kl_weight": 1.0,
+        "mse_multiplier": 4.0,
+        "mse_schedule": "hold_50pct_linear_to_zero_80pct",
+        "name": "kl_whitened_mse_scheduled",
+        "native_sha256": "48c63b1b0d044a2e5a33c548430953910412c1873f9fe9cefc08958cae7e7284",
+        "projection": "FP32 outside autocast",
+        "rank": 511,
+        "source_sha256": "9b60990ce624aa0373a1fd9117fabb39442b2f0d3beea6c3f97fba197fe8961e",
+        "teacher_inference": "native PyTorch, BF16 autocast, FP32 softmax",
+        "temperature": 1.0,
+        "vocabulary": 4096
+      },
+      "distillation_training": {
+        "last_mse_multiplier": 0.0,
+        "last_optimizer_step": 2047,
+        "supervised_positions": 125829120,
+        "teacher_forward_calls": 8192,
+        "teacher_frozen": true,
+        "total_steps": 2048,
+        "whitening": {
+          "max_eigenvalue": 29467.39354323385,
+          "min_selected_eigenvalue": 0.7280472691043465,
+          "provenance": {
+            "alpha": 1.0,
+            "first_batch_sha256": "91dd41cda508dafb8ae5a305ba7f22d68920a148d02f9cbec37dc6c38838d008",
+            "fit_positions": 61440,
+            "fit_sequences": 4096,
+            "native_sha256": "48c63b1b0d044a2e5a33c548430953910412c1873f9fe9cefc08958cae7e7284",
+            "rank": 511,
+            "source_sha256": "9b60990ce624aa0373a1fd9117fabb39442b2f0d3beea6c3f97fba197fe8961e",
+            "target_sha256": {
+              "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+              "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+            },
+            "training_sha256": "978065b71a90b74392097d8c9a3e7cb2f4c66277ceb4e3ff5a7828cd8f68a2ae"
+          },
+          "sha256": "75c01fc8fad002c1f78d354a21a0d7319b01f079cf31dc0c31f47a072c2f590c",
+          "w_perp": 12.505477889198117,
+          "weight_max": 116.66944885253906,
+          "weight_min": 0.002882537664845586
+        }
+      },
+      "final_validation_nll": 4.105757158249617,
+      "initialization": {
+        "audit_state_sha256": "5a5e1328ca1487b764f3c1578bb70a6460210ae51d0ebe2784dac616b16636b0",
+        "comparison": "exact",
+        "cpu_capability": "AVX512",
+        "model_seed": 42,
+        "proof": "/nlp/scr/kotha/infinite_compute_distillation/cache/true_target/adamw_seed42/initialization_proof.json",
+        "roundoff_check": null,
+        "same_host_reference_sha256": "8ee800c0d2f90771c3d398f609f8020f88e5fb533cca16bf3f8cba1043562b0a",
+        "state_sha256": "8ee800c0d2f90771c3d398f609f8020f88e5fb533cca16bf3f8cba1043562b0a",
+        "teacher_initialization_matches": true
+      },
+      "input_tokens": 134217728,
+      "lr": 0.01,
+      "model_seed": 42,
+      "name": "d8-t125829120-lr0.01-seed42",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "predicted_tokens": 125829120,
+      "student_initialization": "random",
+      "target_kind": "trained",
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.1839097568929553,
+          "se": 0.00044518899878402674,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.1033295021697995,
+          "se": 0.0018815056825442198,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.102568474382224,
+          "se": 0.001383536790388975,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.919419744649531,
+          "se": 0.001823512795303071,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.919673463699837,
+          "se": 0.0026896290623691275,
+          "sequences": 65536
+        }
+      },
+      "training_data": {
+        "available_sequences": 67108864,
+        "order": "fixed contiguous prefix without repetition",
+        "predicted_tokens": 125829120,
+        "repeated_sequences": 0,
+        "sequence_presentations": 8388608,
+        "sha256": "978065b71a90b74392097d8c9a3e7cb2f4c66277ceb4e3ff5a7828cd8f68a2ae",
+        "source": "teacher_samples",
+        "split": "samples_train",
+        "unique_predicted_tokens": 125829120,
+        "unique_sequences": 8388608
+      },
+      "training_objective": "kl_whitened_mse_scheduled",
+      "training_source": "teacher_samples"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "distillation": {
+        "alpha": 1.0,
+        "covariance": "FP64 centered-logit second moment; no across-position centering",
+        "fit_data": "first effective training batch; frozen across all LRs and horizons",
+        "fit_positions": 61440,
+        "fit_sequences": 4096,
+        "hard_label_weight": 0.0,
+        "kl_weight": 1.0,
+        "mse_multiplier": 4.0,
+        "mse_schedule": "hold_50pct_linear_to_zero_80pct",
+        "name": "kl_whitened_mse_scheduled",
+        "native_sha256": "48c63b1b0d044a2e5a33c548430953910412c1873f9fe9cefc08958cae7e7284",
+        "projection": "FP32 outside autocast",
+        "rank": 511,
+        "source_sha256": "9b60990ce624aa0373a1fd9117fabb39442b2f0d3beea6c3f97fba197fe8961e",
+        "teacher_inference": "native PyTorch, BF16 autocast, FP32 softmax",
+        "temperature": 1.0,
+        "vocabulary": 4096
+      },
+      "distillation_training": {
+        "last_mse_multiplier": 0.0,
+        "last_optimizer_step": 4095,
+        "supervised_positions": 251658240,
+        "teacher_forward_calls": 16384,
+        "teacher_frozen": true,
+        "total_steps": 4096,
+        "whitening": {
+          "max_eigenvalue": 29467.39354323385,
+          "min_selected_eigenvalue": 0.7280472691043465,
+          "provenance": {
+            "alpha": 1.0,
+            "first_batch_sha256": "91dd41cda508dafb8ae5a305ba7f22d68920a148d02f9cbec37dc6c38838d008",
+            "fit_positions": 61440,
+            "fit_sequences": 4096,
+            "native_sha256": "48c63b1b0d044a2e5a33c548430953910412c1873f9fe9cefc08958cae7e7284",
+            "rank": 511,
+            "source_sha256": "9b60990ce624aa0373a1fd9117fabb39442b2f0d3beea6c3f97fba197fe8961e",
+            "target_sha256": {
+              "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+              "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+            },
+            "training_sha256": "978065b71a90b74392097d8c9a3e7cb2f4c66277ceb4e3ff5a7828cd8f68a2ae"
+          },
+          "sha256": "75c01fc8fad002c1f78d354a21a0d7319b01f079cf31dc0c31f47a072c2f590c",
+          "w_perp": 12.505477889198117,
+          "weight_max": 116.66944885253906,
+          "weight_min": 0.002882537664845586
+        }
+      },
+      "final_validation_nll": 4.130391798913479,
+      "initialization": {
+        "audit_state_sha256": "5a5e1328ca1487b764f3c1578bb70a6460210ae51d0ebe2784dac616b16636b0",
+        "comparison": "exact",
+        "cpu_capability": "AVX512",
+        "model_seed": 42,
+        "proof": "/nlp/scr/kotha/infinite_compute_distillation/cache/true_target/adamw_seed42/initialization_proof.json",
+        "roundoff_check": null,
+        "same_host_reference_sha256": "8ee800c0d2f90771c3d398f609f8020f88e5fb533cca16bf3f8cba1043562b0a",
+        "state_sha256": "8ee800c0d2f90771c3d398f609f8020f88e5fb533cca16bf3f8cba1043562b0a",
+        "teacher_initialization_matches": true
+      },
+      "input_tokens": 268435456,
+      "lr": 0.0003,
+      "model_seed": 42,
+      "name": "d8-t251658240-lr0.0003-seed42",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "predicted_tokens": 251658240,
+      "student_initialization": "random",
+      "target_kind": "trained",
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.20776684808534185,
+          "se": 0.0004586878352002212,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.127186593200349,
+          "se": 0.0018826831138865836,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.126945034665596,
+          "se": 0.0013767485908805935,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.919419744649531,
+          "se": 0.001823512795303071,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.919673463699837,
+          "se": 0.0026896290623691275,
+          "sequences": 65536
+        }
+      },
+      "training_data": {
+        "available_sequences": 67108864,
+        "order": "fixed contiguous prefix without repetition",
+        "predicted_tokens": 251658240,
+        "repeated_sequences": 0,
+        "sequence_presentations": 16777216,
+        "sha256": "978065b71a90b74392097d8c9a3e7cb2f4c66277ceb4e3ff5a7828cd8f68a2ae",
+        "source": "teacher_samples",
+        "split": "samples_train",
+        "unique_predicted_tokens": 251658240,
+        "unique_sequences": 16777216
+      },
+      "training_objective": "kl_whitened_mse_scheduled",
+      "training_source": "teacher_samples"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "distillation": {
+        "alpha": 1.0,
+        "covariance": "FP64 centered-logit second moment; no across-position centering",
+        "fit_data": "first effective training batch; frozen across all LRs and horizons",
+        "fit_positions": 61440,
+        "fit_sequences": 4096,
+        "hard_label_weight": 0.0,
+        "kl_weight": 1.0,
+        "mse_multiplier": 4.0,
+        "mse_schedule": "hold_50pct_linear_to_zero_80pct",
+        "name": "kl_whitened_mse_scheduled",
+        "native_sha256": "48c63b1b0d044a2e5a33c548430953910412c1873f9fe9cefc08958cae7e7284",
+        "projection": "FP32 outside autocast",
+        "rank": 511,
+        "source_sha256": "9b60990ce624aa0373a1fd9117fabb39442b2f0d3beea6c3f97fba197fe8961e",
+        "teacher_inference": "native PyTorch, BF16 autocast, FP32 softmax",
+        "temperature": 1.0,
+        "vocabulary": 4096
+      },
+      "distillation_training": {
+        "last_mse_multiplier": 0.0,
+        "last_optimizer_step": 4095,
+        "supervised_positions": 251658240,
+        "teacher_forward_calls": 16384,
+        "teacher_frozen": true,
+        "total_steps": 4096,
+        "whitening": {
+          "max_eigenvalue": 29467.39354323385,
+          "min_selected_eigenvalue": 0.7280472691043465,
+          "provenance": {
+            "alpha": 1.0,
+            "first_batch_sha256": "91dd41cda508dafb8ae5a305ba7f22d68920a148d02f9cbec37dc6c38838d008",
+            "fit_positions": 61440,
+            "fit_sequences": 4096,
+            "native_sha256": "48c63b1b0d044a2e5a33c548430953910412c1873f9fe9cefc08958cae7e7284",
+            "rank": 511,
+            "source_sha256": "9b60990ce624aa0373a1fd9117fabb39442b2f0d3beea6c3f97fba197fe8961e",
+            "target_sha256": {
+              "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+              "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+            },
+            "training_sha256": "978065b71a90b74392097d8c9a3e7cb2f4c66277ceb4e3ff5a7828cd8f68a2ae"
+          },
+          "sha256": "75c01fc8fad002c1f78d354a21a0d7319b01f079cf31dc0c31f47a072c2f590c",
+          "w_perp": 12.505477889198117,
+          "weight_max": 116.66944885253906,
+          "weight_min": 0.002882537664845586
+        }
+      },
+      "final_validation_nll": 4.006510334089398,
+      "initialization": {
+        "audit_state_sha256": "5a5e1328ca1487b764f3c1578bb70a6460210ae51d0ebe2784dac616b16636b0",
+        "comparison": "exact",
+        "cpu_capability": "AVX2",
+        "model_seed": 42,
+        "proof": "/nlp/scr/kotha/infinite_compute_distillation/cache/true_target/adamw_seed42/initialization_proof.json",
+        "roundoff_check": null,
+        "same_host_reference_sha256": "eea7f35cc97a35b52b10dd9a95ea116981e7d09164a50cbcc0b85a3b8204b71d",
+        "state_sha256": "eea7f35cc97a35b52b10dd9a95ea116981e7d09164a50cbcc0b85a3b8204b71d",
+        "teacher_initialization_matches": true
+      },
+      "input_tokens": 268435456,
+      "lr": 0.001,
+      "model_seed": 42,
+      "name": "d8-t251658240-lr0.001-seed42",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "predicted_tokens": 251658240,
+      "student_initialization": "random",
+      "target_kind": "trained",
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.08349933117519726,
+          "se": 0.0002282353140081358,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.0029591588036055,
+          "se": 0.0018638022521621754,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.002501749636167,
+          "se": 0.0013760925276408693,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      },
+      "training_data": {
+        "available_sequences": 67108864,
+        "order": "fixed contiguous prefix without repetition",
+        "predicted_tokens": 251658240,
+        "repeated_sequences": 0,
+        "sequence_presentations": 16777216,
+        "sha256": "978065b71a90b74392097d8c9a3e7cb2f4c66277ceb4e3ff5a7828cd8f68a2ae",
+        "source": "teacher_samples",
+        "split": "samples_train",
+        "unique_predicted_tokens": 251658240,
+        "unique_sequences": 16777216
+      },
+      "training_objective": "kl_whitened_mse_scheduled",
+      "training_source": "teacher_samples"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "distillation": {
+        "alpha": 1.0,
+        "covariance": "FP64 centered-logit second moment; no across-position centering",
+        "fit_data": "first effective training batch; frozen across all LRs and horizons",
+        "fit_positions": 61440,
+        "fit_sequences": 4096,
+        "hard_label_weight": 0.0,
+        "kl_weight": 1.0,
+        "mse_multiplier": 4.0,
+        "mse_schedule": "hold_50pct_linear_to_zero_80pct",
+        "name": "kl_whitened_mse_scheduled",
+        "native_sha256": "48c63b1b0d044a2e5a33c548430953910412c1873f9fe9cefc08958cae7e7284",
+        "projection": "FP32 outside autocast",
+        "rank": 511,
+        "source_sha256": "9b60990ce624aa0373a1fd9117fabb39442b2f0d3beea6c3f97fba197fe8961e",
+        "teacher_inference": "native PyTorch, BF16 autocast, FP32 softmax",
+        "temperature": 1.0,
+        "vocabulary": 4096
+      },
+      "distillation_training": {
+        "last_mse_multiplier": 0.0,
+        "last_optimizer_step": 4095,
+        "supervised_positions": 251658240,
+        "teacher_forward_calls": 16384,
+        "teacher_frozen": true,
+        "total_steps": 4096,
+        "whitening": {
+          "max_eigenvalue": 29467.39354323385,
+          "min_selected_eigenvalue": 0.7280472691043465,
+          "provenance": {
+            "alpha": 1.0,
+            "first_batch_sha256": "91dd41cda508dafb8ae5a305ba7f22d68920a148d02f9cbec37dc6c38838d008",
+            "fit_positions": 61440,
+            "fit_sequences": 4096,
+            "native_sha256": "48c63b1b0d044a2e5a33c548430953910412c1873f9fe9cefc08958cae7e7284",
+            "rank": 511,
+            "source_sha256": "9b60990ce624aa0373a1fd9117fabb39442b2f0d3beea6c3f97fba197fe8961e",
+            "target_sha256": {
+              "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+              "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+            },
+            "training_sha256": "978065b71a90b74392097d8c9a3e7cb2f4c66277ceb4e3ff5a7828cd8f68a2ae"
+          },
+          "sha256": "75c01fc8fad002c1f78d354a21a0d7319b01f079cf31dc0c31f47a072c2f590c",
+          "w_perp": 12.505477889198117,
+          "weight_max": 116.66944885253906,
+          "weight_min": 0.002882537664845586
+        }
+      },
+      "final_validation_nll": 3.9831876922398806,
+      "initialization": {
+        "audit_state_sha256": "5a5e1328ca1487b764f3c1578bb70a6460210ae51d0ebe2784dac616b16636b0",
+        "comparison": "exact",
+        "cpu_capability": "AVX512",
+        "model_seed": 42,
+        "proof": "/nlp/scr/kotha/infinite_compute_distillation/cache/true_target/adamw_seed42/initialization_proof.json",
+        "roundoff_check": null,
+        "same_host_reference_sha256": "8ee800c0d2f90771c3d398f609f8020f88e5fb533cca16bf3f8cba1043562b0a",
+        "state_sha256": "8ee800c0d2f90771c3d398f609f8020f88e5fb533cca16bf3f8cba1043562b0a",
+        "teacher_initialization_matches": true
+      },
+      "input_tokens": 268435456,
+      "lr": 0.003,
+      "model_seed": 42,
+      "name": "d8-t251658240-lr0.003-seed42",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "predicted_tokens": 251658240,
+      "student_initialization": "random",
+      "target_kind": "trained",
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.06024775409778016,
+          "se": 0.00015845345828528087,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 3.9796674992949193,
+          "se": 0.001856620683457828,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 3.9795114080418443,
+          "se": 0.0013738597133460375,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.919419744649531,
+          "se": 0.001823512795303071,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.919673463699837,
+          "se": 0.0026896290623691275,
+          "sequences": 65536
+        }
+      },
+      "training_data": {
+        "available_sequences": 67108864,
+        "order": "fixed contiguous prefix without repetition",
+        "predicted_tokens": 251658240,
+        "repeated_sequences": 0,
+        "sequence_presentations": 16777216,
+        "sha256": "978065b71a90b74392097d8c9a3e7cb2f4c66277ceb4e3ff5a7828cd8f68a2ae",
+        "source": "teacher_samples",
+        "split": "samples_train",
+        "unique_predicted_tokens": 251658240,
+        "unique_sequences": 16777216
+      },
+      "training_objective": "kl_whitened_mse_scheduled",
+      "training_source": "teacher_samples"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "distillation": {
+        "alpha": 1.0,
+        "covariance": "FP64 centered-logit second moment; no across-position centering",
+        "fit_data": "first effective training batch; frozen across all LRs and horizons",
+        "fit_positions": 61440,
+        "fit_sequences": 4096,
+        "hard_label_weight": 0.0,
+        "kl_weight": 1.0,
+        "mse_multiplier": 4.0,
+        "mse_schedule": "hold_50pct_linear_to_zero_80pct",
+        "name": "kl_whitened_mse_scheduled",
+        "native_sha256": "48c63b1b0d044a2e5a33c548430953910412c1873f9fe9cefc08958cae7e7284",
+        "projection": "FP32 outside autocast",
+        "rank": 511,
+        "source_sha256": "9b60990ce624aa0373a1fd9117fabb39442b2f0d3beea6c3f97fba197fe8961e",
+        "teacher_inference": "native PyTorch, BF16 autocast, FP32 softmax",
+        "temperature": 1.0,
+        "vocabulary": 4096
+      },
+      "distillation_training": {
+        "last_mse_multiplier": 0.0,
+        "last_optimizer_step": 4095,
+        "supervised_positions": 251658240,
+        "teacher_forward_calls": 16384,
+        "teacher_frozen": true,
+        "total_steps": 4096,
+        "whitening": {
+          "max_eigenvalue": 29467.39354323385,
+          "min_selected_eigenvalue": 0.7280472691043465,
+          "provenance": {
+            "alpha": 1.0,
+            "first_batch_sha256": "91dd41cda508dafb8ae5a305ba7f22d68920a148d02f9cbec37dc6c38838d008",
+            "fit_positions": 61440,
+            "fit_sequences": 4096,
+            "native_sha256": "48c63b1b0d044a2e5a33c548430953910412c1873f9fe9cefc08958cae7e7284",
+            "rank": 511,
+            "source_sha256": "9b60990ce624aa0373a1fd9117fabb39442b2f0d3beea6c3f97fba197fe8961e",
+            "target_sha256": {
+              "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+              "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+            },
+            "training_sha256": "978065b71a90b74392097d8c9a3e7cb2f4c66277ceb4e3ff5a7828cd8f68a2ae"
+          },
+          "sha256": "75c01fc8fad002c1f78d354a21a0d7319b01f079cf31dc0c31f47a072c2f590c",
+          "w_perp": 12.505477889198117,
+          "weight_max": 116.66944885253906,
+          "weight_min": 0.002882537664845586
+        }
+      },
+      "final_validation_nll": 3.9803597405552864,
+      "initialization": {
+        "audit_state_sha256": "5a5e1328ca1487b764f3c1578bb70a6460210ae51d0ebe2784dac616b16636b0",
+        "comparison": "exact",
+        "cpu_capability": "AVX512",
+        "model_seed": 42,
+        "proof": "/nlp/scr/kotha/infinite_compute_distillation/cache/true_target/adamw_seed42/initialization_proof.json",
+        "roundoff_check": null,
+        "same_host_reference_sha256": "8ee800c0d2f90771c3d398f609f8020f88e5fb533cca16bf3f8cba1043562b0a",
+        "state_sha256": "8ee800c0d2f90771c3d398f609f8020f88e5fb533cca16bf3f8cba1043562b0a",
+        "teacher_initialization_matches": true
+      },
+      "input_tokens": 268435456,
+      "lr": 0.006,
+      "model_seed": 42,
+      "name": "d8-t251658240-lr0.006-seed42",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "predicted_tokens": 251658240,
+      "student_initialization": "random",
+      "target_kind": "trained",
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.05763420693904564,
+          "se": 0.0001529858090648253,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 3.9770539522032777,
+          "se": 0.0018563562441245285,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 3.9767764002192507,
+          "se": 0.001373429739481173,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.919419744649531,
+          "se": 0.001823512795303071,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.919673463699837,
+          "se": 0.0026896290623691275,
+          "sequences": 65536
+        }
+      },
+      "training_data": {
+        "available_sequences": 67108864,
+        "order": "fixed contiguous prefix without repetition",
+        "predicted_tokens": 251658240,
+        "repeated_sequences": 0,
+        "sequence_presentations": 16777216,
+        "sha256": "978065b71a90b74392097d8c9a3e7cb2f4c66277ceb4e3ff5a7828cd8f68a2ae",
+        "source": "teacher_samples",
+        "split": "samples_train",
+        "unique_predicted_tokens": 251658240,
+        "unique_sequences": 16777216
+      },
+      "training_objective": "kl_whitened_mse_scheduled",
+      "training_source": "teacher_samples"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "distillation": {
+        "alpha": 1.0,
+        "covariance": "FP64 centered-logit second moment; no across-position centering",
+        "fit_data": "first effective training batch; frozen across all LRs and horizons",
+        "fit_positions": 61440,
+        "fit_sequences": 4096,
+        "hard_label_weight": 0.0,
+        "kl_weight": 1.0,
+        "mse_multiplier": 4.0,
+        "mse_schedule": "hold_50pct_linear_to_zero_80pct",
+        "name": "kl_whitened_mse_scheduled",
+        "native_sha256": "48c63b1b0d044a2e5a33c548430953910412c1873f9fe9cefc08958cae7e7284",
+        "projection": "FP32 outside autocast",
+        "rank": 511,
+        "source_sha256": "9b60990ce624aa0373a1fd9117fabb39442b2f0d3beea6c3f97fba197fe8961e",
+        "teacher_inference": "native PyTorch, BF16 autocast, FP32 softmax",
+        "temperature": 1.0,
+        "vocabulary": 4096
+      },
+      "distillation_training": {
+        "last_mse_multiplier": 0.0,
+        "last_optimizer_step": 4095,
+        "supervised_positions": 251658240,
+        "teacher_forward_calls": 16384,
+        "teacher_frozen": true,
+        "total_steps": 4096,
+        "whitening": {
+          "max_eigenvalue": 29467.39354323385,
+          "min_selected_eigenvalue": 0.7280472691043465,
+          "provenance": {
+            "alpha": 1.0,
+            "first_batch_sha256": "91dd41cda508dafb8ae5a305ba7f22d68920a148d02f9cbec37dc6c38838d008",
+            "fit_positions": 61440,
+            "fit_sequences": 4096,
+            "native_sha256": "48c63b1b0d044a2e5a33c548430953910412c1873f9fe9cefc08958cae7e7284",
+            "rank": 511,
+            "source_sha256": "9b60990ce624aa0373a1fd9117fabb39442b2f0d3beea6c3f97fba197fe8961e",
+            "target_sha256": {
+              "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+              "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+            },
+            "training_sha256": "978065b71a90b74392097d8c9a3e7cb2f4c66277ceb4e3ff5a7828cd8f68a2ae"
+          },
+          "sha256": "75c01fc8fad002c1f78d354a21a0d7319b01f079cf31dc0c31f47a072c2f590c",
+          "w_perp": 12.505477889198117,
+          "weight_max": 116.66944885253906,
+          "weight_min": 0.002882537664845586
+        }
+      },
+      "final_validation_nll": 3.98708201572299,
+      "initialization": {
+        "audit_state_sha256": "5a5e1328ca1487b764f3c1578bb70a6460210ae51d0ebe2784dac616b16636b0",
+        "comparison": "exact",
+        "cpu_capability": "AVX512",
+        "model_seed": 42,
+        "proof": "/nlp/scr/kotha/infinite_compute_distillation/cache/true_target/adamw_seed42/initialization_proof.json",
+        "roundoff_check": null,
+        "same_host_reference_sha256": "8ee800c0d2f90771c3d398f609f8020f88e5fb533cca16bf3f8cba1043562b0a",
+        "state_sha256": "8ee800c0d2f90771c3d398f609f8020f88e5fb533cca16bf3f8cba1043562b0a",
+        "teacher_initialization_matches": true
+      },
+      "input_tokens": 268435456,
+      "lr": 0.01,
+      "model_seed": 42,
+      "name": "d8-t251658240-lr0.01-seed42",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "predicted_tokens": 251658240,
+      "student_initialization": "random",
+      "target_kind": "trained",
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.06412084034971421,
+          "se": 0.0001660626871172852,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 3.983540585517403,
+          "se": 0.0018584433243150284,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 3.9832990741833783,
+          "se": 0.0013750835370820787,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.919419744649531,
+          "se": 0.001823512795303071,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.919673463699837,
+          "se": 0.0026896290623691275,
+          "sequences": 65536
+        }
+      },
+      "training_data": {
+        "available_sequences": 67108864,
+        "order": "fixed contiguous prefix without repetition",
+        "predicted_tokens": 251658240,
+        "repeated_sequences": 0,
+        "sequence_presentations": 16777216,
+        "sha256": "978065b71a90b74392097d8c9a3e7cb2f4c66277ceb4e3ff5a7828cd8f68a2ae",
+        "source": "teacher_samples",
+        "split": "samples_train",
+        "unique_predicted_tokens": 251658240,
+        "unique_sequences": 16777216
+      },
+      "training_objective": "kl_whitened_mse_scheduled",
+      "training_source": "teacher_samples"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "distillation": {
+        "alpha": 1.0,
+        "covariance": "FP64 centered-logit second moment; no across-position centering",
+        "fit_data": "first effective training batch; frozen across all LRs and horizons",
+        "fit_positions": 61440,
+        "fit_sequences": 4096,
+        "hard_label_weight": 0.0,
+        "kl_weight": 1.0,
+        "mse_multiplier": 4.0,
+        "mse_schedule": "hold_50pct_linear_to_zero_80pct",
+        "name": "kl_whitened_mse_scheduled",
+        "native_sha256": "48c63b1b0d044a2e5a33c548430953910412c1873f9fe9cefc08958cae7e7284",
+        "projection": "FP32 outside autocast",
+        "rank": 511,
+        "source_sha256": "9b60990ce624aa0373a1fd9117fabb39442b2f0d3beea6c3f97fba197fe8961e",
+        "teacher_inference": "native PyTorch, BF16 autocast, FP32 softmax",
+        "temperature": 1.0,
+        "vocabulary": 4096
+      },
+      "distillation_training": {
+        "last_mse_multiplier": 0.0,
+        "last_optimizer_step": 1023,
+        "supervised_positions": 62914560,
+        "teacher_forward_calls": 4096,
+        "teacher_frozen": true,
+        "total_steps": 1024,
+        "whitening": {
+          "max_eigenvalue": 29467.39354323385,
+          "min_selected_eigenvalue": 0.7280472691043465,
+          "provenance": {
+            "alpha": 1.0,
+            "first_batch_sha256": "91dd41cda508dafb8ae5a305ba7f22d68920a148d02f9cbec37dc6c38838d008",
+            "fit_positions": 61440,
+            "fit_sequences": 4096,
+            "native_sha256": "48c63b1b0d044a2e5a33c548430953910412c1873f9fe9cefc08958cae7e7284",
+            "rank": 511,
+            "source_sha256": "9b60990ce624aa0373a1fd9117fabb39442b2f0d3beea6c3f97fba197fe8961e",
+            "target_sha256": {
+              "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+              "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+            },
+            "training_sha256": "978065b71a90b74392097d8c9a3e7cb2f4c66277ceb4e3ff5a7828cd8f68a2ae"
+          },
+          "sha256": "75c01fc8fad002c1f78d354a21a0d7319b01f079cf31dc0c31f47a072c2f590c",
+          "w_perp": 12.505477889198117,
+          "weight_max": 116.66944885253906,
+          "weight_min": 0.002882537664845586
+        }
+      },
+      "final_validation_nll": 4.592549681663513,
+      "initialization": {
+        "audit_state_sha256": "5a5e1328ca1487b764f3c1578bb70a6460210ae51d0ebe2784dac616b16636b0",
+        "comparison": "exact",
+        "cpu_capability": "AVX2",
+        "model_seed": 42,
+        "proof": "/nlp/scr/kotha/infinite_compute_distillation/cache/true_target/adamw_seed42/initialization_proof.json",
+        "roundoff_check": null,
+        "same_host_reference_sha256": "eea7f35cc97a35b52b10dd9a95ea116981e7d09164a50cbcc0b85a3b8204b71d",
+        "state_sha256": "eea7f35cc97a35b52b10dd9a95ea116981e7d09164a50cbcc0b85a3b8204b71d",
+        "teacher_initialization_matches": true
+      },
+      "input_tokens": 67108864,
+      "lr": 0.0003,
+      "model_seed": 42,
+      "name": "d8-t62914560-lr0.0003-seed42",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "predicted_tokens": 62914560,
+      "student_initialization": "random",
+      "target_kind": "trained",
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.6709040633629684,
+          "se": 0.0010165867231178116,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.590363889203218,
+          "se": 0.0019700518249066968,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.589174507417283,
+          "se": 0.0013844645415846655,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      },
+      "training_data": {
+        "available_sequences": 67108864,
+        "order": "fixed contiguous prefix without repetition",
+        "predicted_tokens": 62914560,
+        "repeated_sequences": 0,
+        "sequence_presentations": 4194304,
+        "sha256": "978065b71a90b74392097d8c9a3e7cb2f4c66277ceb4e3ff5a7828cd8f68a2ae",
+        "source": "teacher_samples",
+        "split": "samples_train",
+        "unique_predicted_tokens": 62914560,
+        "unique_sequences": 4194304
+      },
+      "training_objective": "kl_whitened_mse_scheduled",
+      "training_source": "teacher_samples"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "distillation": {
+        "alpha": 1.0,
+        "covariance": "FP64 centered-logit second moment; no across-position centering",
+        "fit_data": "first effective training batch; frozen across all LRs and horizons",
+        "fit_positions": 61440,
+        "fit_sequences": 4096,
+        "hard_label_weight": 0.0,
+        "kl_weight": 1.0,
+        "mse_multiplier": 4.0,
+        "mse_schedule": "hold_50pct_linear_to_zero_80pct",
+        "name": "kl_whitened_mse_scheduled",
+        "native_sha256": "48c63b1b0d044a2e5a33c548430953910412c1873f9fe9cefc08958cae7e7284",
+        "projection": "FP32 outside autocast",
+        "rank": 511,
+        "source_sha256": "9b60990ce624aa0373a1fd9117fabb39442b2f0d3beea6c3f97fba197fe8961e",
+        "teacher_inference": "native PyTorch, BF16 autocast, FP32 softmax",
+        "temperature": 1.0,
+        "vocabulary": 4096
+      },
+      "distillation_training": {
+        "last_mse_multiplier": 0.0,
+        "last_optimizer_step": 1023,
+        "supervised_positions": 62914560,
+        "teacher_forward_calls": 4096,
+        "teacher_frozen": true,
+        "total_steps": 1024,
+        "whitening": {
+          "max_eigenvalue": 29467.39354323385,
+          "min_selected_eigenvalue": 0.7280472691043465,
+          "provenance": {
+            "alpha": 1.0,
+            "first_batch_sha256": "91dd41cda508dafb8ae5a305ba7f22d68920a148d02f9cbec37dc6c38838d008",
+            "fit_positions": 61440,
+            "fit_sequences": 4096,
+            "native_sha256": "48c63b1b0d044a2e5a33c548430953910412c1873f9fe9cefc08958cae7e7284",
+            "rank": 511,
+            "source_sha256": "9b60990ce624aa0373a1fd9117fabb39442b2f0d3beea6c3f97fba197fe8961e",
+            "target_sha256": {
+              "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+              "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+            },
+            "training_sha256": "978065b71a90b74392097d8c9a3e7cb2f4c66277ceb4e3ff5a7828cd8f68a2ae"
+          },
+          "sha256": "75c01fc8fad002c1f78d354a21a0d7319b01f079cf31dc0c31f47a072c2f590c",
+          "w_perp": 12.505477889198117,
+          "weight_max": 116.66944885253906,
+          "weight_min": 0.002882537664845586
+        }
+      },
+      "final_validation_nll": 4.153073560446501,
+      "initialization": {
+        "audit_state_sha256": "5a5e1328ca1487b764f3c1578bb70a6460210ae51d0ebe2784dac616b16636b0",
+        "comparison": "exact",
+        "cpu_capability": "AVX512",
+        "model_seed": 42,
+        "proof": "/nlp/scr/kotha/infinite_compute_distillation/cache/true_target/adamw_seed42/initialization_proof.json",
+        "roundoff_check": null,
+        "same_host_reference_sha256": "8ee800c0d2f90771c3d398f609f8020f88e5fb533cca16bf3f8cba1043562b0a",
+        "state_sha256": "8ee800c0d2f90771c3d398f609f8020f88e5fb533cca16bf3f8cba1043562b0a",
+        "teacher_initialization_matches": true
+      },
+      "input_tokens": 67108864,
+      "lr": 0.001,
+      "model_seed": 42,
+      "name": "d8-t62914560-lr0.001-seed42",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "predicted_tokens": 62914560,
+      "student_initialization": "random",
+      "target_kind": "trained",
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.2304274253623646,
+          "se": 0.0005023274233645296,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.149847169836903,
+          "se": 0.0018848653984985474,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.149499539760654,
+          "se": 0.0013735209531710178,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.919419744649531,
+          "se": 0.001823512795303071,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.919673463699837,
+          "se": 0.0026896290623691275,
+          "sequences": 65536
+        }
+      },
+      "training_data": {
+        "available_sequences": 67108864,
+        "order": "fixed contiguous prefix without repetition",
+        "predicted_tokens": 62914560,
+        "repeated_sequences": 0,
+        "sequence_presentations": 4194304,
+        "sha256": "978065b71a90b74392097d8c9a3e7cb2f4c66277ceb4e3ff5a7828cd8f68a2ae",
+        "source": "teacher_samples",
+        "split": "samples_train",
+        "unique_predicted_tokens": 62914560,
+        "unique_sequences": 4194304
+      },
+      "training_objective": "kl_whitened_mse_scheduled",
+      "training_source": "teacher_samples"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "distillation": {
+        "alpha": 1.0,
+        "covariance": "FP64 centered-logit second moment; no across-position centering",
+        "fit_data": "first effective training batch; frozen across all LRs and horizons",
+        "fit_positions": 61440,
+        "fit_sequences": 4096,
+        "hard_label_weight": 0.0,
+        "kl_weight": 1.0,
+        "mse_multiplier": 4.0,
+        "mse_schedule": "hold_50pct_linear_to_zero_80pct",
+        "name": "kl_whitened_mse_scheduled",
+        "native_sha256": "48c63b1b0d044a2e5a33c548430953910412c1873f9fe9cefc08958cae7e7284",
+        "projection": "FP32 outside autocast",
+        "rank": 511,
+        "source_sha256": "9b60990ce624aa0373a1fd9117fabb39442b2f0d3beea6c3f97fba197fe8961e",
+        "teacher_inference": "native PyTorch, BF16 autocast, FP32 softmax",
+        "temperature": 1.0,
+        "vocabulary": 4096
+      },
+      "distillation_training": {
+        "last_mse_multiplier": 0.0,
+        "last_optimizer_step": 1023,
+        "supervised_positions": 62914560,
+        "teacher_forward_calls": 4096,
+        "teacher_frozen": true,
+        "total_steps": 1024,
+        "whitening": {
+          "max_eigenvalue": 29467.39354323385,
+          "min_selected_eigenvalue": 0.7280472691043465,
+          "provenance": {
+            "alpha": 1.0,
+            "first_batch_sha256": "91dd41cda508dafb8ae5a305ba7f22d68920a148d02f9cbec37dc6c38838d008",
+            "fit_positions": 61440,
+            "fit_sequences": 4096,
+            "native_sha256": "48c63b1b0d044a2e5a33c548430953910412c1873f9fe9cefc08958cae7e7284",
+            "rank": 511,
+            "source_sha256": "9b60990ce624aa0373a1fd9117fabb39442b2f0d3beea6c3f97fba197fe8961e",
+            "target_sha256": {
+              "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+              "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+            },
+            "training_sha256": "978065b71a90b74392097d8c9a3e7cb2f4c66277ceb4e3ff5a7828cd8f68a2ae"
+          },
+          "sha256": "75c01fc8fad002c1f78d354a21a0d7319b01f079cf31dc0c31f47a072c2f590c",
+          "w_perp": 12.505477889198117,
+          "weight_max": 116.66944885253906,
+          "weight_min": 0.002882537664845586
+        }
+      },
+      "final_validation_nll": 4.044008377939463,
+      "initialization": {
+        "audit_state_sha256": "5a5e1328ca1487b764f3c1578bb70a6460210ae51d0ebe2784dac616b16636b0",
+        "comparison": "exact",
+        "cpu_capability": "AVX512",
+        "model_seed": 42,
+        "proof": "/nlp/scr/kotha/infinite_compute_distillation/cache/true_target/adamw_seed42/initialization_proof.json",
+        "roundoff_check": null,
+        "same_host_reference_sha256": "8ee800c0d2f90771c3d398f609f8020f88e5fb533cca16bf3f8cba1043562b0a",
+        "state_sha256": "8ee800c0d2f90771c3d398f609f8020f88e5fb533cca16bf3f8cba1043562b0a",
+        "teacher_initialization_matches": true
+      },
+      "input_tokens": 67108864,
+      "lr": 0.003,
+      "model_seed": 42,
+      "name": "d8-t62914560-lr0.003-seed42",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "predicted_tokens": 62914560,
+      "student_initialization": "random",
+      "target_kind": "trained",
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.12174718337646695,
+          "se": 0.0003151478736036832,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.041166928716848,
+          "se": 0.0018669087852306243,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.040604602030726,
+          "se": 0.0013767199156099876,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.919419744649531,
+          "se": 0.001823512795303071,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.919673463699837,
+          "se": 0.0026896290623691275,
+          "sequences": 65536
+        }
+      },
+      "training_data": {
+        "available_sequences": 67108864,
+        "order": "fixed contiguous prefix without repetition",
+        "predicted_tokens": 62914560,
+        "repeated_sequences": 0,
+        "sequence_presentations": 4194304,
+        "sha256": "978065b71a90b74392097d8c9a3e7cb2f4c66277ceb4e3ff5a7828cd8f68a2ae",
+        "source": "teacher_samples",
+        "split": "samples_train",
+        "unique_predicted_tokens": 62914560,
+        "unique_sequences": 4194304
+      },
+      "training_objective": "kl_whitened_mse_scheduled",
+      "training_source": "teacher_samples"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "distillation": {
+        "alpha": 1.0,
+        "covariance": "FP64 centered-logit second moment; no across-position centering",
+        "fit_data": "first effective training batch; frozen across all LRs and horizons",
+        "fit_positions": 61440,
+        "fit_sequences": 4096,
+        "hard_label_weight": 0.0,
+        "kl_weight": 1.0,
+        "mse_multiplier": 4.0,
+        "mse_schedule": "hold_50pct_linear_to_zero_80pct",
+        "name": "kl_whitened_mse_scheduled",
+        "native_sha256": "48c63b1b0d044a2e5a33c548430953910412c1873f9fe9cefc08958cae7e7284",
+        "projection": "FP32 outside autocast",
+        "rank": 511,
+        "source_sha256": "9b60990ce624aa0373a1fd9117fabb39442b2f0d3beea6c3f97fba197fe8961e",
+        "teacher_inference": "native PyTorch, BF16 autocast, FP32 softmax",
+        "temperature": 1.0,
+        "vocabulary": 4096
+      },
+      "distillation_training": {
+        "last_mse_multiplier": 0.0,
+        "last_optimizer_step": 1023,
+        "supervised_positions": 62914560,
+        "teacher_forward_calls": 4096,
+        "teacher_frozen": true,
+        "total_steps": 1024,
+        "whitening": {
+          "max_eigenvalue": 29467.39354323385,
+          "min_selected_eigenvalue": 0.7280472691043465,
+          "provenance": {
+            "alpha": 1.0,
+            "first_batch_sha256": "91dd41cda508dafb8ae5a305ba7f22d68920a148d02f9cbec37dc6c38838d008",
+            "fit_positions": 61440,
+            "fit_sequences": 4096,
+            "native_sha256": "48c63b1b0d044a2e5a33c548430953910412c1873f9fe9cefc08958cae7e7284",
+            "rank": 511,
+            "source_sha256": "9b60990ce624aa0373a1fd9117fabb39442b2f0d3beea6c3f97fba197fe8961e",
+            "target_sha256": {
+              "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+              "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+            },
+            "training_sha256": "978065b71a90b74392097d8c9a3e7cb2f4c66277ceb4e3ff5a7828cd8f68a2ae"
+          },
+          "sha256": "75c01fc8fad002c1f78d354a21a0d7319b01f079cf31dc0c31f47a072c2f590c",
+          "w_perp": 12.505477889198117,
+          "weight_max": 116.66944885253906,
+          "weight_min": 0.002882537664845586
+        }
+      },
+      "final_validation_nll": 4.095198184251785,
+      "initialization": {
+        "audit_state_sha256": "5a5e1328ca1487b764f3c1578bb70a6460210ae51d0ebe2784dac616b16636b0",
+        "comparison": "exact",
+        "cpu_capability": "AVX512",
+        "model_seed": 42,
+        "proof": "/nlp/scr/kotha/infinite_compute_distillation/cache/true_target/adamw_seed42/initialization_proof.json",
+        "roundoff_check": null,
+        "same_host_reference_sha256": "8ee800c0d2f90771c3d398f609f8020f88e5fb533cca16bf3f8cba1043562b0a",
+        "state_sha256": "8ee800c0d2f90771c3d398f609f8020f88e5fb533cca16bf3f8cba1043562b0a",
+        "teacher_initialization_matches": true
+      },
+      "input_tokens": 67108864,
+      "lr": 0.006,
+      "model_seed": 42,
+      "name": "d8-t62914560-lr0.006-seed42",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "predicted_tokens": 62914560,
+      "student_initialization": "random",
+      "target_kind": "trained",
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.17332033907790034,
+          "se": 0.00043239037167900924,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.092780166070952,
+          "se": 0.0018796639945686644,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.092150545131517,
+          "se": 0.0013822767562439561,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      },
+      "training_data": {
+        "available_sequences": 67108864,
+        "order": "fixed contiguous prefix without repetition",
+        "predicted_tokens": 62914560,
+        "repeated_sequences": 0,
+        "sequence_presentations": 4194304,
+        "sha256": "978065b71a90b74392097d8c9a3e7cb2f4c66277ceb4e3ff5a7828cd8f68a2ae",
+        "source": "teacher_samples",
+        "split": "samples_train",
+        "unique_predicted_tokens": 62914560,
+        "unique_sequences": 4194304
+      },
+      "training_objective": "kl_whitened_mse_scheduled",
+      "training_source": "teacher_samples"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "distillation": {
+        "alpha": 1.0,
+        "covariance": "FP64 centered-logit second moment; no across-position centering",
+        "fit_data": "first effective training batch; frozen across all LRs and horizons",
+        "fit_positions": 61440,
+        "fit_sequences": 4096,
+        "hard_label_weight": 0.0,
+        "kl_weight": 1.0,
+        "mse_multiplier": 4.0,
+        "mse_schedule": "hold_50pct_linear_to_zero_80pct",
+        "name": "kl_whitened_mse_scheduled",
+        "native_sha256": "48c63b1b0d044a2e5a33c548430953910412c1873f9fe9cefc08958cae7e7284",
+        "projection": "FP32 outside autocast",
+        "rank": 511,
+        "source_sha256": "9b60990ce624aa0373a1fd9117fabb39442b2f0d3beea6c3f97fba197fe8961e",
+        "teacher_inference": "native PyTorch, BF16 autocast, FP32 softmax",
+        "temperature": 1.0,
+        "vocabulary": 4096
+      },
+      "distillation_training": {
+        "last_mse_multiplier": 0.0,
+        "last_optimizer_step": 1023,
+        "supervised_positions": 62914560,
+        "teacher_forward_calls": 4096,
+        "teacher_frozen": true,
+        "total_steps": 1024,
+        "whitening": {
+          "max_eigenvalue": 29467.39354323385,
+          "min_selected_eigenvalue": 0.7280472691043465,
+          "provenance": {
+            "alpha": 1.0,
+            "first_batch_sha256": "91dd41cda508dafb8ae5a305ba7f22d68920a148d02f9cbec37dc6c38838d008",
+            "fit_positions": 61440,
+            "fit_sequences": 4096,
+            "native_sha256": "48c63b1b0d044a2e5a33c548430953910412c1873f9fe9cefc08958cae7e7284",
+            "rank": 511,
+            "source_sha256": "9b60990ce624aa0373a1fd9117fabb39442b2f0d3beea6c3f97fba197fe8961e",
+            "target_sha256": {
+              "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+              "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+            },
+            "training_sha256": "978065b71a90b74392097d8c9a3e7cb2f4c66277ceb4e3ff5a7828cd8f68a2ae"
+          },
+          "sha256": "75c01fc8fad002c1f78d354a21a0d7319b01f079cf31dc0c31f47a072c2f590c",
+          "w_perp": 12.505477889198117,
+          "weight_max": 116.66944885253906,
+          "weight_min": 0.002882537664845586
+        }
+      },
+      "final_validation_nll": 4.260334670543671,
+      "initialization": {
+        "audit_state_sha256": "5a5e1328ca1487b764f3c1578bb70a6460210ae51d0ebe2784dac616b16636b0",
+        "comparison": "exact",
+        "cpu_capability": "AVX2",
+        "model_seed": 42,
+        "proof": "/nlp/scr/kotha/infinite_compute_distillation/cache/true_target/adamw_seed42/initialization_proof.json",
+        "roundoff_check": null,
+        "same_host_reference_sha256": "eea7f35cc97a35b52b10dd9a95ea116981e7d09164a50cbcc0b85a3b8204b71d",
+        "state_sha256": "eea7f35cc97a35b52b10dd9a95ea116981e7d09164a50cbcc0b85a3b8204b71d",
+        "teacher_initialization_matches": true
+      },
+      "input_tokens": 67108864,
+      "lr": 0.01,
+      "model_seed": 42,
+      "name": "d8-t62914560-lr0.01-seed42",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "predicted_tokens": 62914560,
+      "student_initialization": "random",
+      "target_kind": "trained",
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "1337eaec061a873932eaa6de968aa113f221334dd6c3de56d6f09006f06387fe"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.3385245390141307,
+          "se": 0.0007140860148657145,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 4.257984366336132,
+          "se": 0.0018897978689449025,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 4.257053095446736,
+          "se": 0.001381467895815889,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 3.9194598271387804,
+          "se": 0.0018234869365413406,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 3.9196055739794247,
+          "se": 0.002689524820945883,
+          "sequences": 65536
+        }
+      },
+      "training_data": {
+        "available_sequences": 67108864,
+        "order": "fixed contiguous prefix without repetition",
+        "predicted_tokens": 62914560,
+        "repeated_sequences": 0,
+        "sequence_presentations": 4194304,
+        "sha256": "978065b71a90b74392097d8c9a3e7cb2f4c66277ceb4e3ff5a7828cd8f68a2ae",
+        "source": "teacher_samples",
+        "split": "samples_train",
+        "unique_predicted_tokens": 62914560,
+        "unique_sequences": 4194304
+      },
+      "training_objective": "kl_whitened_mse_scheduled",
+      "training_source": "teacher_samples"
+    }
+  ],
+  "source_variant": "adamw_wmse_scheduled_seed42"
+}
