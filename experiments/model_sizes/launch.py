@@ -13,16 +13,47 @@ from experiments.true_target.spec import (
     STUDENT_SEED, frozen_manifest, write_json,
 )
 from experiments.true_target.launch import ENV, GPUS, CPUS, MEM
-from experiments.true_target.launch_whitened_mse import gpu_options
+from experiments.true_target.launch_whitened_mse import gpu_options as inherited_gpu_options
 from experiments.model_sizes.spec import (
     MODELS, OUTPUT, architecture_for, finished, method_for, parameter_count, result_row,
 )
-from slurm_launch import launch_job, launch_job_array, queue_info, QUEUE_PARTITIONS
+from slurm_launch import launch_job, launch_job_array, queue_info, QUEUE_PARTITIONS, update_array_policy
 
 QUEUE = 'jag_sc_loprio'
 MAX_CONCURRENT = None
 GPU_ENV = dict(ENV, ICD_SLURM_PARTITIONS=QUEUE_PARTITIONS[QUEUE])
 TIME_LIMIT = '72:00:00'
+
+
+def gpu_options():
+    nodes = set(filter(None, inherited_gpu_options().get('exclude', '').split(',')))
+    path = OUTPUT / 'node_exclusions.json'
+    if path.exists():
+        nodes.update(json.loads(path.read_text())['nodes'])
+    return dict(exclude=','.join(sorted(nodes))) if nodes else {}
+
+
+def prepare_resources():
+    """Keep the unchanged 1024-sequence microbatch on suitable GPU memory.
+
+    Stanford advertises per-GPU memory as node features (11G, 24G, ...).
+    Other clusters should configure equivalent resource exclusions themselves.
+    Blackwell is incompatible with this repository's pinned PyTorch 2.6 build.
+    """
+    import re
+    raw = subprocess.check_output(['sinfo', '-N', '-p', queue_info(QUEUE)[1],
+                                   '-h', '-o', '%N|%f'], text=True)
+    nodes, evidence = set(), {}
+    for line in raw.splitlines():
+        node, features = line.split('|', 1)
+        memory = [int(v[:-1]) for v in features.split(',') if re.fullmatch(r'\d+G', v)]
+        if (memory and min(memory) < 24) or 'blackwell' in features.split(','):
+            nodes.add(node)
+            evidence[node] = features
+    write_json(OUTPUT / 'node_exclusions.json', dict(nodes=sorted(nodes),
+        node_features=evidence, minimum_gpu_memory_gb=24,
+        reason='d12 exceeded 12GB at the baseline microbatch; pinned torch lacks Blackwell kernels'))
+    return gpu_options()
 
 
 @contextmanager
@@ -226,6 +257,7 @@ def pipeline(submit=False):
         return json.loads((OUTPUT / 'pipeline.json').read_text())
     if teacher.get('target_kind', 'trained') != 'trained':
         raise ValueError('This sweep uses the original trained d8 target, not the random-target control')
+    prepare_resources()
     data_hashes = {}
     for split in ('train', 'tune', 'test'):
         folder = DATA / f'samples_{split}'

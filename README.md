@@ -245,7 +245,11 @@ uv run --frozen python -m scripts.plot_model_sizes --allow-partial
 ```
 
 The Slurm sweep is uncapped on `jag-standard,sc-loprio`, with longest estimated work
-first and 72-hour cell limits. An eight-update check of every new architecture,
+first and 72-hour cell limits. Use GPUs with at least **24GB** to retain the original
+1024-sequence microbatches for the largest models. On Stanford, the launcher records
+node-feature exclusions for smaller-memory GPUs and Blackwell devices unsupported
+by the pinned PyTorch build; other clusters should configure equivalent exclusions.
+An eight-update check of every new architecture,
 including native/HF forward parity, gates all training. CPU jobs track progress,
 retry incomplete cells, expand LRs, and refresh partial plots. Results and parameter
 counts are saved under `results/adamw_d*_seed123.json`; each size has a combined

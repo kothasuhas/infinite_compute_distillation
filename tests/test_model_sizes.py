@@ -58,6 +58,24 @@ class ModelSizeSpecTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             architecture_for(self.teacher, 'd13')
 
+    @unittest.skipUnless(importlib.util.find_spec('torch') and importlib.util.find_spec('datasets'),
+                         'Optional training dependencies required')
+    def test_gpu_policy_preserves_baseline_microbatch_on_suitable_hardware(self):
+        import settings
+        import experiments.model_sizes.launch as launcher
+        settings.WORKDIR.mkdir(parents=True, exist_ok=True)
+        inventory = ('small|12G,volta\nlarge|24G,ampere\nnew|96G,blackwell\n'
+                     'mixed|ampere\nlarge|24G,ampere\n')
+        with tempfile.TemporaryDirectory(dir=settings.WORKDIR) as directory, \
+                patch.object(launcher, 'OUTPUT', Path(directory)), \
+                patch.object(launcher, 'inherited_gpu_options', return_value={}), \
+                patch.object(launcher, 'queue_info', return_value=('test', 'gpu')), \
+                patch.object(launcher.subprocess, 'check_output', return_value=inventory):
+            policy = launcher.prepare_resources()
+            self.assertEqual(set(policy['exclude'].split(',')), {'small', 'new'})
+            saved = json.loads((Path(directory)/'node_exclusions.json').read_text())
+            self.assertEqual(saved['minimum_gpu_memory_gb'], 24)
+
     @unittest.skipUnless(importlib.util.find_spec('torch') and importlib.util.find_spec('safetensors'),
                          'Optional training dependencies required')
     def test_parameter_counts_match_real_native_architectures(self):
