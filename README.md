@@ -212,6 +212,47 @@ the MSE sweep's recorded failed-node exclusions. A GPU check gates the 25 initia
 cells; CPU jobs monitor progress, retry incomplete cells, expand boundary optima,
 and export results plus `plots/adamw_wce_seed42/scaling.png` automatically.
 
+## Student model size scaling
+
+The sample-training AdamW baseline also supports **d6, d7, d9, d10, d11, and d12**,
+with the existing d8 results as the reference. The teacher remains the exact original
+trained **d8** checkpoint; all sizes use the same teacher-sampled train/tune/test arrays.
+There are no teacher-logit training targets. The original architecture recipe scales
+depth and width together: depth `d`, width `64*d`, MLP width `224*d`, `d` attention/KV
+heads, head dimension 64, untied embeddings, and no QK normalization. Token IDs, RoPE,
+context 16, and every other architecture choice come from the pinned teacher config.
+
+Each new size uses student seed 123, default AdamW, batch 4096 in four microbatches,
+the original five token horizons (62.9M through 1.007B), and peak LRs
+`0.0003, 0.001, 0.003, 0.006, 0.01`. This gives 150 initial cells. Boundary LR optima
+expand at most twice using the original procedure. Tune NLL selects the LR; plots
+show the same conditional KL to the frozen d8 teacher on independent test prefixes.
+
+```bash
+# Fetch the existing teacher and samples as above, then preview the full grid.
+# Add --submit to queue the GPU gate, dependent sweep, monitor, and finalizer.
+uv run --frozen --extra train python -m experiments.model_sizes.launch
+
+# One GPU cell, with exactly the baseline recipe except model size.
+uv run --frozen --extra train python -m scripts.train_one \
+  --method adamw_d12_seed123 --tokens 62914560 --lr 0.003
+
+# Export available cells and update figures on CPU, without resubmitting jobs.
+uv run --frozen --extra train python -m experiments.model_sizes.launch --analyze
+
+# Recreate the saved per-size LR/KL figures and combined KL plot without GPUs.
+uv run --frozen python -m scripts.plot_model_sizes --allow-partial
+```
+
+The Slurm sweep is uncapped on `jag-standard,sc-loprio`, with longest estimated work
+first and 72-hour cell limits. An eight-update check of every new architecture,
+including native/HF forward parity, gates all training. CPU jobs track progress,
+retry incomplete cells, expand LRs, and refresh partial plots. Results and parameter
+counts are saved under `results/adamw_d*_seed123.json`; each size has a combined
+LR/KL figure under `plots/adamw_d*_seed123/scaling.png`, and the comparison is
+`plots/model_sizes/comparison.png`. Checkpoints, pipeline receipts, and logs stay
+under the configured scratch work directory. Existing d8 runs are reused.
+
 ## Download evaluated student models
 
 The [public model repository](https://huggingface.co/kothasuhas/infinite_compute_distillation) contains the teacher at its root and every fully evaluated finite student checkpoint available at the publication snapshot. Students are organized under `students/<method>/<run>/`, including all measured LRs and horizons. Each includes its original weights/config, matching tokenizer, and measured evaluation metadata.

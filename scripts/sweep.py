@@ -50,6 +50,9 @@ def main():
     args = parser.parse_args()
     if args.method == 'adamw_seed123':
         baseline(args.submit)
+    elif METHODS[args.method].get('student_model'):
+        parser.error('For the six-size sweep use: python -m experiments.model_sizes.launch [--submit]. '
+                     'Individual model-size methods are supported by scripts.train_one.')
     elif args.method in WHITENED_OBJECTIVES.values():
         from experiments.true_target.launch_whitened_mse import pipeline
         pipeline(args.submit)

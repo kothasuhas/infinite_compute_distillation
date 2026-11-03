@@ -8,7 +8,8 @@ from experiments.true_target.spec import RESULTS, ROOT, experiment_variant, expe
 FIELDS = ['name', 'lr', 'model_seed', 'optimizer', 'training_objective', 'student_initialization',
           'batch_size', 'num_micro_batches', 'input_tokens', 'predicted_tokens', 'final_validation_nll',
           'complete', 'divergent', 'test', 'target_sha256', 'distillation', 'training_source', 'training_data',
-          'target_kind', 'distillation_training', 'initialization']
+          'target_kind', 'distillation_training', 'initialization', 'student_model',
+          'student_architecture', 'student_parameter_count']
 
 
 def export(method, output_dir=None):
@@ -19,7 +20,8 @@ def export(method, output_dir=None):
     args = METHODS[method]
     variant = experiment_variant(**args)
     folder = RESULTS / variant
-    rows = [json.loads(path.read_text()) for path in sorted(folder.glob('d8-t*-lr*-seed*.json'))]
+    model = args.get('student_model', 'd8')
+    rows = [json.loads(path.read_text()) for path in sorted(folder.glob(f'{model}-t*-lr*-seed*.json'))]
     rows = [{k: row[k] for k in FIELDS if k in row} for row in rows
             if row.get('complete') and ('test' in row or row.get('divergent'))]
     if not rows:

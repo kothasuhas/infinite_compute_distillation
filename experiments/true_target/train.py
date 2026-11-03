@@ -24,9 +24,9 @@ def nll(model, rows):
 
 def train_model(kind, tokens=None, lr=TARGET_LR, debug=False, optimizer_name="adamw", batch_size=BATCH,
                 student_seed=STUDENT_SEED, objective="sample_nll", initialization="random",
-                training_source="teacher_samples"):
+                training_source="teacher_samples", student_model='d8'):
     is_target = kind == "target"
-    variant = experiment_variant(optimizer_name, batch_size, student_seed, objective, initialization, training_source)
+    variant = experiment_variant(optimizer_name, batch_size, student_seed, objective, initialization, training_source, student_model)
     if is_target and variant:
         raise ValueError("The true target is fixed; optimizer variants apply only to students")
     output = RESULTS / variant if variant else RESULTS
@@ -68,6 +68,10 @@ def train_model(kind, tokens=None, lr=TARGET_LR, debug=False, optimizer_name="ad
         write_json(ROOT / "experiments" / TOPIC / "TARGET.json", manifest)
         return manifest
     target = None if is_target else frozen_manifest()
+    architecture = None if is_target else target['architecture']
+    if student_model != 'd8':
+        from experiments.model_sizes.spec import architecture_for
+        architecture = architecture_for(target['architecture'], student_model)
     target_kind = 'trained' if target is None else target.get('target_kind', 'trained')
     if not is_target:
         if tokens not in HORIZONS and not debug:
@@ -84,13 +88,17 @@ def train_model(kind, tokens=None, lr=TARGET_LR, debug=False, optimizer_name="ad
         dataset, input_provenance = student_training_data(count, training_source, target)
     validation = TokenRows(DATA / ("dclm_validation" if is_target else "samples_tune"), 4096)
     name = (f"{'target' if is_target else 'student'}-debug" if debug
-            else ("target-v1" if is_target else student_id(tokens, lr, student_seed)))
+            else ("target-v1" if is_target else student_id(tokens, lr, student_seed, student_model)))
     log_path = output / f"{name}.history.jsonl"
     result_path = output / f"{name}.json"
     output.mkdir(parents=True, exist_ok=True)
     if result_path.exists() and not debug and not is_target:
         result = json.loads(result_path.read_text())
         if result.get("complete"):
+            if result.get('student_model', 'd8') != student_model:
+                raise RuntimeError('Student model size changed in cached result')
+            if student_model != 'd8' and result.get('student_architecture') != architecture:
+                raise RuntimeError('Student architecture changed in cached result')
             if result["model_seed"] != student_seed:
                 raise RuntimeError("Student seed mismatch in cached result")
             if result.get('target_kind', 'trained') != target_kind:
@@ -101,13 +109,13 @@ def train_model(kind, tokens=None, lr=TARGET_LR, debug=False, optimizer_name="ad
                 raise RuntimeError("Student initialization mismatch in cached result")
             if result.get("training_source", "teacher_samples") != training_source:
                 raise RuntimeError("Training input distribution mismatch in cached result")
-            if training_source == "dclm" and result.get("training_data") != input_provenance:
-                raise RuntimeError("DCLM training data changed in cached result")
+            if (training_source == "dclm" or student_model != 'd8') and result.get("training_data") != input_provenance:
+                raise RuntimeError("Training data changed in cached result")
             if objective_info is not None and result.get("distillation") != objective_info:
                 raise RuntimeError("Logit distillation implementation changed in cached result")
             if optimizer_name in {"adamh", "muonh"} and result.get("optimizer") != optimizer_info:
                 raise RuntimeError("Optimizer implementation or configuration changed in cached student")
-            if (variant == "adamw_bs1024" or matched_initialization or teacher_start) and (result.get("batch_size") != batch_size
+            if (variant == "adamw_bs1024" or matched_initialization or teacher_start or student_model != 'd8') and (result.get("batch_size") != batch_size
                                               or result.get("optimizer") != optimizer_info):
                 raise RuntimeError("AdamW configuration changed in cached student")
             if matched_initialization:
@@ -169,18 +177,18 @@ def train_model(kind, tokens=None, lr=TARGET_LR, debug=False, optimizer_name="ad
     if not is_target:
         # Construct students from the frozen target's config, so later changes
         # to the repository's d8 defaults cannot change this comparison.
-        all_configs["d8"] = type(all_configs["d8"]).from_dict(target["architecture"])
+        all_configs[student_model] = type(all_configs["d8"]).from_dict(architecture)
         assert bool(target["architecture"].get("qk_norm", False)) == QK_NORM
-    all_configs["d8"].bos_token_id = BOS
-    all_configs["d8"].eos_token_id = EOS
-    dist = train(LMDistribution("d8"), dataset, validation, learning_rate=lr,
+    all_configs[student_model].bos_token_id = BOS
+    all_configs[student_model].eos_token_id = EOS
+    dist = train(LMDistribution(student_model), dataset, validation, learning_rate=lr,
                  num_epochs=1.0, batch_size=batch_size, num_micro_batches=num_micro_batches,
                  num_evals=30 if not debug else 2, weight_decay=optimizer_info["weight_decay"],
                  grad_norm=1.0, data_seed=TARGET_SEED if is_target else None,
                  model_seed=TARGET_SEED if is_target else student_seed,
                  dataset_name=f"ctx16-{variant + '-' if variant else ''}{name}",
                  optimizer_name=optimizer_name, optimizer_factory=optimizer_factory,
-                 wandb_tags=["infinite_compute_distillation", TOPIC, kind, "d8", "ctx16", optimizer_name],
+                 wandb_tags=["infinite_compute_distillation", TOPIC, kind, student_model, "ctx16", optimizer_name],
                  wandb_online=WANDB_ENABLED and not debug, save_model=True, force_run=debug,
                  qk_norm=QK_NORM, eval_batch_size=512, torch_compile=False,
                  async_checkpointing=not bool(variant),
@@ -214,6 +222,8 @@ def train_model(kind, tokens=None, lr=TARGET_LR, debug=False, optimizer_name="ad
                           complete=True, divergent=True, final_validation_nll=None,
                           target_sha256=target["sha256"], outcome=outcome)
             result['target_kind'] = target_kind
+            if student_model != 'd8':
+                result.update(student_model=student_model, student_architecture=architecture)
             if initial_record:
                 result["initialization"] = initial_record
             if objective_info is not None:
@@ -242,6 +252,12 @@ def train_model(kind, tokens=None, lr=TARGET_LR, debug=False, optimizer_name="ad
                   gpu=torch.cuda.get_device_name(), torch_version=torch.__version__,
                   target_sha256=None if is_target else target["sha256"])
     result['target_kind'] = target_kind
+    if student_model != 'd8':
+        from experiments.model_sizes.spec import parameter_count
+        actual_parameters = sum(p.numel() for p in dist.model.parameters())
+        assert actual_parameters == parameter_count(architecture)
+        result.update(student_model=student_model, student_architecture=architecture,
+                      student_parameter_count=actual_parameters)
     if initial_record:
         result["initialization"] = initial_record
     if objective_info is not None:

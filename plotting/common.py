@@ -10,7 +10,7 @@ import matplotlib.pyplot as plt
 from matplotlib import font_manager
 from matplotlib.ticker import NullFormatter
 from experiments.true_target.lr_interpolation import interpolate_lr, evaluate_lr_curve
-from experiments.true_target.spec import HORIZONS
+from experiments.true_target.spec import HORIZONS, MODEL_SIZE_STUDENTS
 from settings import REPO
 
 COLORS = ["#5178D5", "#45BFC6", "#55A630", "#7030A0", "#F8961E"]
@@ -31,9 +31,11 @@ METHODS = {
     "adamw_wmse_fixed_seed42": "KL + fixed 4x whitened MSE; AdamW, batch 4096, seed 42",
     "adamw_wce_seed42": "Whitened-logit cross-entropy; AdamW, batch 4096, seed 42",
 }
+METHODS.update({f'adamw_{model}_seed123': 'AdamW sample training, batch 4096, seed 123'
+                for model in MODEL_SIZE_STUDENTS})
 COMPLETED_METHODS = [method for method in METHODS
                      if method not in {'adamw_logits_from_teacher', 'adamw_logits_dclm_seed42', 'adamw_random_target'}
-                     and not method.startswith(('adamw_wmse_', 'adamw_wce_'))]
+                     and not method.startswith(('adamw_wmse_', 'adamw_wce_', 'adamw_d'))]
 
 
 def setup_style():
@@ -111,6 +113,7 @@ def load_results(method, results_dir=None, allow_partial=False):
     if not rows:
         raise RuntimeError(f'No evaluated finite runs for {method}')
     hashes = [r['target_sha256'] for r in rows]
+    assert len({r.get('student_model', 'd8') for r in rows}) == 1, 'Mixed student architectures'
     assert all(h == hashes[0] for h in hashes), 'Mixed teacher checkpoints'
     assert all(r['test']['distribution'] == 'true_target_samples' for r in rows), 'KL must use held-out teacher samples'
     if method == 'adamw_logits_dclm_seed42':
@@ -157,7 +160,7 @@ def make_plots(method, results_dir=None, output_dir=None, allow_partial=False):
     ax.set_title('KL after teacher initialization' if teacher_start else 'Conditional KL vs. training tokens')
     ax.grid(True, linestyle=':', alpha=.3)
     ax.legend(fontsize=8, loc='best')
-    fig.suptitle('d8, context 16: '+METHODS[method]+(' — partial' if partial else ''))
+    fig.suptitle(rows[0].get('student_model', 'd8')+', context 16: '+METHODS[method]+(' — partial' if partial else ''))
     if teacher_start:
         fig.text(.5, .01, 'Unchanged-teacher KL = 0. Positive-LR drift; no asymptotic recovery fit.', ha='center', fontsize=9)
     if dclm_inputs:
@@ -166,7 +169,7 @@ def make_plots(method, results_dir=None, output_dir=None, allow_partial=False):
     fig.tight_layout(rect=(0, .04 if teacher_start or dclm_inputs else 0, 1, 1))
     fig.savefig(output / 'scaling.png', dpi=300, bbox_inches='tight')
     plt.close(fig)
-    if not method.startswith(('adamw_wmse_', 'adamw_wce_')):
+    if not method.startswith(('adamw_wmse_', 'adamw_wce_', 'adamw_d')):
         fig, ax = plt.subplots(figsize=(6, 4.7))
         plot_lr_sweeps(ax, rows, estimates, training_label)
         fig.tight_layout()

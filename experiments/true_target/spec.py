@@ -32,6 +32,7 @@ KL_ROWS = 65_536
 SAMPLE_SEEDS = {"train": 202610220, "tune": 202610221, "test": 202610222}
 TARGET_SEED = 42
 STUDENT_SEED = 123
+MODEL_SIZE_STUDENTS = ('d6', 'd7', 'd9', 'd10', 'd11', 'd12')
 QK_NORM = False  # Actual LMDistribution/train default and original d8 AdamW recipe.
 WHITENED_OBJECTIVES = {
     'kl_whitened_mse_scheduled': 'adamw_wmse_scheduled_seed42',
@@ -65,12 +66,18 @@ def frozen_manifest():
     return manifest
 
 
-def student_id(tokens, lr, student_seed=STUDENT_SEED):
-    return f"d8-t{tokens}-lr{lr:g}-seed{student_seed}"
+def student_id(tokens, lr, student_seed=STUDENT_SEED, student_model='d8'):
+    return f"{student_model}-t{tokens}-lr{lr:g}-seed{student_seed}"
 
 
 def experiment_variant(optimizer_name="adamw", batch_size=BATCH, student_seed=STUDENT_SEED, objective="sample_nll",
-                       initialization="random", training_source="teacher_samples"):
+                       initialization="random", training_source="teacher_samples", student_model='d8'):
+    if student_model != 'd8':
+        if student_model not in MODEL_SIZE_STUDENTS or (
+                optimizer_name, batch_size, student_seed, objective, initialization, training_source) != (
+                'adamw', BATCH, STUDENT_SEED, 'sample_nll', 'random', 'teacher_samples'):
+            raise ValueError('Model-size comparisons require the default AdamW sample-training baseline')
+        return f'adamw_{student_model}_seed{STUDENT_SEED}'
     if training_source == "dclm":
         if (optimizer_name, batch_size, student_seed, objective, initialization) != (
                 "adamw", BATCH, TARGET_SEED, "teacher_cross_entropy", "random"):
@@ -109,8 +116,8 @@ def experiment_variant(optimizer_name="adamw", batch_size=BATCH, student_seed=ST
 
 
 def experiment_learning_rates(optimizer_name="adamw", batch_size=BATCH, student_seed=STUDENT_SEED, objective="sample_nll",
-                              initialization="random", training_source="teacher_samples"):
-    variant = experiment_variant(optimizer_name, batch_size, student_seed, objective, initialization, training_source)
+                              initialization="random", training_source="teacher_samples", student_model='d8'):
+    variant = experiment_variant(optimizer_name, batch_size, student_seed, objective, initialization, training_source, student_model)
     if variant == "muonh":
         return MUONH_LEARNING_RATES
     return QUARTER_BATCH_LEARNING_RATES if variant == "adamw_bs1024" else LEARNING_RATES

@@ -26,12 +26,17 @@ def evaluate_student(result_path):
     assert result["target_sha256"] == manifest["sha256"]
     student = load_decoder(result["model_path"])
     teacher = load_decoder(FROZEN)
+    expected = teacher.config
+    if result.get('student_model', 'd8') != 'd8':
+        from experiments.model_sizes.spec import architecture_for
+        expected = architecture_for(manifest['architecture'], result['student_model'])
+        assert result['student_architecture'] == expected, 'Student architecture provenance changed'
     # Compare all architectural choices, including RoPE and QK norm.
     keys = ["hidden_size", "intermediate_size", "num_hidden_layers", "num_attention_heads",
             "num_key_value_heads", "head_dim", "vocab_size", "rope_theta", "rope_scaling",
             "rms_norm_eps", "hidden_act", "tie_word_embeddings"]
     for key in keys:
-        assert student.config[key] == teacher.config[key], key
+        assert student.config[key] == expected[key], key
     assert student.config.get("qk_norm", False) == teacher.config.get("qk_norm", False)
     test = TokenRows(DATA / "samples_test")
     assert test.metadata["target_sha256"] == manifest["sha256"]
