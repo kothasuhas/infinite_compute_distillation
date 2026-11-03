@@ -6,6 +6,7 @@ original baseline implementation.
 """
 import argparse
 import json
+import math
 import os
 from pathlib import Path
 import subprocess
@@ -200,17 +201,21 @@ def pipeline(submit=False, prepare_only=False):
     return record
 
 
-def fill_smallest_largest(submit=False):
-    """Fill the lowest LR used anywhere in this sweep at its longest horizon."""
+def fill_largest_horizon(submit=False, lr=None):
+    """Add a longest-horizon LR point, defaulting to the sweep's smallest LR."""
+    if lr is not None and (not math.isfinite(lr) or lr <= 0):
+        raise ValueError('Learning rate must be finite and positive')
     if os.environ.get(SCOPE_ENV) != '1':
         child = WORKDIR / 'random_target_seed42_v1'
-        command = [sys.executable, '-m', 'experiments.random_target.launch', '--fill-smallest-largest']
+        command = [sys.executable, '-m', 'experiments.random_target.launch']
+        command += ['--fill-smallest-largest'] if lr is None else ['--largest-horizon-lr', repr(lr)]
         if submit:
             command.append('--submit')
         return subprocess.run(command, env={**os.environ, 'ICD_WORKDIR': str(child), SCOPE_ENV: '1'}, check=True)
     required_path = RESULTS / 'required.json'
     required = json.loads(required_path.read_text())
-    tokens, lr = max(HORIZONS), min(rate for _, rate in required)
+    suffix = 'smallest_largest' if lr is None else f'largest_lr_{lr:.12g}'
+    tokens, lr = max(HORIZONS), min(rate for _, rate in required) if lr is None else lr
     result_path = RESULTS / f'{student_id(tokens, lr)}.json'
     row = json.loads(result_path.read_text()) if result_path.exists() else {}
     finished = row.get('complete') and 'test' in row and not row.get('divergent')
@@ -222,12 +227,12 @@ def fill_smallest_largest(submit=False):
     manifest = verify_target(FROZEN)
     if not stage_ready('samples') or not stage_ready('debug'):
         raise RuntimeError('The original random-target corpus and GPU verification must be ready')
-    record_path = RESULTS / 'fill_smallest_largest.json'
+    record_path = RESULTS / f'fill_{suffix}.json'
     if record_path.exists() and not finished:
         print('The missing-cell follow-up is already submitted; preserving its jobs', flush=True)
         return json.loads(record_path.read_text())
-    expansion_path = RESULTS / 'lr_expansion_user_smallest_largest.json'
-    write_json(expansion_path, dict(calls=[call], requested_cell=[tokens, lr], reason='Fill lowest LR at largest horizon'))
+    expansion_path = RESULTS / f'lr_expansion_user_{suffix}.json'
+    write_json(expansion_path, dict(calls=[call], requested_cell=[tokens, lr], reason='Requested largest-horizon LR point'))
     if [tokens, lr] not in required:
         required.append([tokens, lr])
         write_json(required_path, sorted(required))
@@ -242,33 +247,70 @@ def fill_smallest_largest(submit=False):
                             ICD_SLURM_EXCLUDE=exclude)
         for key in ('TMPDIR', 'TORCHINDUCTOR_CACHE_DIR', 'TRITON_CACHE_DIR', 'WANDB_DIR'):
             Path(followup_env[key]).mkdir(parents=True, exist_ok=True)
+        # Share a pending finalizer with earlier requested cells. Otherwise an
+        # earlier finalizer could mistake this queued point for a failed run.
+        prior_records = [(path, json.loads(path.read_text())) for path in RESULTS.glob('fill_*.json')]
+        queued = subprocess.run(['squeue', '-u', os.environ['USER'], '-r', '-h', '-o', '%i|%T'],
+                                capture_output=True, text=True, check=True)
+        states = dict(line.split('|', 1) for line in queued.stdout.splitlines())
+        pending_finalizers = {record['finalize'] for _, record in prior_records
+                              if states.get(record['finalize']) == 'PENDING'}
+        if len(pending_finalizers) > 1:
+            raise RuntimeError('Multiple pending follow-up finalizers need reconciliation before submission')
         job = launch_job(f'train_student(tokens={tokens}, lr={lr!r})', 'jag_sc_loprio', GPUS,
                          cpus=CPUS, mem=MEM, extra_env=followup_env, exclude=exclude,
                          use_default_exclusions=False, time_limit='24:00:00')
         write_json(expansion_path, dict(calls=[call], job=job, requested_cell=[tokens, lr]))
-        finalizer = launch_job('finalize()', 'cpu', 0, cpus=4, mem=32,
-                              dependency=f'afterany:{job}', extra_env=followup_env, time_limit='01:00:00')
+        dependencies = sorted({job} | {record['job'] for _, record in prior_records
+                                      if record['job'] in states}, key=int)
+        dependency = 'afterany:' + ':'.join(dependencies)
+        if pending_finalizers:
+            finalizer = pending_finalizers.pop()
+            command = ['scontrol', 'update', f'JobId={finalizer}', f'Dependency={dependency}']
+            subprocess.run(command, capture_output=True, text=True, check=True)
+            print(f'Reusing finalizer {finalizer}; dependency={dependency}', flush=True)
+            for path, previous in prior_records:
+                if previous['finalize'] == finalizer:
+                    write_json(path, dict(previous, finalizer_dependency=dependency))
+        else:
+            finalizer = launch_job('finalize()', 'cpu', 0, cpus=4, mem=32,
+                                  dependency=dependency, extra_env=followup_env, time_limit='01:00:00')
         record = dict(job=job, finalize=finalizer, tokens=tokens, lr=lr,
+                      finalizer_dependency=dependency,
                       target_sha256=manifest['sha256'], target_kind='random',
                       student_seed=STUDENT_SEED, batch_size=BATCH)
         write_json(record_path, record)
-        write_json(RESULTS / 'finalized.json', dict(complete=False, pending_cells=[[tokens, lr]],
-                   reason='Requested lowest-LR largest-horizon run is pending', job=job, finalize=finalizer))
+        pending_cells = []
+        for count, rate in required:
+            path = RESULTS / f'{student_id(count, rate)}.json'
+            previous = json.loads(path.read_text()) if path.exists() else {}
+            if not (previous.get('complete') and ('test' in previous or previous.get('divergent'))):
+                pending_cells.append([count, rate])
+        write_json(RESULTS / 'finalized.json', dict(complete=False, pending_cells=pending_cells,
+                   reason='Requested largest-horizon LR points are pending', job=job, finalize=finalizer))
     from experiments.true_target.analyze import analyze
     from scripts.export_results import export
-    analysis = analyze(require_complete=bool(finished))
+    analysis = analyze(require_complete=False)
     export(METHOD)
     print(f'Random-target plot rebuilt: {analysis["completed"]}/{len(required)} evaluated cells', flush=True)
     return analysis
+
+
+def fill_smallest_largest(submit=False):
+    return fill_largest_horizon(submit=submit)
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--submit', action='store_true')
     parser.add_argument('--prepare-only', action='store_true')
-    parser.add_argument('--fill-smallest-largest', action='store_true')
+    followup = parser.add_mutually_exclusive_group()
+    followup.add_argument('--fill-smallest-largest', action='store_true')
+    followup.add_argument('--largest-horizon-lr', type=float)
     args = parser.parse_args()
     if args.fill_smallest_largest:
         fill_smallest_largest(args.submit)
+    elif args.largest_horizon_lr is not None:
+        fill_largest_horizon(submit=args.submit, lr=args.largest_horizon_lr)
     else:
         pipeline(args.submit, args.prepare_only)
