@@ -369,7 +369,7 @@ def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
     all_configs["d8"] = type(all_configs["d8"]).from_dict({**target["architecture"], **(WIDE or {})})
     all_configs["d8"].bos_token_id = BOS
     all_configs["d8"].eos_token_id = EOS
-    assert MICRO_ROWS == ROWS, "the aux schedule counts one loss call per update"
+    assert MICRO_ROWS == ROWS or OBJECTIVE == "samples", "the aux schedule counts one loss call per update"
     averaged = {}
 
     def average(model, completed_steps):
@@ -398,7 +398,7 @@ def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
     if OBJECTIVE == "samples":
         from samples_only import SampleNllLoss
 
-        loss = SampleNllLoss(updates, **SAMPLE_AUX)
+        loss = SampleNllLoss(updates, micro=max(1, ROWS // MICRO_ROWS), **SAMPLE_AUX)
     elif MSE_ALPHA is not None:
         from whiten_plain import WhitenedMseAuxLoss
 

@@ -113,7 +113,8 @@ class SampleNllLoss:
 
     def __init__(self, updates, lambda0=0.0, alpha=None, gamma=0.0, hold=0.5, end=0.8,
                  rank=511, refresh=100, floor=1e-5, q_floor=1e-4, damp=None, basis="self",
-                 freeze=None, scale=1.0, target="samples", wiener=None, gate="mean", coupled=None):
+                 freeze=None, scale=1.0, target="samples", wiener=None, gate="mean", coupled=None,
+                 clip=None, micro=1):
         self.updates, self.lambda0, self.alpha, self.gamma = updates, lambda0, alpha, gamma
         self.hold, self.end, self.rank, self.refresh = hold, end, rank, refresh
         self.floor, self.q_floor, self.damp = floor, q_floor, damp
@@ -126,6 +127,14 @@ class SampleNllLoss:
         # variance-optimal coefficient over the batch, clamped to [0, 1]. E[e_ytilde] = q, so the
         # gradient stays unbiased (up to the O(1/batch) dependence of beta on the batch).
         self.coupled = coupled
+        # target "ratio" (ratio whitening, research_plan.md v11): the auxiliary is the whitened
+        # gradient of d = center(1 - r), r the samples estimate of p / q: r_j = 1{y = j} / q_j (the
+        # pooled distribution / q at pooled positions), minus beta (1{ytilde = j} / q_j - 1) with the
+        # coupled draw (E = 0), each ratio clipped at `clip`. E[d] = center(1 - p / q), the first-order
+        # whitened-MSE error. micro: loss calls per update (gradient accumulation); the schedule
+        # counts updates.
+        self.clip, self.micro = clip, micro
+        self.cv_parts = None
         # "adaptive_pool2": also pools positions 0 and 1 (prefixes BOS and BOS x1) over every row
         # generated so far in this run (running next-token counts, the run's own data only): those
         # positions train on the pooled empirical distribution (Rao-Blackwell), the others on the
@@ -241,7 +250,7 @@ class SampleNllLoss:
         if self.coupled is not None:
             input_ids, noise = self.generate(input_ids.shape[0], input_ids.device)
         prefixes, labels = input_ids[:, :-1], input_ids[:, 1:]
-        lam = self.weight(self.calls)
+        lam = self.weight(self.calls // self.micro)
         model = student.model
         hidden = model.model(input_ids=prefixes, use_cache=False).last_hidden_state
         logits = model.lm_head(hidden).float()
@@ -279,6 +288,7 @@ class SampleNllLoss:
                     # beta = Cov[e_y - q, e_yt - q] / E|e_yt - q|^2 over the batch's unpooled positions
                     beta = (((same - qy - qt + qq) * keep).sum() / ((1 - 2 * qt + qq) * keep).sum()).clamp(0.0, 1.0)
                     g = q - target - (beta * keep)[:, None] * (q - F.one_hot(yt, vocab).float())
+                    self.cv_parts = (q, target, yt, beta * keep)
                 surrogate = (flat * g).sum() / flat.shape[0]
                 loss = loss.detach() + surrogate - surrogate.detach()
                 if self.calls % 200 == 0:
@@ -311,6 +321,17 @@ class SampleNllLoss:
                         self.w_perp = w_perp
                 if self.target == "teacher":
                     g = flat.detach() - teacher
+                    g = g - g.mean(dim=-1, keepdim=True)
+                elif self.target == "ratio":
+                    q, target, yt, bk = self.cv_parts
+                    inv = 1.0 / q.clamp_min(1e-30)
+                    if self.clip is not None:
+                        inv = inv.clamp(max=float(self.clip))
+                    r = target * inv
+                    if self.clip is not None:
+                        r = r.clamp(max=float(self.clip))
+                    r = r - bk[:, None] * (F.one_hot(yt, vocab).float() * inv - 1.0)
+                    g = 1.0 - r
                     g = g - g.mean(dim=-1, keepdim=True)
                 elif self.target == "teacher_kl":  # diagnostic: the KL gradient q - p_T, no label noise
                     g = F.softmax(flat.detach(), dim=-1) - F.softmax(teacher, dim=-1)
