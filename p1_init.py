@@ -33,6 +33,18 @@ def transplant(model, teacher_state, k, eps=0.0, seed=0):
             if eps > 0 and value.ndim == 2:
                 noise = torch.randn(value.shape, generator=generator)
                 value = value + eps * value.norm() * noise / noise.norm()
+            if value.shape != param.shape:
+                # wider student (WIDE): the teacher's units go into the first slots; extra MLP units keep
+                # their fresh gate/up rows and get zero down_proj columns, so the copied layer computes
+                # exactly the teacher's function
+                if value.ndim != 2 or (value.shape[0] > param.shape[0]) or (value.shape[1] > param.shape[1]):
+                    raise ValueError(f"{name}: teacher {tuple(value.shape)} does not fit {tuple(param.shape)}")
+                if value.shape[1] < param.shape[1]:
+                    padded = torch.zeros(param.shape, dtype=torch.float32)
+                else:
+                    padded = param.detach().float().cpu().clone()
+                padded[: value.shape[0], : value.shape[1]] = value
+                value = padded
             param.copy_(value.to(param.dtype).to(param.device))
             copied += 1
     return copied
