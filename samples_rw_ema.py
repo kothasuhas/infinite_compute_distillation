@@ -1,0 +1,96 @@
+"""B3 (research_plan.md v13): samples only, no coupling. NLL plus the unbiased one-sample ratio-whitening auxiliary,
+d = center(1 - e_y / q_y), whitened by the student's own metric, averaged in parameter space over a window of k updates
+(aux_ema.py). No per-sample clip: 1 / q_y keeps its heavy tail, so the estimate stays unbiased.
+
+The update's gradient is g_NLL + lam s EMA(g_aux), lam on the schedule (lambda0, off before `start`, hold, anneal to 0 at
+`end`), s = min(1, |g_NLL| / |lam EMA|) over all parameters (clip_to_nll). Two backward passes per loss call. micro calls make
+one update: the auxiliary gradient is accumulated over them and enters the EMA once per update. Every `log_every` updates the log
+prints max(1 / q_y), the gradient norms and s, so a window dominated by single events shows up."""
+import torch
+from torch.nn import functional as F
+
+import accelerator
+from aux_ema import AuxEma, global_norm
+from samples_only import self_whitening
+
+
+class SamplesRwEmaLoss:
+    def __init__(self, updates, micro=1, k=1000, lambda0=0.5, alpha=0.5, start=0.1, hold=0.5, end=0.8, rank=511,
+                 refresh=100, floor=1e-5, log_every=200):
+        self.updates, self.micro, self.lambda0, self.alpha = updates, micro, lambda0, alpha
+        self.start, self.hold, self.end, self.rank, self.refresh, self.floor = start, hold, end, rank, refresh, floor
+        self.log_every = log_every
+        self.ema = AuxEma(k)
+        self.accumulated = None
+        self.basis = None
+        self.calls = 0
+        self.positions = 0
+        self.teacher_positions = 0
+
+    def weight(self, update):
+        fraction = update / max(1, self.updates)
+        if fraction < self.start or fraction >= self.end:
+            return 0.0
+        if fraction <= self.hold:
+            return self.lambda0
+        return self.lambda0 * (self.end - fraction) / (self.end - self.hold)
+
+    def _whitening(self, model, hidden, device):
+        with torch.no_grad(), torch.autocast(accelerator.device_type(), enabled=False):
+            h = hidden.detach().float().reshape(-1, hidden.shape[-1])
+            moment = (h.T @ h / h.shape[0]).cpu().numpy()
+            head = model.lm_head.weight.detach().float().cpu().numpy()
+        basis, w, w_perp, _ = self_whitening(head, moment, self.rank, self.alpha, self.floor)
+        self.basis = torch.as_tensor(basis, dtype=torch.float32).to(device)
+        self.w_minus_perp = torch.as_tensor(w - w_perp, dtype=torch.float32).to(device)
+        self.w_perp = w_perp
+
+    def __call__(self, student, input_ids):
+        prefixes, labels = input_ids[:, :-1], input_ids[:, 1:]
+        update = self.calls // self.micro
+        lam = self.weight(update)
+        model = student.model
+        hidden = model.model(input_ids=prefixes, use_cache=False).last_hidden_state
+        logits = model.lm_head(hidden).float()
+        vocab = logits.shape[-1]
+        flat = logits.reshape(-1, vocab)
+        loss = F.cross_entropy(flat, labels.reshape(-1))
+        if lam > 0:
+            if self.basis is None or self.calls % (self.refresh * self.micro) == 0:
+                self._whitening(model, hidden, flat.device)
+            with torch.no_grad(), torch.autocast(accelerator.device_type(), enabled=False):
+                y = labels.reshape(-1)
+                inv = (-F.log_softmax(flat.detach(), dim=-1)).clamp(max=80.0).exp()
+                g = 1.0 - F.one_hot(y, vocab).float() * inv
+                g = g - g.mean(dim=-1, keepdim=True)
+                g = self.w_perp * g + ((g @ self.basis) * self.w_minus_perp) @ self.basis.T
+                g = g / vocab
+            params = [p for p in student.parameters() if p.requires_grad]
+            surrogate = (flat * g).sum() / flat.shape[0]
+            g_aux = torch.autograd.grad(surrogate, params, retain_graph=True, allow_unused=True)
+            g_nll = torch.autograd.grad(loss, params, allow_unused=True)
+            g_aux = [torch.zeros_like(p) if a is None else a for p, a in zip(params, g_aux)]
+            g_nll = [torch.zeros_like(p) if a is None else a for p, a in zip(params, g_nll)]
+            with torch.no_grad():
+                self.accumulated = g_aux if self.accumulated is None else [a + b for a, b in zip(self.accumulated, g_aux)]
+                if (self.calls + 1) % self.micro == 0:
+                    self.ema.update(list(zip(params, [a / self.micro for a in self.accumulated])))
+                    self.accumulated = None
+            if self.ema.t > 0:
+                with torch.no_grad():
+                    averaged = self.ema.averaged()
+                    nll_norm, avg_norm = global_norm(g_nll), global_norm(averaged)
+                    s = torch.clamp(nll_norm / (lam * avg_norm).clamp_min(1e-30), max=1.0)
+                    total = [n + lam * s * a for n, a in zip(g_nll, averaged)]
+                if update % self.log_every == 0 and self.calls % self.micro == 0:
+                    print(f"aux ema at update {update} (t {self.ema.t}): max 1/q_y {float(inv.gather(-1, y[:, None]).max()):.3e} "
+                          f"|g_nll| {float(nll_norm):.3e} |g_aux now| {float(global_norm(g_aux)):.3e} |ema| {float(avg_norm):.3e} "
+                          f"lam {lam:.3f} s {float(s):.3f}", flush=True)
+            else:
+                total = g_nll
+            with torch.autocast(accelerator.device_type(), enabled=False):
+                linear = sum((t.detach().float() * p.float()).sum() for t, p in zip(total, params))
+            loss = loss.detach() + linear - linear.detach()
+        self.calls += 1
+        self.positions += prefixes.numel()
+        return loss

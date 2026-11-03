@@ -117,6 +117,8 @@ SAMPLE_AUX = {}
 # DISC (disc_cotrain.py, research_plan v12.12 N3): co-trained discriminator; the samples loss becomes NLL plus an
 # annealed whitened-MSE auxiliary toward z_S + r(x), r from a discriminator trained by NCE (teacher label vs
 # `negatives` student draws). Keys: DiscCotrainLoss arguments and diag_rows. None = off.
+# v13 B3: samples unbiased RW with the auxiliary averaged over k updates (samples_rw_ema.py); None is off.
+RW_EMA = None
 DISC = {"lambda0": 4.0, "alpha": 1.0, "negatives": 32, "d_lr": 1e-4, "head_lr": 3e-4, "diag_every": 200, "diag_rows": 256}
 # Finite data: train on only the rows of budget DATA_BUDGET (its update count x ROWS rows),
 # reshuffled each epoch, for as many epochs as the budget's updates need; None = fresh rows.
@@ -418,7 +420,12 @@ def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
                     param.copy_(averaged[name])
                 print(f"weight average swapped in (EMA {EMA}, uniform from {AVERAGE_FROM})", flush=True)
 
-    if OBJECTIVE == "samples" and DISC:
+    if OBJECTIVE == "samples" and RW_EMA:
+        from samples_rw_ema import SamplesRwEmaLoss
+
+        loss = SamplesRwEmaLoss(updates, micro=max(1, ROWS // MICRO_ROWS), **RW_EMA)
+        print(f"RW_EMA {RW_EMA}", flush=True)
+    elif OBJECTIVE == "samples" and DISC:
         from disc_cotrain import DiscCotrainLoss
 
         diag = torch_ids(TokenRows(DATA / "samples_tune", DISC.get("diag_rows", 256))[0:DISC.get("diag_rows", 256)]["input_ids"])
