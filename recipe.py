@@ -37,10 +37,16 @@ TRAIN_FLOPS, FORWARD_FLOPS = 6, 2
 # Rows per update. The baseline used 4096; smaller batches spend the same tokens
 # and teacher forwards on proportionally more updates.
 ROWS = 16384
-MICRO_ROWS = 1024
+MICRO_ROWS = 4096
 # Row order: "all" draws the rows uniformly without replacement from all of samples_train,
 # "prefix" permutes the baseline's contiguous prefix; None keeps the stored order.
 ROW_ORDER = "all"
+# Training rows: "samples_train" (67.1M rows), or "samples_trainx16" (1.07B fresh rows from the same
+# sampler with its own seed, experiments/true_target/sample_shards.py split trainx16; stored order).
+TRAIN_SPLIT = "samples_trainx16"
+# Updates = BUDGET_MULT x the budget's update count: the loop's budgets stop at B4 (67.1M rows), so
+# a run past one pass of samples_train multiplies (its harness FLOP count understates by this factor).
+BUDGET_MULT = 16
 # Task t015: auxiliary T=2 KL weight, held for 50% of updates, linearly to 0 by 80%.
 AUX_LAMBDA0 = 1.0
 AUX_TEMPERATURE = 2.0
@@ -64,7 +70,7 @@ TRANSPLANT = None
 FREEZE_FROM = None
 TOP_FROM = 4
 TOP_LR_MULT = 1.0
-SNAPSHOT_FRACTIONS = ()
+SNAPSHOT_FRACTIONS = (0.25, 0.5, 0.75)
 _SEED = 0  # the cell's seed, for the transplant noise
 # Understanding experiment: a wider student than the teacher (overrides of the teacher's
 # architecture, e.g. {"intermediate_size": 3584}); same rows and updates per budget as the
@@ -333,9 +339,16 @@ def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
     # Every update trains the student on, and labels with the teacher, ROWS x 15 positions.
     per_update = ROWS * PAYLOAD * (TRAIN_FLOPS + FORWARD_FLOPS) * params
     pre_positions = pretrain(seed, output) if PRETRAIN else 0
-    updates = int((budget_flops - TRAIN_FLOPS * params * pre_positions) // per_update)
+    updates = int(BUDGET_MULT * (budget_flops - TRAIN_FLOPS * params * pre_positions) // per_update)
     target = frozen_manifest()
-    dataset, _ = student_training_data(updates * ROWS, "teacher_samples", target)
+    if TRAIN_SPLIT == "samples_train":
+        dataset, _ = student_training_data(updates * ROWS, "teacher_samples", target)
+    else:
+        # fresh teacher rows of another split (same sampler, own seed), read in stored order; campaign
+        # inputs beyond the harness's own splits live in the pack's shared workdir
+        dataset = TokenRows(Path(os.environ["ICD_SHARED_WORKDIR"]) / "data/true_target" / TRAIN_SPLIT, updates * ROWS)
+        if dataset.metadata["target_sha256"] != target["sha256"]:
+            raise ValueError(f"{TRAIN_SPLIT} comes from a different teacher")
     if DATA_BUDGET is not None:
         from loop.cell import UPDATES as BASE_UPDATES
 
@@ -345,7 +358,7 @@ def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
         epochs = -(-updates * ROWS // unique)
         order = np.concatenate([rng.permutation(pool) for _ in range(epochs)])[:updates * ROWS]
         dataset = TokenRows(dataset.path, len(order), order.astype(np.int64))
-    elif ROW_ORDER is not None:
+    elif ROW_ORDER is not None and TRAIN_SPLIT == "samples_train":
         rng = np.random.default_rng(seed)
         available = dataset.metadata["num_sequences"]
         order = rng.permutation(available if ROW_ORDER == "all" else len(dataset))[:len(dataset)]
@@ -465,10 +478,25 @@ def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
     )
     log.close()
     outcome = model.training_outcome
+    student_tokens = loss.positions + pre_positions
+    forward_tokens = loss.teacher_positions + sampled_positions if OBJECTIVE == "samples" else loss.positions
+    # True compute: student training (6 x the student's own parameters per trained token; a WIDE student
+    # has more than the harness's teacher-sized count) plus the teacher's share, which for samples is
+    # generating the rows (2 x the teacher's parameters per generated token). The harness checks a cell
+    # against its budget; with BUDGET_MULT the cell is that many times over it by design, so the tokens
+    # the harness sees are divided by BUDGET_MULT and the true count goes to the log (TRUE_FLOPS=) and to
+    # true_flops.json beside the model.
+    student_params = sum(v.numel() for v in load_file(str(Path(model.path) / "model.safetensors")).values())
+    true = {"budget_mult": BUDGET_MULT, "updates": updates, "rows_per_update": ROWS,
+            "student_params": student_params, "teacher_params": params, "student_train_tokens": student_tokens,
+            "true_flops": TRAIN_FLOPS * student_params * student_tokens + FORWARD_FLOPS * params * student_tokens,
+            "harness_budget_flops": budget_flops}
+    print("TRUE_FLOPS=" + json.dumps(true), flush=True)
+    (Path(model.path) / "true_flops.json").write_text(json.dumps(true, indent=1))
     return {
         "model_path": str(model.path),
-        "student_train_tokens": loss.positions + pre_positions,
-        "forward_tokens": loss.teacher_positions + sampled_positions if OBJECTIVE == "samples" else loss.positions,
+        "student_train_tokens": student_tokens // BUDGET_MULT,
+        "forward_tokens": forward_tokens // BUDGET_MULT,
         "divergent": bool(outcome.get("nonfinite")),
         "updates": updates,
         "completed_steps": outcome.get("completed_steps"),
