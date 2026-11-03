@@ -36,8 +36,8 @@ from train import train
 TRAIN_FLOPS, FORWARD_FLOPS = 6, 2
 # Rows per update. The baseline used 4096; smaller batches spend the same tokens
 # and teacher forwards on proportionally more updates.
-ROWS = 16384
-MICRO_ROWS = 4096
+ROWS = 1024
+MICRO_ROWS = 1024
 # Row order: "all" draws the rows uniformly without replacement from all of samples_train,
 # "prefix" permutes the baseline's contiguous prefix; None keeps the stored order.
 ROW_ORDER = "all"
@@ -46,7 +46,7 @@ ROW_ORDER = "all"
 TRAIN_SPLIT = "samples_trainx16"
 # Updates = BUDGET_MULT x the budget's update count: the loop's budgets stop at B4 (67.1M rows), so
 # a run past one pass of samples_train multiplies (its harness FLOP count understates by this factor).
-BUDGET_MULT = 16
+BUDGET_MULT = 1
 # Task t015: auxiliary T=2 KL weight, held for 50% of updates, linearly to 0 by 80%.
 AUX_LAMBDA0 = 1.0
 AUX_TEMPERATURE = 2.0
@@ -70,7 +70,7 @@ TRANSPLANT = None
 FREEZE_FROM = None
 TOP_FROM = 4
 TOP_LR_MULT = 1.0
-SNAPSHOT_FRACTIONS = (0.25, 0.5, 0.75)
+SNAPSHOT_FRACTIONS = (0.5,)
 _SEED = 0  # the cell's seed, for the transplant noise
 # Understanding experiment: a wider student than the teacher (overrides of the teacher's
 # architecture, e.g. {"intermediate_size": 3584}); same rows and updates per budget as the
@@ -114,6 +114,10 @@ OBJECTIVE = "samples"
 # The samples objective's annealed auxiliary (SampleNllLoss keywords): lambda0, alpha
 # (self-whitening exponent, None = off), gamma (tail reweighting); {} is plain NLL.
 SAMPLE_AUX = {}
+# DISC (disc_cotrain.py, research_plan v12.12 N3): co-trained discriminator; the samples loss becomes NLL plus an
+# annealed whitened-MSE auxiliary toward z_S + r(x), r from a discriminator trained by NCE (teacher label vs
+# `negatives` student draws). Keys: DiscCotrainLoss arguments and diag_rows. None = off.
+DISC = {"lambda0": 4.0, "alpha": 1.0, "negatives": 32, "d_lr": 1e-4, "head_lr": 3e-4, "diag_every": 200, "diag_rows": 256}
 # Finite data: train on only the rows of budget DATA_BUDGET (its update count x ROWS rows),
 # reshuffled each epoch, for as many epochs as the budget's updates need; None = fresh rows.
 DATA_BUDGET = None
@@ -329,6 +333,12 @@ def pretrain(seed, output):
     return PRETRAIN * BATCH * PAYLOAD
 
 
+def torch_ids(rows):
+    import torch
+
+    return torch.as_tensor(np.asarray(rows), dtype=torch.long, device=accelerator.device())
+
+
 def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
     if EVAL_ONLY:
         target = frozen_manifest()
@@ -408,7 +418,13 @@ def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
                     param.copy_(averaged[name])
                 print(f"weight average swapped in (EMA {EMA}, uniform from {AVERAGE_FROM})", flush=True)
 
-    if OBJECTIVE == "samples":
+    if OBJECTIVE == "samples" and DISC:
+        from disc_cotrain import DiscCotrainLoss
+
+        diag = torch_ids(TokenRows(DATA / "samples_tune", DISC.get("diag_rows", 256))[0:DISC.get("diag_rows", 256)]["input_ids"])
+        loss = DiscCotrainLoss(updates, micro=max(1, ROWS // MICRO_ROWS), diag_ids=diag,
+                               **{k: v for k, v in DISC.items() if k != "diag_rows"})
+    elif OBJECTIVE == "samples":
         from samples_only import SampleNllLoss
 
         loss = SampleNllLoss(updates, micro=max(1, ROWS // MICRO_ROWS), **SAMPLE_AUX)
@@ -489,7 +505,9 @@ def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
     student_params = sum(v.numel() for v in load_file(str(Path(model.path) / "model.safetensors")).values())
     true = {"budget_mult": BUDGET_MULT, "updates": updates, "rows_per_update": ROWS,
             "student_params": student_params, "teacher_params": params, "student_train_tokens": student_tokens,
-            "true_flops": TRAIN_FLOPS * student_params * student_tokens + FORWARD_FLOPS * params * student_tokens,
+            # DISC adds a discriminator of the student's size, trained on the same tokens (another 6P)
+            "true_flops": TRAIN_FLOPS * student_params * student_tokens * (2 if DISC else 1)
+            + FORWARD_FLOPS * params * student_tokens,
             "harness_budget_flops": budget_flops}
     print("TRUE_FLOPS=" + json.dumps(true), flush=True)
     (Path(model.path) / "true_flops.json").write_text(json.dumps(true, indent=1))
