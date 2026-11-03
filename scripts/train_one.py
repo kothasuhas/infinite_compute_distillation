@@ -11,6 +11,8 @@ METHODS = {
     'adamw_seed42': dict(optimizer_name='adamw', batch_size=BATCH, student_seed=TARGET_SEED),
     'adamw_logits_seed42': dict(optimizer_name='adamw', batch_size=BATCH, student_seed=TARGET_SEED,
                                 objective='teacher_cross_entropy'),
+    'adamw_wce_seed42': dict(optimizer_name='adamw', batch_size=BATCH, student_seed=TARGET_SEED,
+                             objective='whitened_teacher_cross_entropy'),
     'adamw_logits_dclm_seed42': dict(optimizer_name='adamw', batch_size=BATCH, student_seed=TARGET_SEED,
                                      objective='teacher_cross_entropy', training_source='dclm'),
     'adamw_logits_from_teacher': dict(optimizer_name='adamw', batch_size=BATCH, student_seed=TARGET_SEED,

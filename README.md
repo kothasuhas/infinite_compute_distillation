@@ -182,6 +182,36 @@ To apply this queue policy to an existing sweep while preserving running cells, 
 A CPU monitor records progress and refreshes partial figures; the finalizer exports portable
 result bundles and plots under the central `results/` and `plots/` directories.
 
+## Whitened logit cross entropy
+
+`adamw_wce_seed42` uses one objective throughout training:
+`H(softmax(A centered_teacher_logits), softmax(A centered_student_logits))`, where
+`A` is the symmetric square root of the existing whitened-MSE metric. The retained
+directions scale by `sqrt(w_k)` and the complement by `sqrt(w_perp)`. This produces
+full 4096-dimensional logits. There is no additional KL or MSE term or auxiliary
+coefficient schedule; the optimizer uses the original AdamW cosine LR schedule.
+
+The exact cached first-batch basis, teacher-sampled data, batch 4096, seed 42, five
+horizons, LR grid, and boundary-expansion procedure match the MSE study. LR selection
+still uses ordinary teacher-sample tune NLL, and evaluation uses ordinary conditional
+KL to the original teacher on the original held-out teacher prefixes.
+
+```bash
+# One objective x five horizons x five LRs. Add --submit to launch.
+uv run --frozen --extra train python -m experiments.true_target.launch_whitened_ce
+
+uv run --frozen --extra train python -m scripts.train_one \
+  --method adamw_wce_seed42 --tokens 62914560 --lr 0.001
+
+# Combined LR-quadratic / ordinary-KL figure, after evaluated results exist.
+uv run --frozen python -m scripts.plot_whitened_ce
+```
+
+The launcher uses `jag-standard,sc-loprio` without a concurrency cap and inherits
+the MSE sweep's recorded failed-node exclusions. A GPU check gates the 25 initial
+cells; CPU jobs monitor progress, retry incomplete cells, expand boundary optima,
+and export results plus `plots/adamw_wce_seed42/scaling.png` automatically.
+
 ## Download evaluated student models
 
 The [public model repository](https://huggingface.co/kothasuhas/infinite_compute_distillation) contains the teacher at its root and every fully evaluated finite student checkpoint available at the publication snapshot. Students are organized under `students/<method>/<run>/`, including all measured LRs and horizons. Each includes its original weights/config, matching tokenizer, and measured evaluation metadata.

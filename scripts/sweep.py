@@ -53,6 +53,9 @@ def main():
     elif args.method in WHITENED_OBJECTIVES.values():
         from experiments.true_target.launch_whitened_mse import pipeline
         pipeline(args.submit)
+    elif args.method == 'adamw_wce_seed42':
+        from experiments.true_target.launch_whitened_ce import pipeline
+        pipeline(args.submit)
     elif args.method == 'adamw_random_target':
         from experiments.random_target.launch import pipeline
         pipeline(args.submit)

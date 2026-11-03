@@ -43,6 +43,9 @@ def analyze(require_complete=True, optimizer_name='adamw', batch_size=BATCH,
         if objective in WHITENED_OBJECTIVES:
             from experiments.true_target.whitened_mse import provenance
             assert row['distillation'] == provenance(objective)
+        if objective == WHITENED_CE_OBJECTIVE:
+            from experiments.true_target.whitened_ce import provenance
+            assert row['distillation'] == provenance()
         if initialization == 'teacher_checkpoint':
             from experiments.true_target.teacher_start import validate_teacher_start
             validate_teacher_start(row['initialization'], manifest)
@@ -96,7 +99,8 @@ if __name__ == '__main__':
     parser.add_argument('--optimizer', choices=['adamw', 'adamh', 'muonh'], default='adamw')
     parser.add_argument('--batch-size', type=int, default=BATCH)
     parser.add_argument('--student-seed', type=int, default=STUDENT_SEED)
-    parser.add_argument('--objective', choices=['sample_nll', 'teacher_cross_entropy', *WHITENED_OBJECTIVES], default='sample_nll')
+    parser.add_argument('--objective', choices=['sample_nll', 'teacher_cross_entropy', WHITENED_CE_OBJECTIVE,
+                                               *WHITENED_OBJECTIVES], default='sample_nll')
     parser.add_argument('--initialization', choices=['random', 'teacher_checkpoint'], default='random')
     parser.add_argument('--training-source', choices=['teacher_samples', 'dclm'], default='teacher_samples')
     args = parser.parse_args()

@@ -29,10 +29,11 @@ METHODS = {
     "adamw_wmse_scheduled_seed42": "KL + scheduled whitened MSE; AdamW, batch 4096, seed 42",
     "adamw_wmse_only_seed42": "Whitened MSE only; AdamW, batch 4096, seed 42",
     "adamw_wmse_fixed_seed42": "KL + fixed 4x whitened MSE; AdamW, batch 4096, seed 42",
+    "adamw_wce_seed42": "Whitened-logit cross-entropy; AdamW, batch 4096, seed 42",
 }
 COMPLETED_METHODS = [method for method in METHODS
                      if method not in {'adamw_logits_from_teacher', 'adamw_logits_dclm_seed42', 'adamw_random_target'}
-                     and not method.startswith('adamw_wmse_')]
+                     and not method.startswith(('adamw_wmse_', 'adamw_wce_'))]
 
 
 def setup_style():
@@ -165,7 +166,7 @@ def make_plots(method, results_dir=None, output_dir=None, allow_partial=False):
     fig.tight_layout(rect=(0, .04 if teacher_start or dclm_inputs else 0, 1, 1))
     fig.savefig(output / 'scaling.png', dpi=300, bbox_inches='tight')
     plt.close(fig)
-    if not method.startswith('adamw_wmse_'):
+    if not method.startswith(('adamw_wmse_', 'adamw_wce_')):
         fig, ax = plt.subplots(figsize=(6, 4.7))
         plot_lr_sweeps(ax, rows, estimates, training_label)
         fig.tight_layout()

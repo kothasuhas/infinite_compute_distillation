@@ -38,6 +38,7 @@ WHITENED_OBJECTIVES = {
     'whitened_mse_only': 'adamw_wmse_only_seed42',
     'kl_whitened_mse_fixed': 'adamw_wmse_fixed_seed42',
 }
+WHITENED_CE_OBJECTIVE = 'whitened_teacher_cross_entropy'
 
 
 def write_json(path, obj):
@@ -85,10 +86,10 @@ def experiment_variant(optimizer_name="adamw", batch_size=BATCH, student_seed=ST
         raise ValueError(objective)
     if initialization != "random":
         raise ValueError(f"Unsupported student initialization: {initialization}")
-    if objective in WHITENED_OBJECTIVES:
+    if objective in WHITENED_OBJECTIVES or objective == WHITENED_CE_OBJECTIVE:
         if (optimizer_name, batch_size, student_seed) != ('adamw', BATCH, TARGET_SEED):
-            raise ValueError('Whitened-MSE comparisons require AdamW, batch 4096, seed 42')
-        return WHITENED_OBJECTIVES[objective]
+            raise ValueError('Whitened-logit comparisons require AdamW, batch 4096, seed 42')
+        return 'adamw_wce_seed42' if objective == WHITENED_CE_OBJECTIVE else WHITENED_OBJECTIVES[objective]
     if objective == "teacher_cross_entropy":
         if (optimizer_name, batch_size, student_seed) == ("adamw", BATCH, TARGET_SEED):
             return "adamw_logits_seed42"

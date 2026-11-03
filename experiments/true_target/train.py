@@ -31,7 +31,8 @@ def train_model(kind, tokens=None, lr=TARGET_LR, debug=False, optimizer_name="ad
         raise ValueError("The true target is fixed; optimizer variants apply only to students")
     output = RESULTS / variant if variant else RESULTS
     num_micro_batches = batch_size // 1024
-    matched_initialization = variant in {"adamw_seed42", "adamw_logits_seed42", "adamw_logits_dclm_seed42"} or objective in WHITENED_OBJECTIVES
+    matched_initialization = (variant in {"adamw_seed42", "adamw_logits_seed42", "adamw_logits_dclm_seed42"}
+                              or objective in WHITENED_OBJECTIVES or objective == WHITENED_CE_OBJECTIVE)
     teacher_start = initialization == "teacher_checkpoint"
     training_loss_fn = None
     objective_info = None
@@ -43,6 +44,10 @@ def train_model(kind, tokens=None, lr=TARGET_LR, debug=False, optimizer_name="ad
         from experiments.true_target.whitened_mse import WhitenedDistillationLoss, provenance
         training_loss_fn = WhitenedDistillationLoss(objective)
         objective_info = provenance(objective)
+    elif objective == WHITENED_CE_OBJECTIVE:
+        from experiments.true_target.whitened_ce import WhitenedCrossEntropyLoss, provenance
+        training_loss_fn = WhitenedCrossEntropyLoss()
+        objective_info = provenance()
     optimizer_factory = None
     optimizer_info = dict(name=optimizer_name, weight_decay=0.1, beta1=0.9, beta2=0.95,
                           epsilon=1e-8, grad_clip=1.0, warmup_fraction=0.01, schedule="cos")
