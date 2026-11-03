@@ -36,7 +36,7 @@ from train import train
 TRAIN_FLOPS, FORWARD_FLOPS = 6, 2
 # Rows per update. The baseline used 4096; smaller batches spend the same tokens
 # and teacher forwards on proportionally more updates.
-ROWS = 1024
+ROWS = 16384
 MICRO_ROWS = 1024
 # Row order: "all" draws the rows uniformly without replacement from all of samples_train,
 # "prefix" permutes the baseline's contiguous prefix; None keeps the stored order.
@@ -64,7 +64,7 @@ TRANSPLANT = None
 FREEZE_FROM = None
 TOP_FROM = 4
 TOP_LR_MULT = 1.0
-SNAPSHOT_FRACTIONS = (0.25, 0.5, 0.75)
+SNAPSHOT_FRACTIONS = ()
 _SEED = 0  # the cell's seed, for the transplant noise
 # Understanding experiment: a wider student than the teacher (overrides of the teacher's
 # architecture, e.g. {"intermediate_size": 3584}); same rows and updates per budget as the
@@ -107,7 +107,7 @@ MSE_LAMBDA0 = 4.0
 OBJECTIVE = "samples"
 # The samples objective's annealed auxiliary (SampleNllLoss keywords): lambda0, alpha
 # (self-whitening exponent, None = off), gamma (tail reweighting); {} is plain NLL.
-SAMPLE_AUX = {"coupled": "adaptive_pool2"}
+SAMPLE_AUX = {}
 # Finite data: train on only the rows of budget DATA_BUDGET (its update count x ROWS rows),
 # reshuffled each epoch, for as many epochs as the budget's updates need; None = fresh rows.
 DATA_BUDGET = None
