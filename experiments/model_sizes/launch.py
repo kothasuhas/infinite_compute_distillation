@@ -109,6 +109,11 @@ def submit_finalizer(job, round_number=0, retry_round=0):
 
 
 def watch_debug(debug_job):
+    with plot_lock():
+        return _watch_debug(debug_job)
+
+
+def _watch_debug(debug_job):
     path = OUTPUT / 'pipeline.json'
     record = json.loads(path.read_text())
     passed = OUTPUT / 'verification.json'

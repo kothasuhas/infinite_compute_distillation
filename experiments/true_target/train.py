@@ -1,6 +1,7 @@
 """Existing hard_dl recipe with target validation and immutable publication."""
 import json
 import math
+from copy import deepcopy
 from pathlib import Path
 import shutil
 import time
@@ -177,7 +178,9 @@ def train_model(kind, tokens=None, lr=TARGET_LR, debug=False, optimizer_name="ad
     if not is_target:
         # Construct students from the frozen target's config, so later changes
         # to the repository's d8 defaults cannot change this comparison.
-        all_configs[student_model] = type(all_configs["d8"]).from_dict(architecture)
+        # HF config construction can normalize nested mappings in place. Keep
+        # the recorded JSON architecture independent of that mutable object.
+        all_configs[student_model] = type(all_configs["d8"]).from_dict(deepcopy(architecture))
         assert bool(target["architecture"].get("qk_norm", False)) == QK_NORM
     all_configs[student_model].bos_token_id = BOS
     all_configs[student_model].eos_token_id = EOS

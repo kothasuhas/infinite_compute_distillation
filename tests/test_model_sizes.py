@@ -1,7 +1,11 @@
 """Architecture scaling and baseline isolation, including odd-depth models."""
 import importlib.util
 import json
+import tempfile
 import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 from experiments.model_sizes.spec import ALL_MODELS, MODELS, architecture_for, parameter_count
 from experiments.true_target.spec import (
@@ -64,6 +68,57 @@ class ModelSizeSpecTest(unittest.TestCase):
             with torch.device('meta'):
                 network = Decoder(cfg)
             self.assertEqual(sum(p.numel() for p in network.parameters()), parameter_count(cfg), model)
+
+    @unittest.skipUnless(importlib.util.find_spec('torch') and importlib.util.find_spec('transformers'),
+                         'Optional training dependencies required')
+    def test_training_keeps_json_provenance_and_baseline_loss_configuration(self):
+        import torch
+        from configs import all_configs
+        from experiments.true_target.native import Decoder
+        import experiments.true_target.train as training
+        import settings
+        from copy import deepcopy
+
+        expected = architecture_for(self.teacher, 'd7')
+        with torch.device('meta'):
+            network = Decoder(expected)
+        captured = {}
+
+        class Rows:
+            def __len__(self):
+                return 65536
+
+        def fake_train(distribution, *args, **kwargs):
+            captured.update(kwargs, student_model=distribution.model_name)
+            return SimpleNamespace(model=network, path=directory,
+                training_outcome=dict(completed_steps=8, total_steps=8))
+
+        settings.WORKDIR.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=settings.WORKDIR) as directory, \
+                patch.dict(all_configs), \
+                patch.object(training, 'RESULTS', Path(directory)), \
+                patch.object(training, 'frozen_manifest', return_value=dict(
+                    architecture=deepcopy(self.teacher), sha256={'model.safetensors':'teacher'})), \
+                patch.object(training, 'TokenRows', return_value=Rows()), \
+                patch('experiments.true_target.training_data.student_training_data',
+                      return_value=(Rows(), {'sha256':'samples'})), \
+                patch.object(training, 'train', side_effect=fake_train), \
+                patch.object(training, 'nll', return_value=7.0), \
+                patch.object(torch.cuda, 'get_device_name', return_value='test device'):
+            row = training.train_model('student', tokens=HORIZONS[0], debug=True, student_model='d7')
+            # Check the actual in-memory record, before JSON coercion can hide
+            # integer keys introduced by transformers' config normalization.
+            self.assertEqual(row['student_architecture'], expected)
+            self.assertEqual(json.loads(json.dumps(row['student_architecture'])), expected)
+            self.assertEqual(row['student_parameter_count'], parameter_count(expected))
+        self.assertEqual(captured['student_model'], 'd7')
+        self.assertEqual(captured['batch_size'], BATCH)
+        self.assertEqual(captured['num_micro_batches'], 4)
+        self.assertEqual(captured['model_seed'], 123)
+        self.assertEqual(captured['training_objective'], 'sample_nll')
+        self.assertIsNone(captured['training_loss_fn'])
+        self.assertIsNone(captured['optimizer_factory'])
+        self.assertIsNone(captured['data_seed'])
 
 
 if __name__ == '__main__':
