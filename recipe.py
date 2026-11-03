@@ -64,13 +64,13 @@ TRANSPLANT = None
 FREEZE_FROM = None
 TOP_FROM = 4
 TOP_LR_MULT = 1.0
-SNAPSHOT_FRACTIONS = ()
+SNAPSHOT_FRACTIONS = (0.25, 0.5, 0.75)
 _SEED = 0  # the cell's seed, for the transplant noise
 # Understanding experiment: a wider student than the teacher (overrides of the teacher's
 # architecture, e.g. {"intermediate_size": 3584}); same rows and updates per budget as the
 # d8 student, so the cell's FLOP count (from the teacher's parameters) understates its compute.
 # Tests whether exact width (spurious minima, symmetric plateaus) causes the floor.
-WIDE = None
+WIDE = {"intermediate_size": 7168}
 # Understanding experiment (black box: teacher outputs only): also query the teacher off the
 # sample distribution. The problem is realizable, so any input distribution with full support
 # has the same minimizers; inputs the teacher never produces separate student solutions that
@@ -107,7 +107,7 @@ MSE_LAMBDA0 = 4.0
 OBJECTIVE = "samples"
 # The samples objective's annealed auxiliary (SampleNllLoss keywords): lambda0, alpha
 # (self-whitening exponent, None = off), gamma (tail reweighting); {} is plain NLL.
-SAMPLE_AUX = {}
+SAMPLE_AUX = {"coupled": "adaptive_pool2"}
 # Finite data: train on only the rows of budget DATA_BUDGET (its update count x ROWS rows),
 # reshuffled each epoch, for as many epochs as the budget's updates need; None = fresh rows.
 DATA_BUDGET = None
@@ -126,7 +126,7 @@ MULTI_K = None
 # Polyak-Ruppert: LR_SCHEDULE "constant" (after the 1% warmup) and AVERAGE_FROM = f swaps in the
 # uniform average of the weights over the last (1 - f) of the updates (asymptotically
 # Fisher-efficient for any conditioning; Polyak & Juditsky 1992). None = last iterate.
-LR_SCHEDULE = "cos"
+LR_SCHEDULE = "linear"
 # Training-stack speed: MuonH batched by matrix shape (muon_fused.py, same arithmetic) and one
 # XLA graph per update with the loss read every 50 updates (train(loss_read_interval)).
 FAST_STEP = True
