@@ -23,7 +23,8 @@ class SamplesRwEmaLoss:
         self.ema = AuxEma(k)
         self.accumulated = None
         self.basis = None
-        self.calls = 0
+        self.calls = 0  # updates (the harness restores this on resume)
+        self.micro_index = 0
         self.positions = 0
         self.teacher_positions = 0
 
@@ -47,7 +48,7 @@ class SamplesRwEmaLoss:
 
     def __call__(self, student, input_ids):
         prefixes, labels = input_ids[:, :-1], input_ids[:, 1:]
-        update = self.calls // self.micro
+        update = self.calls
         lam = self.weight(update)
         model = student.model
         hidden = model.model(input_ids=prefixes, use_cache=False).last_hidden_state
@@ -56,7 +57,7 @@ class SamplesRwEmaLoss:
         flat = logits.reshape(-1, vocab)
         loss = F.cross_entropy(flat, labels.reshape(-1))
         if lam > 0:
-            if self.basis is None or self.calls % (self.refresh * self.micro) == 0:
+            if self.basis is None or (update % self.refresh == 0 and self.micro_index == 0):
                 self._whitening(model, hidden, flat.device)
             with torch.no_grad(), torch.autocast(accelerator.device_type(), enabled=False):
                 y = labels.reshape(-1)
@@ -73,7 +74,7 @@ class SamplesRwEmaLoss:
             g_nll = [torch.zeros_like(p) if a is None else a for p, a in zip(params, g_nll)]
             with torch.no_grad():
                 self.accumulated = g_aux if self.accumulated is None else [a + b for a, b in zip(self.accumulated, g_aux)]
-                if (self.calls + 1) % self.micro == 0:
+                if self.micro_index == self.micro - 1:
                     self.ema.update(list(zip(params, [a / self.micro for a in self.accumulated])))
                     self.accumulated = None
             if self.ema.t > 0:
@@ -82,7 +83,7 @@ class SamplesRwEmaLoss:
                     nll_norm, avg_norm = global_norm(g_nll), global_norm(averaged)
                     s = torch.clamp(nll_norm / (lam * avg_norm).clamp_min(1e-30), max=1.0)
                     total = [n + lam * s * a for n, a in zip(g_nll, averaged)]
-                if update % self.log_every == 0 and self.calls % self.micro == 0:
+                if update % self.log_every == 0 and self.micro_index == 0:
                     print(f"aux ema at update {update} (t {self.ema.t}): max 1/q_y {float(inv.gather(-1, y[:, None]).max()):.3e} "
                           f"|g_nll| {float(nll_norm):.3e} |g_aux now| {float(global_norm(g_aux)):.3e} |ema| {float(avg_norm):.3e} "
                           f"lam {lam:.3f} s {float(s):.3f}", flush=True)
@@ -91,6 +92,9 @@ class SamplesRwEmaLoss:
             with torch.autocast(accelerator.device_type(), enabled=False):
                 linear = sum((t.detach().float() * p.float()).sum() for t, p in zip(total, params))
             loss = loss.detach() + linear - linear.detach()
-        self.calls += 1
+        self.micro_index += 1
+        if self.micro_index == self.micro:
+            self.micro_index = 0
+            self.calls += 1
         self.positions += prefixes.numel()
         return loss
