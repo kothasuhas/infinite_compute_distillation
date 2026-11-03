@@ -15,12 +15,12 @@ from settings import WORKDIR
 from experiments.true_target.spec import (
     BATCH, CONTEXT, DATA, FROZEN, HORIZONS, LEARNING_RATES, PAYLOAD,
     RESULTS, ROOT, SAMPLE_SEEDS, STUDENT_SEED, TARGET_SEED, TUNE_ROWS, TEST_ROWS,
-    write_json,
+    write_json, student_id,
 )
 from experiments.true_target.launch import CPUS, MEM, ENV, GPUS, MAX_CONCURRENT
 from experiments.true_target.queue_policy import QUEUE, GPU_LAUNCH_OPTIONS
 from experiments.random_target.target import freeze_random_target, verify_target
-from slurm_launch import launch_job, launch_job_array
+from slurm_launch import launch_job, launch_job_array, queue_info
 
 METHOD = 'adamw_random_target'
 SCOPE_ENV = 'ICD_RANDOM_TARGET_WORKER'
@@ -200,9 +200,75 @@ def pipeline(submit=False, prepare_only=False):
     return record
 
 
+def fill_smallest_largest(submit=False):
+    """Fill the lowest LR used anywhere in this sweep at its longest horizon."""
+    if os.environ.get(SCOPE_ENV) != '1':
+        child = WORKDIR / 'random_target_seed42_v1'
+        command = [sys.executable, '-m', 'experiments.random_target.launch', '--fill-smallest-largest']
+        if submit:
+            command.append('--submit')
+        return subprocess.run(command, env={**os.environ, 'ICD_WORKDIR': str(child), SCOPE_ENV: '1'}, check=True)
+    required_path = RESULTS / 'required.json'
+    required = json.loads(required_path.read_text())
+    tokens, lr = max(HORIZONS), min(rate for _, rate in required)
+    result_path = RESULTS / f'{student_id(tokens, lr)}.json'
+    row = json.loads(result_path.read_text()) if result_path.exists() else {}
+    finished = row.get('complete') and 'test' in row and not row.get('divergent')
+    call = f"train_model(kind='student', tokens={tokens}, lr={lr!r})"
+    print(json.dumps(dict(method=METHOD, tokens=tokens, lr=lr, finished=bool(finished), submit=submit)), flush=True)
+    if not submit:
+        print(f'train_student(tokens={tokens}, lr={lr!r})', flush=True)
+        return
+    manifest = verify_target(FROZEN)
+    if not stage_ready('samples') or not stage_ready('debug'):
+        raise RuntimeError('The original random-target corpus and GPU verification must be ready')
+    record_path = RESULTS / 'fill_smallest_largest.json'
+    if record_path.exists() and not finished:
+        print('The missing-cell follow-up is already submitted; preserving its jobs', flush=True)
+        return json.loads(record_path.read_text())
+    expansion_path = RESULTS / 'lr_expansion_user_smallest_largest.json'
+    write_json(expansion_path, dict(calls=[call], requested_cell=[tokens, lr], reason='Fill lowest LR at largest horizon'))
+    if [tokens, lr] not in required:
+        required.append([tokens, lr])
+        write_json(required_path, sorted(required))
+    if not finished:
+        # Keep follow-up retries in the user's expanded pool, including known
+        # failed-node exclusions, without changing the random-target workdir.
+        from settings import SLURM_EXCLUDE
+        policy = WORKDIR.parent / 'cache/true_target/whitened_mse_pipeline/node_exclusions.json'
+        extra = json.loads(policy.read_text())['nodes'] if policy.exists() else []
+        exclude = ','.join(filter(None, [SLURM_EXCLUDE, ','.join(extra)]))
+        followup_env = dict(JOB_ENV, ICD_SLURM_PARTITIONS=queue_info('jag_sc_loprio')[1],
+                            ICD_SLURM_EXCLUDE=exclude)
+        for key in ('TMPDIR', 'TORCHINDUCTOR_CACHE_DIR', 'TRITON_CACHE_DIR', 'WANDB_DIR'):
+            Path(followup_env[key]).mkdir(parents=True, exist_ok=True)
+        job = launch_job(f'train_student(tokens={tokens}, lr={lr!r})', 'jag_sc_loprio', GPUS,
+                         cpus=CPUS, mem=MEM, extra_env=followup_env, exclude=exclude,
+                         use_default_exclusions=False, time_limit='24:00:00')
+        write_json(expansion_path, dict(calls=[call], job=job, requested_cell=[tokens, lr]))
+        finalizer = launch_job('finalize()', 'cpu', 0, cpus=4, mem=32,
+                              dependency=f'afterany:{job}', extra_env=followup_env, time_limit='01:00:00')
+        record = dict(job=job, finalize=finalizer, tokens=tokens, lr=lr,
+                      target_sha256=manifest['sha256'], target_kind='random',
+                      student_seed=STUDENT_SEED, batch_size=BATCH)
+        write_json(record_path, record)
+        write_json(RESULTS / 'finalized.json', dict(complete=False, pending_cells=[[tokens, lr]],
+                   reason='Requested lowest-LR largest-horizon run is pending', job=job, finalize=finalizer))
+    from experiments.true_target.analyze import analyze
+    from scripts.export_results import export
+    analysis = analyze(require_complete=bool(finished))
+    export(METHOD)
+    print(f'Random-target plot rebuilt: {analysis["completed"]}/{len(required)} evaluated cells', flush=True)
+    return analysis
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--submit', action='store_true')
     parser.add_argument('--prepare-only', action='store_true')
+    parser.add_argument('--fill-smallest-largest', action='store_true')
     args = parser.parse_args()
-    pipeline(args.submit, args.prepare_only)
+    if args.fill_smallest_largest:
+        fill_smallest_largest(args.submit)
+    else:
+        pipeline(args.submit, args.prepare_only)

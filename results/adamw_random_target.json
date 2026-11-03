@@ -1,0 +1,2158 @@
+{
+  "method": "adamw_random_target",
+  "required": [
+    [
+      62914560,
+      9.999999999999999e-05
+    ],
+    [
+      62914560,
+      0.0003
+    ],
+    [
+      62914560,
+      0.001
+    ],
+    [
+      62914560,
+      0.003
+    ],
+    [
+      62914560,
+      0.006
+    ],
+    [
+      62914560,
+      0.01
+    ],
+    [
+      125829120,
+      9.999999999999999e-05
+    ],
+    [
+      125829120,
+      0.0003
+    ],
+    [
+      125829120,
+      0.001
+    ],
+    [
+      125829120,
+      0.003
+    ],
+    [
+      125829120,
+      0.006
+    ],
+    [
+      125829120,
+      0.01
+    ],
+    [
+      251658240,
+      9.999999999999999e-05
+    ],
+    [
+      251658240,
+      0.0003
+    ],
+    [
+      251658240,
+      0.001
+    ],
+    [
+      251658240,
+      0.003
+    ],
+    [
+      251658240,
+      0.006
+    ],
+    [
+      251658240,
+      0.01
+    ],
+    [
+      503316480,
+      9.999999999999999e-05
+    ],
+    [
+      503316480,
+      0.0003
+    ],
+    [
+      503316480,
+      0.001
+    ],
+    [
+      503316480,
+      0.003
+    ],
+    [
+      503316480,
+      0.006
+    ],
+    [
+      503316480,
+      0.01
+    ],
+    [
+      1006632960,
+      9.999999999999999e-05
+    ],
+    [
+      1006632960,
+      0.0003
+    ],
+    [
+      1006632960,
+      0.001
+    ],
+    [
+      1006632960,
+      0.003
+    ],
+    [
+      1006632960,
+      0.006
+    ],
+    [
+      1006632960,
+      0.01
+    ]
+  ],
+  "runs": [
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 7.9916311129927635,
+      "input_tokens": 1073741824,
+      "lr": 0.0003,
+      "model_seed": 123,
+      "name": "d8-t1006632960-lr0.0003-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "predicted_tokens": 1006632960,
+      "student_initialization": "random",
+      "target_kind": "random",
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "0de428f0ff15b7c9b7d224be053060699de84fa5c64286d4e1f71b3d7c679a64"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.15625637918162738,
+          "se": 7.799642649849597e-05,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 7.990864469720691,
+          "se": 9.02050550739077e-05,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 7.9905889203419065,
+          "se": 0.0004154581686959117,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 7.834608091063274,
+          "se": 4.689969494175483e-05,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 7.834114167388179,
+          "se": 0.00099076280712585,
+          "sequences": 65536
+        }
+      },
+      "training_data": {
+        "available_sequences": 67108864,
+        "order": "fixed contiguous prefix without repetition",
+        "predicted_tokens": 1006632960,
+        "repeated_sequences": 0,
+        "sequence_presentations": 67108864,
+        "sha256": "8450ef11e2a45b61768f80cc663af003e4e2760b984e6c26001401762ee45d44",
+        "source": "teacher_samples",
+        "split": "samples_train",
+        "unique_predicted_tokens": 1006632960,
+        "unique_sequences": 67108864
+      },
+      "training_objective": "sample_nll",
+      "training_source": "teacher_samples"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 7.9895711205899715,
+      "input_tokens": 1073741824,
+      "lr": 0.001,
+      "model_seed": 123,
+      "name": "d8-t1006632960-lr0.001-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "predicted_tokens": 1006632960,
+      "student_initialization": "random",
+      "target_kind": "random",
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "0de428f0ff15b7c9b7d224be053060699de84fa5c64286d4e1f71b3d7c679a64"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.1545089905119994,
+          "se": 7.778917991522647e-05,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 7.989147159583808,
+          "se": 8.988685280744552e-05,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 7.988715623798271,
+          "se": 0.000416155808007268,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 7.83463816861331,
+          "se": 4.6897852918831545e-05,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 7.8340920801856555,
+          "se": 0.0009907279195083788,
+          "sequences": 65536
+        }
+      },
+      "training_data": {
+        "available_sequences": 67108864,
+        "order": "fixed contiguous prefix without repetition",
+        "predicted_tokens": 1006632960,
+        "repeated_sequences": 0,
+        "sequence_presentations": 67108864,
+        "sha256": "8450ef11e2a45b61768f80cc663af003e4e2760b984e6c26001401762ee45d44",
+        "source": "teacher_samples",
+        "split": "samples_train",
+        "unique_predicted_tokens": 1006632960,
+        "unique_sequences": 67108864
+      },
+      "training_objective": "sample_nll",
+      "training_source": "teacher_samples"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 8.095524534583092,
+      "input_tokens": 1073741824,
+      "lr": 0.003,
+      "model_seed": 123,
+      "name": "d8-t1006632960-lr0.003-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "predicted_tokens": 1006632960,
+      "student_initialization": "random",
+      "target_kind": "random",
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "0de428f0ff15b7c9b7d224be053060699de84fa5c64286d4e1f71b3d7c679a64"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.26060675366215946,
+          "se": 9.495077195579152e-05,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 8.095244917232776,
+          "se": 9.964858069409393e-05,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 8.095233893831391,
+          "se": 0.0003394425094698358,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 7.83463816861331,
+          "se": 4.6897852918831545e-05,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 7.8340920801856555,
+          "se": 0.0009907279195083788,
+          "sequences": 65536
+        }
+      },
+      "training_data": {
+        "available_sequences": 67108864,
+        "order": "fixed contiguous prefix without repetition",
+        "predicted_tokens": 1006632960,
+        "repeated_sequences": 0,
+        "sequence_presentations": 67108864,
+        "sha256": "8450ef11e2a45b61768f80cc663af003e4e2760b984e6c26001401762ee45d44",
+        "source": "teacher_samples",
+        "split": "samples_train",
+        "unique_predicted_tokens": 1006632960,
+        "unique_sequences": 67108864
+      },
+      "training_objective": "sample_nll",
+      "training_source": "teacher_samples"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 8.096742376685143,
+      "input_tokens": 1073741824,
+      "lr": 0.006,
+      "model_seed": 123,
+      "name": "d8-t1006632960-lr0.006-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "predicted_tokens": 1006632960,
+      "student_initialization": "random",
+      "target_kind": "random",
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "0de428f0ff15b7c9b7d224be053060699de84fa5c64286d4e1f71b3d7c679a64"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.2617369881452305,
+          "se": 9.522290568894899e-05,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 8.0963441687054,
+          "se": 9.970151621766986e-05,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 8.096381617873703,
+          "se": 0.00033825914963567634,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 7.834607183867774,
+          "se": 4.689990074748643e-05,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 7.834060510060226,
+          "se": 0.0009907489302143377,
+          "sequences": 65536
+        }
+      },
+      "training_data": {
+        "available_sequences": 67108864,
+        "order": "fixed contiguous prefix without repetition",
+        "predicted_tokens": 1006632960,
+        "repeated_sequences": 0,
+        "sequence_presentations": 67108864,
+        "sha256": "8450ef11e2a45b61768f80cc663af003e4e2760b984e6c26001401762ee45d44",
+        "source": "teacher_samples",
+        "split": "samples_train",
+        "unique_predicted_tokens": 1006632960,
+        "unique_sequences": 67108864
+      },
+      "training_objective": "sample_nll",
+      "training_source": "teacher_samples"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 8.097391627728939,
+      "input_tokens": 1073741824,
+      "lr": 0.01,
+      "model_seed": 123,
+      "name": "d8-t1006632960-lr0.01-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "predicted_tokens": 1006632960,
+      "student_initialization": "random",
+      "target_kind": "random",
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "0de428f0ff15b7c9b7d224be053060699de84fa5c64286d4e1f71b3d7c679a64"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.26235866576121225,
+          "se": 9.535968846058191e-05,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 8.096965845135855,
+          "se": 9.983507158062852e-05,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 8.09701317517829,
+          "se": 0.00033761730693842093,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 7.834607183867774,
+          "se": 4.689990074748643e-05,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 7.834060510060226,
+          "se": 0.0009907489302143377,
+          "sequences": 65536
+        }
+      },
+      "training_data": {
+        "available_sequences": 67108864,
+        "order": "fixed contiguous prefix without repetition",
+        "predicted_tokens": 1006632960,
+        "repeated_sequences": 0,
+        "sequence_presentations": 67108864,
+        "sha256": "8450ef11e2a45b61768f80cc663af003e4e2760b984e6c26001401762ee45d44",
+        "source": "teacher_samples",
+        "split": "samples_train",
+        "unique_predicted_tokens": 1006632960,
+        "unique_sequences": 67108864
+      },
+      "training_objective": "sample_nll",
+      "training_source": "teacher_samples"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 8.07166814059019,
+      "input_tokens": 134217728,
+      "lr": 9.999999999999999e-05,
+      "model_seed": 123,
+      "name": "d8-t125829120-lr0.0001-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "predicted_tokens": 125829120,
+      "student_initialization": "random",
+      "target_kind": "random",
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "0de428f0ff15b7c9b7d224be053060699de84fa5c64286d4e1f71b3d7c679a64"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.2365300047471237,
+          "se": 9.000889360944997e-05,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 8.07113809591101,
+          "se": 9.833004892552536e-05,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 8.071226013311389,
+          "se": 0.00036332412138659744,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 7.834608091063274,
+          "se": 4.689969494175483e-05,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 7.834114167388179,
+          "se": 0.00099076280712585,
+          "sequences": 65536
+        }
+      },
+      "training_data": {
+        "available_sequences": 67108864,
+        "order": "fixed contiguous prefix without repetition",
+        "predicted_tokens": 125829120,
+        "repeated_sequences": 0,
+        "sequence_presentations": 8388608,
+        "sha256": "8450ef11e2a45b61768f80cc663af003e4e2760b984e6c26001401762ee45d44",
+        "source": "teacher_samples",
+        "split": "samples_train",
+        "unique_predicted_tokens": 125829120,
+        "unique_sequences": 8388608
+      },
+      "training_objective": "sample_nll",
+      "training_source": "teacher_samples"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 8.047962762415409,
+      "input_tokens": 134217728,
+      "lr": 0.0003,
+      "model_seed": 123,
+      "name": "d8-t125829120-lr0.0003-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "predicted_tokens": 125829120,
+      "student_initialization": "random",
+      "target_kind": "random",
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "0de428f0ff15b7c9b7d224be053060699de84fa5c64286d4e1f71b3d7c679a64"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.21284346225502304,
+          "se": 8.929524065794642e-05,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 8.04748163218028,
+          "se": 9.909770341283602e-05,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 8.047491158677076,
+          "se": 0.00037913437736978743,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 7.83463816861331,
+          "se": 4.6897852918831545e-05,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 7.8340920801856555,
+          "se": 0.0009907279195083788,
+          "sequences": 65536
+        }
+      },
+      "training_data": {
+        "available_sequences": 67108864,
+        "order": "fixed contiguous prefix without repetition",
+        "predicted_tokens": 125829120,
+        "repeated_sequences": 0,
+        "sequence_presentations": 8388608,
+        "sha256": "8450ef11e2a45b61768f80cc663af003e4e2760b984e6c26001401762ee45d44",
+        "source": "teacher_samples",
+        "split": "samples_train",
+        "unique_predicted_tokens": 125829120,
+        "unique_sequences": 8388608
+      },
+      "training_objective": "sample_nll",
+      "training_source": "teacher_samples"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 8.071125194430351,
+      "input_tokens": 134217728,
+      "lr": 0.001,
+      "model_seed": 123,
+      "name": "d8-t125829120-lr0.001-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "predicted_tokens": 125829120,
+      "student_initialization": "random",
+      "target_kind": "random",
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "0de428f0ff15b7c9b7d224be053060699de84fa5c64286d4e1f71b3d7c679a64"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.23619170605525142,
+          "se": 9.682971911982855e-05,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 8.070829873715411,
+          "se": 0.00010408163309752297,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 8.070883610889723,
+          "se": 0.0003617856700207434,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 7.83463816861331,
+          "se": 4.6897852918831545e-05,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 7.8340920801856555,
+          "se": 0.0009907279195083788,
+          "sequences": 65536
+        }
+      },
+      "training_data": {
+        "available_sequences": 67108864,
+        "order": "fixed contiguous prefix without repetition",
+        "predicted_tokens": 125829120,
+        "repeated_sequences": 0,
+        "sequence_presentations": 8388608,
+        "sha256": "8450ef11e2a45b61768f80cc663af003e4e2760b984e6c26001401762ee45d44",
+        "source": "teacher_samples",
+        "split": "samples_train",
+        "unique_predicted_tokens": 125829120,
+        "unique_sequences": 8388608
+      },
+      "training_objective": "sample_nll",
+      "training_source": "teacher_samples"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 8.0963851287961,
+      "input_tokens": 134217728,
+      "lr": 0.003,
+      "model_seed": 123,
+      "name": "d8-t125829120-lr0.003-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "predicted_tokens": 125829120,
+      "student_initialization": "random",
+      "target_kind": "random",
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "0de428f0ff15b7c9b7d224be053060699de84fa5c64286d4e1f71b3d7c679a64"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.2613509894492836,
+          "se": 9.505812359312109e-05,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 8.095989152279799,
+          "se": 9.96183424733338e-05,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 8.095970791355285,
+          "se": 0.00033841795517547965,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 7.83463816861331,
+          "se": 4.6897852918831545e-05,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 7.8340920801856555,
+          "se": 0.0009907279195083788,
+          "sequences": 65536
+        }
+      },
+      "training_data": {
+        "available_sequences": 67108864,
+        "order": "fixed contiguous prefix without repetition",
+        "predicted_tokens": 125829120,
+        "repeated_sequences": 0,
+        "sequence_presentations": 8388608,
+        "sha256": "8450ef11e2a45b61768f80cc663af003e4e2760b984e6c26001401762ee45d44",
+        "source": "teacher_samples",
+        "split": "samples_train",
+        "unique_predicted_tokens": 125829120,
+        "unique_sequences": 8388608
+      },
+      "training_objective": "sample_nll",
+      "training_source": "teacher_samples"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 8.097048334777355,
+      "input_tokens": 134217728,
+      "lr": 0.006,
+      "model_seed": 123,
+      "name": "d8-t125829120-lr0.006-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "predicted_tokens": 125829120,
+      "student_initialization": "random",
+      "target_kind": "random",
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "0de428f0ff15b7c9b7d224be053060699de84fa5c64286d4e1f71b3d7c679a64"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.2620777090978663,
+          "se": 9.53664502931155e-05,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 8.09671587311459,
+          "se": 9.98106470504891e-05,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 8.096704584573672,
+          "se": 0.0003378189001976896,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 7.83463816861331,
+          "se": 4.6897852918831545e-05,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 7.8340920801856555,
+          "se": 0.0009907279195083788,
+          "sequences": 65536
+        }
+      },
+      "training_data": {
+        "available_sequences": 67108864,
+        "order": "fixed contiguous prefix without repetition",
+        "predicted_tokens": 125829120,
+        "repeated_sequences": 0,
+        "sequence_presentations": 8388608,
+        "sha256": "8450ef11e2a45b61768f80cc663af003e4e2760b984e6c26001401762ee45d44",
+        "source": "teacher_samples",
+        "split": "samples_train",
+        "unique_predicted_tokens": 125829120,
+        "unique_sequences": 8388608
+      },
+      "training_objective": "sample_nll",
+      "training_source": "teacher_samples"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 8.097224302589893,
+      "input_tokens": 134217728,
+      "lr": 0.01,
+      "model_seed": 123,
+      "name": "d8-t125829120-lr0.01-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "predicted_tokens": 125829120,
+      "student_initialization": "random",
+      "target_kind": "random",
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "0de428f0ff15b7c9b7d224be053060699de84fa5c64286d4e1f71b3d7c679a64"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.2622869395881935,
+          "se": 9.537403909584193e-05,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 8.096925104757247,
+          "se": 9.981022103460633e-05,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 8.096909064102874,
+          "se": 0.000337698959992908,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 7.83463816861331,
+          "se": 4.6897852918831545e-05,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 7.8340920801856555,
+          "se": 0.0009907279195083788,
+          "sequences": 65536
+        }
+      },
+      "training_data": {
+        "available_sequences": 67108864,
+        "order": "fixed contiguous prefix without repetition",
+        "predicted_tokens": 125829120,
+        "repeated_sequences": 0,
+        "sequence_presentations": 8388608,
+        "sha256": "8450ef11e2a45b61768f80cc663af003e4e2760b984e6c26001401762ee45d44",
+        "source": "teacher_samples",
+        "split": "samples_train",
+        "unique_predicted_tokens": 125829120,
+        "unique_sequences": 8388608
+      },
+      "training_objective": "sample_nll",
+      "training_source": "teacher_samples"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 8.045701183378696,
+      "input_tokens": 268435456,
+      "lr": 9.999999999999999e-05,
+      "model_seed": 123,
+      "name": "d8-t251658240-lr0.0001-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "predicted_tokens": 251658240,
+      "student_initialization": "random",
+      "target_kind": "random",
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "0de428f0ff15b7c9b7d224be053060699de84fa5c64286d4e1f71b3d7c679a64"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.21038518036039022,
+          "se": 8.737782724449674e-05,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 8.044992369992542,
+          "se": 9.75703702377427e-05,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 8.045027511609078,
+          "se": 0.0003814378371066939,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 7.834607183867774,
+          "se": 4.689990074748643e-05,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 7.834060510060226,
+          "se": 0.0009907489302143377,
+          "sequences": 65536
+        }
+      },
+      "training_data": {
+        "available_sequences": 67108864,
+        "order": "fixed contiguous prefix without repetition",
+        "predicted_tokens": 251658240,
+        "repeated_sequences": 0,
+        "sequence_presentations": 16777216,
+        "sha256": "8450ef11e2a45b61768f80cc663af003e4e2760b984e6c26001401762ee45d44",
+        "source": "teacher_samples",
+        "split": "samples_train",
+        "unique_predicted_tokens": 251658240,
+        "unique_sequences": 16777216
+      },
+      "training_objective": "sample_nll",
+      "training_source": "teacher_samples"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 8.028869599103928,
+      "input_tokens": 268435456,
+      "lr": 0.0003,
+      "model_seed": 123,
+      "name": "d8-t251658240-lr0.0003-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "predicted_tokens": 251658240,
+      "student_initialization": "random",
+      "target_kind": "random",
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "0de428f0ff15b7c9b7d224be053060699de84fa5c64286d4e1f71b3d7c679a64"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.19346515719166746,
+          "se": 8.574597844154781e-05,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 8.028072345798137,
+          "se": 9.644779399815818e-05,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 8.027943383800448,
+          "se": 0.0003917391037574899,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 7.834607183867774,
+          "se": 4.689990074748643e-05,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 7.834060510060226,
+          "se": 0.0009907489302143377,
+          "sequences": 65536
+        }
+      },
+      "training_data": {
+        "available_sequences": 67108864,
+        "order": "fixed contiguous prefix without repetition",
+        "predicted_tokens": 251658240,
+        "repeated_sequences": 0,
+        "sequence_presentations": 16777216,
+        "sha256": "8450ef11e2a45b61768f80cc663af003e4e2760b984e6c26001401762ee45d44",
+        "source": "teacher_samples",
+        "split": "samples_train",
+        "unique_predicted_tokens": 251658240,
+        "unique_sequences": 16777216
+      },
+      "training_objective": "sample_nll",
+      "training_source": "teacher_samples"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 8.046477787196636,
+      "input_tokens": 268435456,
+      "lr": 0.001,
+      "model_seed": 123,
+      "name": "d8-t251658240-lr0.001-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "predicted_tokens": 251658240,
+      "student_initialization": "random",
+      "target_kind": "random",
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "0de428f0ff15b7c9b7d224be053060699de84fa5c64286d4e1f71b3d7c679a64"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.21125136810542244,
+          "se": 9.429260536447343e-05,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 8.04585946287989,
+          "se": 0.00010344885025595485,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 8.045786832006343,
+          "se": 0.00038169462866455956,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 7.834608091063274,
+          "se": 4.689969494175483e-05,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 7.834114167388179,
+          "se": 0.00099076280712585,
+          "sequences": 65536
+        }
+      },
+      "training_data": {
+        "available_sequences": 67108864,
+        "order": "fixed contiguous prefix without repetition",
+        "predicted_tokens": 251658240,
+        "repeated_sequences": 0,
+        "sequence_presentations": 16777216,
+        "sha256": "8450ef11e2a45b61768f80cc663af003e4e2760b984e6c26001401762ee45d44",
+        "source": "teacher_samples",
+        "split": "samples_train",
+        "unique_predicted_tokens": 251658240,
+        "unique_sequences": 16777216
+      },
+      "training_objective": "sample_nll",
+      "training_source": "teacher_samples"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 8.095427356660366,
+      "input_tokens": 268435456,
+      "lr": 0.003,
+      "model_seed": 123,
+      "name": "d8-t251658240-lr0.003-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "predicted_tokens": 251658240,
+      "student_initialization": "random",
+      "target_kind": "random",
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "0de428f0ff15b7c9b7d224be053060699de84fa5c64286d4e1f71b3d7c679a64"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.2604689374541067,
+          "se": 9.508014151702286e-05,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 8.095077025573119,
+          "se": 9.981257107284698e-05,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 8.095138117147144,
+          "se": 0.0003395632069754446,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 7.834608091063274,
+          "se": 4.689969494175483e-05,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 7.834114167388179,
+          "se": 0.00099076280712585,
+          "sequences": 65536
+        }
+      },
+      "training_data": {
+        "available_sequences": 67108864,
+        "order": "fixed contiguous prefix without repetition",
+        "predicted_tokens": 251658240,
+        "repeated_sequences": 0,
+        "sequence_presentations": 16777216,
+        "sha256": "8450ef11e2a45b61768f80cc663af003e4e2760b984e6c26001401762ee45d44",
+        "source": "teacher_samples",
+        "split": "samples_train",
+        "unique_predicted_tokens": 251658240,
+        "unique_sequences": 16777216
+      },
+      "training_objective": "sample_nll",
+      "training_source": "teacher_samples"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 8.097124934196472,
+      "input_tokens": 268435456,
+      "lr": 0.006,
+      "model_seed": 123,
+      "name": "d8-t251658240-lr0.006-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "predicted_tokens": 251658240,
+      "student_initialization": "random",
+      "target_kind": "random",
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "0de428f0ff15b7c9b7d224be053060699de84fa5c64286d4e1f71b3d7c679a64"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.2621474283680527,
+          "se": 9.529376088871267e-05,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 8.09675551555847,
+          "se": 9.974642458840708e-05,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 8.0967823479059,
+          "se": 0.0003376353780099266,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 7.834608091063274,
+          "se": 4.689969494175483e-05,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 7.834114167388179,
+          "se": 0.00099076280712585,
+          "sequences": 65536
+        }
+      },
+      "training_data": {
+        "available_sequences": 67108864,
+        "order": "fixed contiguous prefix without repetition",
+        "predicted_tokens": 251658240,
+        "repeated_sequences": 0,
+        "sequence_presentations": 16777216,
+        "sha256": "8450ef11e2a45b61768f80cc663af003e4e2760b984e6c26001401762ee45d44",
+        "source": "teacher_samples",
+        "split": "samples_train",
+        "unique_predicted_tokens": 251658240,
+        "unique_sequences": 16777216
+      },
+      "training_objective": "sample_nll",
+      "training_source": "teacher_samples"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 8.097624354064465,
+      "input_tokens": 268435456,
+      "lr": 0.01,
+      "model_seed": 123,
+      "name": "d8-t251658240-lr0.01-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "predicted_tokens": 251658240,
+      "student_initialization": "random",
+      "target_kind": "random",
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "0de428f0ff15b7c9b7d224be053060699de84fa5c64286d4e1f71b3d7c679a64"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.2626797284844997,
+          "se": 9.566218106326514e-05,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 8.097317893400032,
+          "se": 0.00010014994805990396,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 8.097327260624297,
+          "se": 0.00033721511661657266,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 7.83463816861331,
+          "se": 4.6897852918831545e-05,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 7.8340920801856555,
+          "se": 0.0009907279195083788,
+          "sequences": 65536
+        }
+      },
+      "training_data": {
+        "available_sequences": 67108864,
+        "order": "fixed contiguous prefix without repetition",
+        "predicted_tokens": 251658240,
+        "repeated_sequences": 0,
+        "sequence_presentations": 16777216,
+        "sha256": "8450ef11e2a45b61768f80cc663af003e4e2760b984e6c26001401762ee45d44",
+        "source": "teacher_samples",
+        "split": "samples_train",
+        "unique_predicted_tokens": 251658240,
+        "unique_sequences": 16777216
+      },
+      "training_objective": "sample_nll",
+      "training_source": "teacher_samples"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 8.024279188364744,
+      "input_tokens": 536870912,
+      "lr": 9.999999999999999e-05,
+      "model_seed": 123,
+      "name": "d8-t503316480-lr0.0001-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "predicted_tokens": 503316480,
+      "student_initialization": "random",
+      "target_kind": "random",
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "0de428f0ff15b7c9b7d224be053060699de84fa5c64286d4e1f71b3d7c679a64"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.18901949229200454,
+          "se": 8.375038888731604e-05,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 8.02362668056594,
+          "se": 9.485332628717228e-05,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 8.023523542400653,
+          "se": 0.0003944510915001599,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 7.834607183867774,
+          "se": 4.689990074748643e-05,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 7.834060510060226,
+          "se": 0.0009907489302143377,
+          "sequences": 65536
+        }
+      },
+      "training_data": {
+        "available_sequences": 67108864,
+        "order": "fixed contiguous prefix without repetition",
+        "predicted_tokens": 503316480,
+        "repeated_sequences": 0,
+        "sequence_presentations": 33554432,
+        "sha256": "8450ef11e2a45b61768f80cc663af003e4e2760b984e6c26001401762ee45d44",
+        "source": "teacher_samples",
+        "split": "samples_train",
+        "unique_predicted_tokens": 503316480,
+        "unique_sequences": 33554432
+      },
+      "training_objective": "sample_nll",
+      "training_source": "teacher_samples"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 8.0103903375566,
+      "input_tokens": 536870912,
+      "lr": 0.0003,
+      "model_seed": 123,
+      "name": "d8-t503316480-lr0.0003-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "predicted_tokens": 503316480,
+      "student_initialization": "random",
+      "target_kind": "random",
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "0de428f0ff15b7c9b7d224be053060699de84fa5c64286d4e1f71b3d7c679a64"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.17522624665525655,
+          "se": 8.205030714081338e-05,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 8.009834341064561,
+          "se": 9.3468838670089e-05,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 8.009585724757926,
+          "se": 0.0004035060191424245,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 7.834608091063274,
+          "se": 4.689969494175483e-05,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 7.834114167388179,
+          "se": 0.00099076280712585,
+          "sequences": 65536
+        }
+      },
+      "training_data": {
+        "available_sequences": 67108864,
+        "order": "fixed contiguous prefix without repetition",
+        "predicted_tokens": 503316480,
+        "repeated_sequences": 0,
+        "sequence_presentations": 33554432,
+        "sha256": "8450ef11e2a45b61768f80cc663af003e4e2760b984e6c26001401762ee45d44",
+        "source": "teacher_samples",
+        "split": "samples_train",
+        "unique_predicted_tokens": 503316480,
+        "unique_sequences": 33554432
+      },
+      "training_objective": "sample_nll",
+      "training_source": "teacher_samples"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 8.012507516890764,
+      "input_tokens": 536870912,
+      "lr": 0.001,
+      "model_seed": 123,
+      "name": "d8-t503316480-lr0.001-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "predicted_tokens": 503316480,
+      "student_initialization": "random",
+      "target_kind": "random",
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "0de428f0ff15b7c9b7d224be053060699de84fa5c64286d4e1f71b3d7c679a64"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.17725886426069337,
+          "se": 8.441246896124751e-05,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 8.011888550310687,
+          "se": 9.533347360140308e-05,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 8.01153148366393,
+          "se": 0.00040345360584469664,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 7.8346296837044065,
+          "se": 4.689451992650377e-05,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 7.834088691335637,
+          "se": 0.0009907318763411194,
+          "sequences": 65536
+        }
+      },
+      "training_data": {
+        "available_sequences": 67108864,
+        "order": "fixed contiguous prefix without repetition",
+        "predicted_tokens": 503316480,
+        "repeated_sequences": 0,
+        "sequence_presentations": 33554432,
+        "sha256": "8450ef11e2a45b61768f80cc663af003e4e2760b984e6c26001401762ee45d44",
+        "source": "teacher_samples",
+        "split": "samples_train",
+        "unique_predicted_tokens": 503316480,
+        "unique_sequences": 33554432
+      },
+      "training_objective": "sample_nll",
+      "training_source": "teacher_samples"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 8.094895288348198,
+      "input_tokens": 536870912,
+      "lr": 0.003,
+      "model_seed": 123,
+      "name": "d8-t503316480-lr0.003-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "predicted_tokens": 503316480,
+      "student_initialization": "random",
+      "target_kind": "random",
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "0de428f0ff15b7c9b7d224be053060699de84fa5c64286d4e1f71b3d7c679a64"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.2598536047844391,
+          "se": 9.518423654935348e-05,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 8.094483283901354,
+          "se": 0.00010011756001633393,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 8.094540064612374,
+          "se": 0.00033988934358121075,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 7.8346296837044065,
+          "se": 4.689451992650377e-05,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 7.834088691335637,
+          "se": 0.0009907318763411194,
+          "sequences": 65536
+        }
+      },
+      "training_data": {
+        "available_sequences": 67108864,
+        "order": "fixed contiguous prefix without repetition",
+        "predicted_tokens": 503316480,
+        "repeated_sequences": 0,
+        "sequence_presentations": 33554432,
+        "sha256": "8450ef11e2a45b61768f80cc663af003e4e2760b984e6c26001401762ee45d44",
+        "source": "teacher_samples",
+        "split": "samples_train",
+        "unique_predicted_tokens": 503316480,
+        "unique_sequences": 33554432
+      },
+      "training_objective": "sample_nll",
+      "training_source": "teacher_samples"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 8.096970543265343,
+      "input_tokens": 536870912,
+      "lr": 0.006,
+      "model_seed": 123,
+      "name": "d8-t503316480-lr0.006-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "predicted_tokens": 503316480,
+      "student_initialization": "random",
+      "target_kind": "random",
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "0de428f0ff15b7c9b7d224be053060699de84fa5c64286d4e1f71b3d7c679a64"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.26199074058217775,
+          "se": 9.52756096081747e-05,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 8.096620418713428,
+          "se": 9.971350309369642e-05,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 8.096648138349337,
+          "se": 0.00033775201023166944,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 7.8346296837044065,
+          "se": 4.689451992650377e-05,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 7.834088691335637,
+          "se": 0.0009907318763411194,
+          "sequences": 65536
+        }
+      },
+      "training_data": {
+        "available_sequences": 67108864,
+        "order": "fixed contiguous prefix without repetition",
+        "predicted_tokens": 503316480,
+        "repeated_sequences": 0,
+        "sequence_presentations": 33554432,
+        "sha256": "8450ef11e2a45b61768f80cc663af003e4e2760b984e6c26001401762ee45d44",
+        "source": "teacher_samples",
+        "split": "samples_train",
+        "unique_predicted_tokens": 503316480,
+        "unique_sequences": 33554432
+      },
+      "training_objective": "sample_nll",
+      "training_source": "teacher_samples"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 8.09733134508133,
+      "input_tokens": 536870912,
+      "lr": 0.01,
+      "model_seed": 123,
+      "name": "d8-t503316480-lr0.01-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "predicted_tokens": 503316480,
+      "student_initialization": "random",
+      "target_kind": "random",
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "0de428f0ff15b7c9b7d224be053060699de84fa5c64286d4e1f71b3d7c679a64"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.2623366977065871,
+          "se": 9.544394578789075e-05,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 8.096966377692297,
+          "se": 9.988618398457207e-05,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 8.097003355900597,
+          "se": 0.00033756803564883263,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 7.8346296837044065,
+          "se": 4.689451992650377e-05,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 7.834088691335637,
+          "se": 0.0009907318763411194,
+          "sequences": 65536
+        }
+      },
+      "training_data": {
+        "available_sequences": 67108864,
+        "order": "fixed contiguous prefix without repetition",
+        "predicted_tokens": 503316480,
+        "repeated_sequences": 0,
+        "sequence_presentations": 33554432,
+        "sha256": "8450ef11e2a45b61768f80cc663af003e4e2760b984e6c26001401762ee45d44",
+        "source": "teacher_samples",
+        "split": "samples_train",
+        "unique_predicted_tokens": 503316480,
+        "unique_sequences": 33554432
+      },
+      "training_objective": "sample_nll",
+      "training_source": "teacher_samples"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 8.09030196070671,
+      "input_tokens": 67108864,
+      "lr": 9.999999999999999e-05,
+      "model_seed": 123,
+      "name": "d8-t62914560-lr0.0001-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "predicted_tokens": 62914560,
+      "student_initialization": "random",
+      "target_kind": "random",
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "0de428f0ff15b7c9b7d224be053060699de84fa5c64286d4e1f71b3d7c679a64"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.2552234663467061,
+          "se": 9.30421590921006e-05,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 8.089831552002579,
+          "se": 9.883333609636521e-05,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 8.089894512766477,
+          "se": 0.00034675321108125284,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 7.834608091063274,
+          "se": 4.689969494175483e-05,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 7.834114167388179,
+          "se": 0.00099076280712585,
+          "sequences": 65536
+        }
+      },
+      "training_data": {
+        "available_sequences": 67108864,
+        "order": "fixed contiguous prefix without repetition",
+        "predicted_tokens": 62914560,
+        "repeated_sequences": 0,
+        "sequence_presentations": 4194304,
+        "sha256": "8450ef11e2a45b61768f80cc663af003e4e2760b984e6c26001401762ee45d44",
+        "source": "teacher_samples",
+        "split": "samples_train",
+        "unique_predicted_tokens": 62914560,
+        "unique_sequences": 4194304
+      },
+      "training_objective": "sample_nll",
+      "training_source": "teacher_samples"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 8.073417730629444,
+      "input_tokens": 67108864,
+      "lr": 0.0003,
+      "model_seed": 123,
+      "name": "d8-t62914560-lr0.0003-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "predicted_tokens": 62914560,
+      "student_initialization": "random",
+      "target_kind": "random",
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "0de428f0ff15b7c9b7d224be053060699de84fa5c64286d4e1f71b3d7c679a64"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.2384927113522508,
+          "se": 9.161353524451095e-05,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 8.073100801455439,
+          "se": 9.965157382772325e-05,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 8.07330455581905,
+          "se": 0.0003612551500437043,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 7.834608091063274,
+          "se": 4.689969494175483e-05,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 7.834114167388179,
+          "se": 0.00099076280712585,
+          "sequences": 65536
+        }
+      },
+      "training_data": {
+        "available_sequences": 67108864,
+        "order": "fixed contiguous prefix without repetition",
+        "predicted_tokens": 62914560,
+        "repeated_sequences": 0,
+        "sequence_presentations": 4194304,
+        "sha256": "8450ef11e2a45b61768f80cc663af003e4e2760b984e6c26001401762ee45d44",
+        "source": "teacher_samples",
+        "split": "samples_train",
+        "unique_predicted_tokens": 62914560,
+        "unique_sequences": 4194304
+      },
+      "training_objective": "sample_nll",
+      "training_source": "teacher_samples"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 8.08488616347313,
+      "input_tokens": 67108864,
+      "lr": 0.001,
+      "model_seed": 123,
+      "name": "d8-t62914560-lr0.001-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "predicted_tokens": 62914560,
+      "student_initialization": "random",
+      "target_kind": "random",
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "0de428f0ff15b7c9b7d224be053060699de84fa5c64286d4e1f71b3d7c679a64"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.24981220488893996,
+          "se": 9.438745018349517e-05,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 8.084441887920548,
+          "se": 0.00010055623629462165,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 8.084514898551788,
+          "se": 0.0003499107675466763,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 7.8346296837044065,
+          "se": 4.689451992650377e-05,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 7.834088691335637,
+          "se": 0.0009907318763411194,
+          "sequences": 65536
+        }
+      },
+      "training_data": {
+        "available_sequences": 67108864,
+        "order": "fixed contiguous prefix without repetition",
+        "predicted_tokens": 62914560,
+        "repeated_sequences": 0,
+        "sequence_presentations": 4194304,
+        "sha256": "8450ef11e2a45b61768f80cc663af003e4e2760b984e6c26001401762ee45d44",
+        "source": "teacher_samples",
+        "split": "samples_train",
+        "unique_predicted_tokens": 62914560,
+        "unique_sequences": 4194304
+      },
+      "training_objective": "sample_nll",
+      "training_source": "teacher_samples"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 8.095973804593086,
+      "input_tokens": 67108864,
+      "lr": 0.003,
+      "model_seed": 123,
+      "name": "d8-t62914560-lr0.003-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "predicted_tokens": 62914560,
+      "student_initialization": "random",
+      "target_kind": "random",
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "0de428f0ff15b7c9b7d224be053060699de84fa5c64286d4e1f71b3d7c679a64"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.26088612087460206,
+          "se": 9.486436952067422e-05,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 8.09551580153493,
+          "se": 9.94880367657466e-05,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 8.095551882803193,
+          "se": 0.00033925570688931195,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 7.8346296837044065,
+          "se": 4.689451992650377e-05,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 7.834088691335637,
+          "se": 0.0009907318763411194,
+          "sequences": 65536
+        }
+      },
+      "training_data": {
+        "available_sequences": 67108864,
+        "order": "fixed contiguous prefix without repetition",
+        "predicted_tokens": 62914560,
+        "repeated_sequences": 0,
+        "sequence_presentations": 4194304,
+        "sha256": "8450ef11e2a45b61768f80cc663af003e4e2760b984e6c26001401762ee45d44",
+        "source": "teacher_samples",
+        "split": "samples_train",
+        "unique_predicted_tokens": 62914560,
+        "unique_sequences": 4194304
+      },
+      "training_objective": "sample_nll",
+      "training_source": "teacher_samples"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 8.097322553396225,
+      "input_tokens": 67108864,
+      "lr": 0.006,
+      "model_seed": 123,
+      "name": "d8-t62914560-lr0.006-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "predicted_tokens": 62914560,
+      "student_initialization": "random",
+      "target_kind": "random",
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "0de428f0ff15b7c9b7d224be053060699de84fa5c64286d4e1f71b3d7c679a64"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.2622545109065868,
+          "se": 9.525362779848571e-05,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 8.09688418845326,
+          "se": 9.963732936785559e-05,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 8.096926271125994,
+          "se": 0.0003376101592197201,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 7.8346296837044065,
+          "se": 4.689451992650377e-05,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 7.834088691335637,
+          "se": 0.0009907318763411194,
+          "sequences": 65536
+        }
+      },
+      "training_data": {
+        "available_sequences": 67108864,
+        "order": "fixed contiguous prefix without repetition",
+        "predicted_tokens": 62914560,
+        "repeated_sequences": 0,
+        "sequence_presentations": 4194304,
+        "sha256": "8450ef11e2a45b61768f80cc663af003e4e2760b984e6c26001401762ee45d44",
+        "source": "teacher_samples",
+        "split": "samples_train",
+        "unique_predicted_tokens": 62914560,
+        "unique_sequences": 4194304
+      },
+      "training_objective": "sample_nll",
+      "training_source": "teacher_samples"
+    },
+    {
+      "batch_size": 4096,
+      "complete": true,
+      "final_validation_nll": 8.097845658659935,
+      "input_tokens": 67108864,
+      "lr": 0.01,
+      "model_seed": 123,
+      "name": "d8-t62914560-lr0.01-seed123",
+      "num_micro_batches": 4,
+      "optimizer": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "epsilon": 1e-08,
+        "grad_clip": 1.0,
+        "name": "adamw",
+        "schedule": "cos",
+        "warmup_fraction": 0.01,
+        "weight_decay": 0.1
+      },
+      "predicted_tokens": 62914560,
+      "student_initialization": "random",
+      "target_kind": "random",
+      "target_sha256": {
+        "config.json": "fffec1ca45bfbd265317dc60c0df73127fa4edc937159ffeedfbb3b546ac5532",
+        "model.safetensors": "0de428f0ff15b7c9b7d224be053060699de84fa5c64286d4e1f71b3d7c679a64"
+      },
+      "test": {
+        "conditional_kl": {
+          "mean": 0.2628328208977564,
+          "se": 9.54973405388702e-05,
+          "sequences": 65536
+        },
+        "distribution": "true_target_samples",
+        "expected_cross_entropy": {
+          "mean": 8.097462498873938,
+          "se": 9.990061690378952e-05,
+          "sequences": 65536
+        },
+        "nll": {
+          "mean": 8.097498111725145,
+          "se": 0.0003374830662333675,
+          "sequences": 262144
+        },
+        "note": "SE clusters by sequence; KL integrates vocabulary exactly on independent target prefixes",
+        "target_conditional_entropy": {
+          "mean": 7.8346296837044065,
+          "se": 4.689451992650377e-05,
+          "sequences": 65536
+        },
+        "target_nll_on_kl_prefixes": {
+          "mean": 7.834088691335637,
+          "se": 0.0009907318763411194,
+          "sequences": 65536
+        }
+      },
+      "training_data": {
+        "available_sequences": 67108864,
+        "order": "fixed contiguous prefix without repetition",
+        "predicted_tokens": 62914560,
+        "repeated_sequences": 0,
+        "sequence_presentations": 4194304,
+        "sha256": "8450ef11e2a45b61768f80cc663af003e4e2760b984e6c26001401762ee45d44",
+        "source": "teacher_samples",
+        "split": "samples_train",
+        "unique_predicted_tokens": 62914560,
+        "unique_sequences": 4194304
+      },
+      "training_objective": "sample_nll",
+      "training_source": "teacher_samples"
+    }
+  ],
+  "source_variant": ""
+}
