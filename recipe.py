@@ -48,6 +48,8 @@ TRAIN_SPLIT = "samples_trainx16"
 ROW_OFFSET = 0
 # read past the split's end by wrapping around (a second pass with a moved student)
 ROW_WRAP = False
+# the first row depends on the seed: a warm-started cell has no other seed-dependent state
+ROW_SEED_SHIFT = False
 # Updates = BUDGET_MULT x the budget's update count: the loop's budgets stop at B4 (67.1M rows), so
 # a run past one pass of samples_train multiplies (its harness FLOP count understates by this factor).
 BUDGET_MULT = 1
@@ -152,6 +154,30 @@ FAST_STEP = True
 COMPILE_FORWARD = True
 AVERAGE_FROM = None
 EMA = None
+
+
+class SeedRows(TokenRows):
+    """The split read from a seed-dependent row, wrapping at its end, with no index array."""
+
+    def __init__(self, path, length, offset):
+        super().__init__(path, length, None, repeat=True)
+        self.offset = int(offset)
+
+    def __getitem__(self, idx):
+        n = self.metadata["num_sequences"]
+        if isinstance(idx, slice):
+            start, stop, step = idx.indices(self.length)
+            return {"input_ids": self.tokens[(np.arange(start, stop, step, dtype=np.int64) + self.offset) % n]}
+        if idx < 0:
+            idx += self.length
+        if not 0 <= idx < self.length:
+            raise IndexError(idx)
+        return {"input_ids": self.tokens[(idx + self.offset) % n]}
+
+    def select(self, indices):
+        if not isinstance(indices, range) or indices.start != 0 or indices.step != 1:
+            raise ValueError("Only contiguous prefixes are supported")
+        return SeedRows(self.path, indices.stop, self.offset)
 
 
 class QueryRows:
@@ -364,6 +390,8 @@ def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
         # inputs beyond the harness's own splits live in the pack's shared workdir
         if ROW_WRAP:
             dataset = TokenRows(Path(os.environ["ICD_SHARED_WORKDIR"]) / "data/true_target" / TRAIN_SPLIT, updates * ROWS, repeat=True)
+        elif ROW_SEED_SHIFT:
+            dataset = SeedRows(Path(os.environ["ICD_SHARED_WORKDIR"]) / "data/true_target" / TRAIN_SPLIT, updates * ROWS, ROW_OFFSET + (seed - 42) * 123_456_789)
         else:
             dataset = TokenRows(Path(os.environ["ICD_SHARED_WORKDIR"]) / "data/true_target" / TRAIN_SPLIT, updates * ROWS,
                                 np.arange(ROW_OFFSET, ROW_OFFSET + updates * ROWS, dtype=np.int64) if ROW_OFFSET else None)
@@ -391,6 +419,7 @@ def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
 
         dataset = MultiLabelRows(dataset, draw_labels(dataset, MULTI_K, seed + 7))
         sampled_positions = len(dataset) * PAYLOAD
+    print("ROW_DIGEST seed", seed, "first rows", __import__("hashlib").sha1(np.asarray(dataset[0:8]["input_ids"]).tobytes()).hexdigest()[:12], flush=True)
     validation = TokenRows(DATA / "samples_tune", 4096)
     if WIDE:
         # The harness evaluator refuses students without the teacher's architecture (the
