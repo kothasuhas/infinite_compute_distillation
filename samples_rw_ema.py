@@ -16,11 +16,12 @@ from samples_only import self_whitening
 
 class SamplesRwEmaLoss:
     def __init__(self, updates, micro=1, k=1000, lambda0=0.5, alpha=0.5, start=0.1, hold=0.5, end=0.8, rank=511,
-                 refresh=100, floor=1e-5, log_every=200):
+                 refresh=100, floor=1e-5, log_every=200, aux_only=None):
         self.updates, self.micro, self.lambda0, self.alpha = updates, micro, lambda0, alpha
         self.start, self.hold, self.end, self.rank, self.refresh, self.floor = start, hold, end, rank, refresh, floor
         self.log_every = log_every
         self.ema = AuxEma(k)
+        self.aux_only = aux_only  # v14.3: name substrings, the auxiliary reaches only these parameters
         self.accumulated = None
         self.basis = None
         self.diagnostics = {}
@@ -69,23 +70,28 @@ class SamplesRwEmaLoss:
                 g = g - g.mean(dim=-1, keepdim=True)
                 g = self.w_perp * g + ((g @ self.basis) * self.w_minus_perp) @ self.basis.T
                 g = g / vocab
-            params = [p for p in student.parameters() if p.requires_grad]
+            named = [(n, p) for n, p in student.named_parameters() if p.requires_grad]
+            params = [p for _, p in named]
+            scoped = [i for i, (n, _) in enumerate(named) if self.aux_only is None or any(key in n for key in self.aux_only)]
+            self.ema.names = [named[i][0] for i in scoped]
             surrogate = (flat * g).sum() / flat.shape[0]
-            g_aux = torch.autograd.grad(surrogate, params, retain_graph=True, allow_unused=True)
+            g_aux = torch.autograd.grad(surrogate, [params[i] for i in scoped], retain_graph=True, allow_unused=True)
             g_nll = torch.autograd.grad(loss, params, allow_unused=True)
-            g_aux = [torch.zeros_like(p) if a is None else a for p, a in zip(params, g_aux)]
+            g_aux = [torch.zeros_like(params[i]) if a is None else a for i, a in zip(scoped, g_aux)]
             g_nll = [torch.zeros_like(p) if a is None else a for p, a in zip(params, g_nll)]
             with torch.no_grad():
                 self.accumulated = g_aux if self.accumulated is None else [a + b for a, b in zip(self.accumulated, g_aux)]
                 if self.micro_index == self.micro - 1:
-                    self.ema.update(list(zip(params, [a / self.micro for a in self.accumulated])))
+                    self.ema.update(list(zip([params[i] for i in scoped], [a / self.micro for a in self.accumulated])))
                     self.accumulated = None
             if self.ema.t > 0:
                 with torch.no_grad():
                     averaged = self.ema.averaged()
-                    nll_norm, avg_norm = global_norm(g_nll), global_norm(averaged)
+                    nll_norm, avg_norm = global_norm([g_nll[i] for i in scoped]), global_norm(averaged)
                     s = torch.clamp(nll_norm / (lam * avg_norm).clamp_min(1e-30), max=1.0)
-                    total = [n + lam * s * a for n, a in zip(g_nll, averaged)]
+                    total = list(g_nll)
+                    for i, a in zip(scoped, averaged):
+                        total[i] = total[i] + lam * s * a
                 if update % self.log_every == 0 or (update + 1) % 512 == 0 or (update + 2) % 512 == 0:
                     self.diagnostics = {"lam": lam, "s": float(s), "g_nll_norm": float(nll_norm)}
                 if update % self.log_every == 0 and self.micro_index == 0:

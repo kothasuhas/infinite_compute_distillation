@@ -11,6 +11,7 @@ class AuxEma:
     def __init__(self, k):
         self.k, self.decay = int(k), 1.0 - 1.0 / int(k)
         self.t = 0
+        self.names = None  # the parameters the buffers belong to, when scoped
         self.buffers = None
 
     @torch.no_grad()
@@ -25,7 +26,7 @@ class AuxEma:
 
     def save(self, model, path, **extra):
         """The bias-corrected average, per parameter name, for the offline signal read (ema_signal.py)."""
-        names = [n for n, p in model.named_parameters() if p.requires_grad]
+        names = self.names or [n for n, p in model.named_parameters() if p.requires_grad]
         averaged = {n: a.detach().float().cpu() for n, a in zip(names, self.averaged())}
         torch.save({"ema": averaged, "t": self.t, "k": self.k, **extra}, path)
 
