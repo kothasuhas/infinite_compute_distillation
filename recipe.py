@@ -36,7 +36,7 @@ from train import train
 TRAIN_FLOPS, FORWARD_FLOPS = 6, 2
 # Rows per update. The baseline used 4096; smaller batches spend the same tokens
 # and teacher forwards on proportionally more updates.
-ROWS = 1024
+ROWS = 16384
 MICRO_ROWS = 1024
 # Row order: "all" draws the rows uniformly without replacement from all of samples_train,
 # "prefix" permutes the baseline's contiguous prefix; None keeps the stored order.
@@ -49,10 +49,10 @@ ROW_OFFSET = 0
 # read past the split's end by wrapping around (a second pass with a moved student)
 ROW_WRAP = False
 # the first row depends on the seed: a warm-started cell has no other seed-dependent state
-ROW_SEED_SHIFT = False
+ROW_SEED_SHIFT = True
 # Updates = BUDGET_MULT x the budget's update count: the loop's budgets stop at B4 (67.1M rows), so
 # a run past one pass of samples_train multiplies (its harness FLOP count understates by this factor).
-BUDGET_MULT = 1
+BUDGET_MULT = 16
 # Task t015: auxiliary T=2 KL weight, held for 50% of updates, linearly to 0 by 80%.
 AUX_LAMBDA0 = 1.0
 AUX_TEMPERATURE = 2.0
@@ -60,7 +60,7 @@ AUX_TEMPERATURE = 2.0
 # directory under the shared workdir: the golden teacher, or a snapshot of its own training
 # run) instead of the seed-42 initialization, with a fresh optimizer; None keeps the random
 # init. EVAL_ONLY evaluates WARM itself, without training (the KL a warm start begins from).
-WARM = None
+WARM = "ckpts/warm/rw-a05-s8192"
 EVAL_ONLY = False
 # "teacher": rescale every matrix the MuonH/AdamH Hyperball keeps at a fixed norm (the
 # hidden linear weights and the output head) to the golden teacher's Frobenius norm, after
@@ -76,7 +76,7 @@ TRANSPLANT = None
 FREEZE_FROM = None
 TOP_FROM = 4
 TOP_LR_MULT = 1.0
-SNAPSHOT_FRACTIONS = (0.5,)
+SNAPSHOT_FRACTIONS = (0.25, 0.5, 0.75)
 _SEED = 0  # the cell's seed, for the transplant noise
 # Understanding experiment: a wider student than the teacher (overrides of the teacher's
 # architecture, e.g. {"intermediate_size": 3584}); same rows and updates per budget as the
@@ -125,7 +125,7 @@ SAMPLE_AUX = {}
 # `negatives` student draws). Keys: DiscCotrainLoss arguments and diag_rows. None = off.
 # v13 B3: samples unbiased RW with the auxiliary averaged over k updates (samples_rw_ema.py); None is off.
 RW_EMA = None
-DISC = {"lambda0": 4.0, "alpha": 1.0, "negatives": 32, "d_lr": 1e-4, "head_lr": 3e-4, "diag_every": 200, "diag_rows": 256}
+DISC = None
 # Finite data: train on only the rows of budget DATA_BUDGET (its update count x ROWS rows),
 # reshuffled each epoch, for as many epochs as the budget's updates need; None = fresh rows.
 DATA_BUDGET = None
@@ -144,7 +144,7 @@ MULTI_K = None
 # Polyak-Ruppert: LR_SCHEDULE "constant" (after the 1% warmup) and AVERAGE_FROM = f swaps in the
 # uniform average of the weights over the last (1 - f) of the updates (asymptotically
 # Fisher-efficient for any conditioning; Polyak & Juditsky 1992). None = last iterate.
-LR_SCHEDULE = "linear"
+LR_SCHEDULE = "cos"
 # Training-stack speed: MuonH batched by matrix shape (muon_fused.py, same arithmetic) and one
 # XLA graph per update with the loss read every 50 updates (train(loss_read_interval)).
 FAST_STEP = True
