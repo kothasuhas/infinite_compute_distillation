@@ -78,8 +78,8 @@ FREEZE_FROM = None
 # teacher-width WARM into a wider student (WIDE), its units first and the extra MLP units silent.
 REINIT = ()
 WARM_PADDED = False
-TOP_FROM = 4
-TOP_LR_MULT = 1.0
+TOP_FROM = 1
+TOP_LR_MULT = 0.1
 SNAPSHOT_FRACTIONS = (0.25, 0.5, 0.75)
 _SEED = 0  # the cell's seed, for the transplant noise
 # Understanding experiment: a wider student than the teacher (overrides of the teacher's
