@@ -16,7 +16,14 @@ def layer_of(name):
     return int(m.group(1)) if m else None
 
 
+def hf_name(name):
+    """A parameter name as the HF causal LM has it, also when read through the Distribution (model.model., model.lm_head.) or a compiled wrapper."""
+    name = name.replace("_orig_mod.", "")
+    return name.removeprefix("model.") if name.startswith(("model.model.", "model.lm_head.")) else name
+
+
 def is_top(name, k):
+    name = hf_name(name)
     i = layer_of(name)
     return (i is not None and i >= k) or name.startswith(("model.norm.", "lm_head."))
 

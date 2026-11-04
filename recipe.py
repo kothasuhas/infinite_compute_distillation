@@ -262,6 +262,8 @@ def top_build_optimizer(model, optimizer_name, learning_rate, weight_decay, beta
                                         masked_weight_decay=masked_weight_decay, adamh_adam_lr=aux_lr,
                                         optimizer_epsilon=optimizer_epsilon)
     top = {id(p) for name, p in model.named_parameters() if p1_init.is_top(name, TOP_FROM)}
+    if not {id(model.model.lm_head.weight), id(model.model.model.norm.weight)} <= top:
+        raise RuntimeError("top_build_optimizer: lm_head or the final norm is outside the top group")
     groups = []
     for group in base.param_groups:
         for chosen, mult in ((False, 1.0), (True, TOP_LR_MULT)):
