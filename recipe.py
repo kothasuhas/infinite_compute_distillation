@@ -362,8 +362,11 @@ def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
     else:
         # fresh teacher rows of another split (same sampler, own seed), read in stored order; campaign
         # inputs beyond the harness's own splits live in the pack's shared workdir
-        dataset = TokenRows(Path(os.environ["ICD_SHARED_WORKDIR"]) / "data/true_target" / TRAIN_SPLIT, updates * ROWS,
-                            np.arange(ROW_OFFSET, ROW_OFFSET + updates * ROWS, dtype=np.int64) % TokenRows(Path(os.environ["ICD_SHARED_WORKDIR"]) / "data/true_target" / TRAIN_SPLIT).metadata["num_sequences"] if (ROW_OFFSET or ROW_WRAP) else None)
+        if ROW_WRAP:
+            dataset = TokenRows(Path(os.environ["ICD_SHARED_WORKDIR"]) / "data/true_target" / TRAIN_SPLIT, updates * ROWS, repeat=True)
+        else:
+            dataset = TokenRows(Path(os.environ["ICD_SHARED_WORKDIR"]) / "data/true_target" / TRAIN_SPLIT, updates * ROWS,
+                                np.arange(ROW_OFFSET, ROW_OFFSET + updates * ROWS, dtype=np.int64) if ROW_OFFSET else None)
         if dataset.metadata["target_sha256"] != target["sha256"]:
             raise ValueError(f"{TRAIN_SPLIT} comes from a different teacher")
     if DATA_BUDGET is not None:
