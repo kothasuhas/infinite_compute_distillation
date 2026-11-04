@@ -6,22 +6,29 @@ The update's gradient is g_NLL + lam s EMA(g_aux), lam on the schedule (lambda0,
 `end`), s = min(1, |g_NLL| / |lam EMA|) over all parameters (clip_to_nll). Two backward passes per loss call. micro calls make
 one update: the auxiliary gradient is accumulated over them and enters the EMA once per update. Every `log_every` updates the log
 prints max(1 / q_y), the gradient norms and s, so a window dominated by single events shows up."""
+import numpy as np
 import torch
 from torch.nn import functional as F
 
 import accelerator
 from aux_ema import AuxEma, global_norm
+from experiments.true_target import native
+from experiments.true_target.logit_distillation import soft_cross_entropy
+from experiments.true_target.spec import FROZEN
 from samples_only import self_whitening
 
 
 class SamplesRwEmaLoss:
     def __init__(self, updates, micro=1, k=1000, lambda0=0.5, alpha=0.5, start=0.1, hold=0.5, end=0.8, rank=511,
-                 refresh=100, floor=1e-5, log_every=200, aux_only=None):
+                 refresh=100, floor=1e-5, log_every=200, aux_only=None, mix=None):
         self.updates, self.micro, self.lambda0, self.alpha = updates, micro, lambda0, alpha
         self.start, self.hold, self.end, self.rank, self.refresh, self.floor = start, hold, end, rank, refresh, floor
         self.log_every = log_every
         self.ema = AuxEma(k)
         self.aux_only = aux_only  # v14.3: name substrings, the auxiliary reaches only these parameters
+        # M: the main term is exact KL and the auxiliary's target (1 - mix) exact RW (clip 100) + mix one-sample RW
+        self.mix = mix
+        self.teacher = None
         self.accumulated = None
         self.basis = None
         self.diagnostics = {}
@@ -59,7 +66,16 @@ class SamplesRwEmaLoss:
         logits = model.lm_head(hidden).float()
         vocab = logits.shape[-1]
         flat = logits.reshape(-1, vocab)
-        loss = F.cross_entropy(flat, labels.reshape(-1))
+        if self.mix is None:
+            loss = F.cross_entropy(flat, labels.reshape(-1))
+        else:
+            if self.teacher is None:
+                self.teacher = native.load_decoder(FROZEN, device=input_ids.device)
+                self.teacher.eval()
+            with torch.no_grad():
+                teacher_logits, cache = self.teacher(prefixes)
+                del cache
+            loss = soft_cross_entropy(logits, teacher_logits)
         if lam > 0:
             if self.basis is None or (update % self.refresh == 0 and self.micro_index == 0):
                 self._whitening(model, hidden, flat.device)
@@ -67,6 +83,9 @@ class SamplesRwEmaLoss:
                 y = labels.reshape(-1)
                 inv = (-F.log_softmax(flat.detach(), dim=-1)).clamp(max=80.0).exp()
                 g = 1.0 - F.one_hot(y, vocab).float() * inv
+                if self.mix is not None:
+                    log_ratio = F.log_softmax(teacher_logits.detach().float().reshape(-1, vocab), -1) + (inv.clamp_min(1e-30)).log()
+                    g = (1.0 - self.mix) * (1.0 - log_ratio.clamp(max=float(np.log(100.0))).exp()) + self.mix * g
                 g = g - g.mean(dim=-1, keepdim=True)
                 g = self.w_perp * g + ((g @ self.basis) * self.w_minus_perp) @ self.basis.T
                 g = g / vocab
