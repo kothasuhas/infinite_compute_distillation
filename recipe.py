@@ -459,6 +459,8 @@ def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
             path.mkdir(parents=True, exist_ok=True)
             state = {k: v.detach().to("cpu", copy=True) for k, v in model.model.state_dict().items()}
             model.model.save_pretrained(str(path), state_dict=state)
+            if getattr(loss, "ema", None) is not None and loss.ema.t > 0:
+                loss.ema.save(model, path / "aux_ema.pt", **getattr(loss, "diagnostics", {}))
             print(f"snapshot at update {completed_steps}", flush=True)
 
     def record(_model, step, value):

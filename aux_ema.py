@@ -23,6 +23,12 @@ class AuxEma:
                             for b, (_, g) in zip(self.buffers, grads)]
         self.t += 1
 
+    def save(self, model, path, **extra):
+        """The bias-corrected average, per parameter name, for the offline signal read (ema_signal.py)."""
+        names = [n for n, p in model.named_parameters() if p.requires_grad]
+        averaged = {n: a.detach().float().cpu() for n, a in zip(names, self.averaged())}
+        torch.save({"ema": averaged, "t": self.t, "k": self.k, **extra}, path)
+
     def averaged(self):
         correction = 1.0 - self.decay ** self.t
         return [b / correction for b in self.buffers]

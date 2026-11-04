@@ -23,6 +23,7 @@ class SamplesRwEmaLoss:
         self.ema = AuxEma(k)
         self.accumulated = None
         self.basis = None
+        self.diagnostics = {}
         self.calls = 0  # updates (the harness restores this on resume)
         self.micro_index = 0
         self.positions = 0
@@ -83,6 +84,8 @@ class SamplesRwEmaLoss:
                     nll_norm, avg_norm = global_norm(g_nll), global_norm(averaged)
                     s = torch.clamp(nll_norm / (lam * avg_norm).clamp_min(1e-30), max=1.0)
                     total = [n + lam * s * a for n, a in zip(g_nll, averaged)]
+                if update % self.log_every == 0 or (update + 1) % 512 == 0 or (update + 2) % 512 == 0:
+                    self.diagnostics = {"lam": lam, "s": float(s), "g_nll_norm": float(nll_norm)}
                 if update % self.log_every == 0 and self.micro_index == 0:
                     print(f"aux ema at update {update} (t {self.ema.t}): max 1/q_y {float(inv.gather(-1, y[:, None]).max()):.3e} "
                           f"|g_nll| {float(nll_norm):.3e} |g_aux now| {float(global_norm(g_aux)):.3e} |ema| {float(avg_norm):.3e} "
