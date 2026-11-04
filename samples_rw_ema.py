@@ -48,6 +48,8 @@ class SamplesRwEmaLoss:
         self.w_perp = w_perp
 
     def __call__(self, student, input_ids):
+        if self.micro_index > 0:
+            accelerator.sync()  # one XLA graph per micro-batch: traced micro-batches otherwise pile up on one chip
         prefixes, labels = input_ids[:, :-1], input_ids[:, 1:]
         update = self.calls
         lam = self.weight(update)
