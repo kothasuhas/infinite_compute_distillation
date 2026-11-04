@@ -52,7 +52,7 @@ ROW_WRAP = False
 ROW_SEED_SHIFT = True
 # Updates = BUDGET_MULT x the budget's update count: the loop's budgets stop at B4 (67.1M rows), so
 # a run past one pass of samples_train multiplies (its harness FLOP count understates by this factor).
-BUDGET_MULT = 16
+BUDGET_MULT = 8
 # Task t015: auxiliary T=2 KL weight, held for 50% of updates, linearly to 0 by 80%.
 AUX_LAMBDA0 = 1.0
 AUX_TEMPERATURE = 2.0
@@ -60,7 +60,7 @@ AUX_TEMPERATURE = 2.0
 # directory under the shared workdir: the golden teacher, or a snapshot of its own training
 # run) instead of the seed-42 initialization, with a fresh optimizer; None keeps the random
 # init. EVAL_ONLY evaluates WARM itself, without training (the KL a warm start begins from).
-WARM = "ckpts/warm/rw-a05-s8192"
+WARM = "ckpts/warm/prune-rw-b4-s42"
 EVAL_ONLY = False
 # "teacher": rescale every matrix the MuonH/AdamH Hyperball keeps at a fixed norm (the
 # hidden linear weights and the output head) to the golden teacher's Frobenius norm, after
@@ -74,6 +74,10 @@ RADIUS = None
 # SNAPSHOT_FRACTIONS: save the student at these fractions of its updates (model/snapshots/step-N).
 TRANSPLANT = None
 FREEZE_FROM = None
+# With WARM: REINIT puts these decoder layers back to the fresh init after loading; WARM_PADDED loads a
+# teacher-width WARM into a wider student (WIDE), its units first and the extra MLP units silent.
+REINIT = ()
+WARM_PADDED = False
 TOP_FROM = 4
 TOP_LR_MULT = 1.0
 SNAPSHOT_FRACTIONS = (0.25, 0.5, 0.75)
@@ -82,7 +86,7 @@ _SEED = 0  # the cell's seed, for the transplant noise
 # architecture, e.g. {"intermediate_size": 3584}); same rows and updates per budget as the
 # d8 student, so the cell's FLOP count (from the teacher's parameters) understates its compute.
 # Tests whether exact width (spurious minima, symmetric plateaus) causes the floor.
-WIDE = {"intermediate_size": 7168}
+WIDE = None
 # Understanding experiment (black box: teacher outputs only): also query the teacher off the
 # sample distribution. The problem is realizable, so any input distribution with full support
 # has the same minimizers; inputs the teacher never produces separate student solutions that
@@ -144,7 +148,7 @@ MULTI_K = None
 # Polyak-Ruppert: LR_SCHEDULE "constant" (after the 1% warmup) and AVERAGE_FROM = f swaps in the
 # uniform average of the weights over the last (1 - f) of the updates (asymptotically
 # Fisher-efficient for any conditioning; Polyak & Juditsky 1992). None = last iterate.
-LR_SCHEDULE = "cos"
+LR_SCHEDULE = "linear"
 # Training-stack speed: MuonH batched by matrix shape (muon_fused.py, same arithmetic) and one
 # XLA graph per update with the loss read every 50 updates (train(loss_read_interval)).
 FAST_STEP = True
@@ -283,13 +287,31 @@ def warm_start(distribution):
         return
     path = _PRETRAINED or Path(os.environ["ICD_SHARED_WORKDIR"]) / WARM
     state = load_file(str(path / "model.safetensors"), device="cpu")
+    if WARM_PADDED:
+        import torch
+
+        import p1_init
+
+        n = p1_init.transplant(distribution.model, state, 0, 0.0)
+        with torch.no_grad():
+            emb = distribution.model.model.embed_tokens.weight
+            emb.copy_(state["model.embed_tokens.weight"].to(emb.dtype).to(emb.device))
+        print(f"WARM_PADDED {WARM}: {n + 1} tensors into the wider student", flush=True)
+        p1_switches(distribution)
+        return
+    prefixes = tuple(f"model.layers.{i}." for i in REINIT)
+    fresh = {k: v.detach().clone() for k, v in distribution.model.state_dict().items() if k.startswith(prefixes)}
     missing, unexpected = distribution.model.load_state_dict(state, strict=False)
     tied = distribution.model.config.tie_word_embeddings
     if unexpected or set(missing) - ({"lm_head.weight"} if tied else set()):
         raise RuntimeError(f"{WARM} does not fit the student: {missing} {unexpected}")
     print(f"WARM_START {WARM}: {len(state)} tensors", flush=True)
+    if fresh:
+        distribution.model.load_state_dict(fresh, strict=False)
+        print(f"REINIT layers {REINIT}: {len(fresh)} tensors back to the fresh init", flush=True)
     if RADIUS == "teacher":
         set_radii(distribution)
+    p1_switches(distribution)
 
 
 def evaluate_only(seed, output):
