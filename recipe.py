@@ -44,6 +44,8 @@ ROW_ORDER = "all"
 # Training rows: "samples_train" (67.1M rows), or "samples_trainx16" (1.07B fresh rows from the same
 # sampler with its own seed, experiments/true_target/sample_shards.py split trainx16; stored order).
 TRAIN_SPLIT = "samples_trainx16"
+# first row read, so that runs of one grid do not all read the same rows
+ROW_OFFSET = 0
 # Updates = BUDGET_MULT x the budget's update count: the loop's budgets stop at B4 (67.1M rows), so
 # a run past one pass of samples_train multiplies (its harness FLOP count understates by this factor).
 BUDGET_MULT = 1
@@ -358,7 +360,8 @@ def train_cell(*, budget_flops, lr, seed, budget_index, params, output):
     else:
         # fresh teacher rows of another split (same sampler, own seed), read in stored order; campaign
         # inputs beyond the harness's own splits live in the pack's shared workdir
-        dataset = TokenRows(Path(os.environ["ICD_SHARED_WORKDIR"]) / "data/true_target" / TRAIN_SPLIT, updates * ROWS)
+        dataset = TokenRows(Path(os.environ["ICD_SHARED_WORKDIR"]) / "data/true_target" / TRAIN_SPLIT, updates * ROWS,
+                            np.arange(ROW_OFFSET, ROW_OFFSET + updates * ROWS, dtype=np.int64) if ROW_OFFSET else None)
         if dataset.metadata["target_sha256"] != target["sha256"]:
             raise ValueError(f"{TRAIN_SPLIT} comes from a different teacher")
     if DATA_BUDGET is not None:
