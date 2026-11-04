@@ -20,7 +20,7 @@ from samples_only import self_whitening
 
 class SamplesRwEmaLoss:
     def __init__(self, updates, micro=1, k=1000, lambda0=0.5, alpha=0.5, start=0.1, hold=0.5, end=0.8, rank=511,
-                 refresh=100, floor=1e-5, log_every=200, aux_only=None, mix=None):
+                 refresh=100, floor=1e-5, log_every=200, aux_only=None, mix=None, gamma=None, clusters=None, fixed_gain=False):
         self.updates, self.micro, self.lambda0, self.alpha = updates, micro, lambda0, alpha
         self.start, self.hold, self.end, self.rank, self.refresh, self.floor = start, hold, end, rank, refresh, floor
         self.log_every = log_every
@@ -28,6 +28,10 @@ class SamplesRwEmaLoss:
         self.aux_only = aux_only  # v14.3: name substrings, the auxiliary reaches only these parameters
         # M: the main term is exact KL and the auxiliary's target (1 - mix) exact RW (clip 100) + mix one-sample RW
         self.mix = mix
+        # v15 forms: gamma: f_j = q_j^(1-g) - e_y q_y^-g; clusters: d_j = 1 - 1{C_j = C_y} / q(C_y), K-means of the head rows, refreshed every 1,000 updates
+        self.gamma, self.clusters, self.cluster_of = gamma, clusters, None
+        # fixed_gain: s = min(1, median |g_NLL| / (lam median |g_aux|)) over the last 200 updates, one weight for every batch, instead of the per-batch norm cap
+        self.fixed_gain, self.norm_history = fixed_gain, ([], [])
         self.teacher = None
         self.accumulated = None
         self.basis = None
@@ -36,6 +40,19 @@ class SamplesRwEmaLoss:
         self.micro_index = 0
         self.positions = 0
         self.teacher_positions = 0
+
+    def _clusters(self, model, device):
+        head = model.lm_head.weight.detach().float().cpu().numpy()
+        head = head - head.mean(0, keepdims=True)
+        x = head / (np.linalg.norm(head, axis=1, keepdims=True) + 1e-9)
+        rng = np.random.default_rng(self.calls)
+        centers = x[rng.choice(len(x), self.clusters, replace=False)]
+        for _ in range(10):
+            label = (x @ centers.T).argmax(1)
+            for i in np.unique(label):
+                c = x[label == i].mean(0)
+                centers[i] = c / (np.linalg.norm(c) + 1e-9)
+        self.cluster_of = torch.as_tensor((x @ centers.T).argmax(1), dtype=torch.long, device=device)
 
     def weight(self, update):
         fraction = update / max(1, self.updates)
@@ -83,6 +100,16 @@ class SamplesRwEmaLoss:
                 y = labels.reshape(-1)
                 inv = (-F.log_softmax(flat.detach(), dim=-1)).clamp(max=80.0).exp()
                 g = 1.0 - F.one_hot(y, vocab).float() * inv
+                if self.gamma is not None:
+                    log_q = -inv.clamp_min(1e-30).log()
+                    g = ((1.0 - self.gamma) * log_q).exp() - F.one_hot(y, vocab).float() * (-self.gamma * log_q).clamp(max=80.0).exp()
+                if self.clusters:
+                    if self.cluster_of is None or (update % 1000 == 0 and self.micro_index == 0):
+                        self._clusters(model, flat.device)
+                    q = F.softmax(flat.detach(), dim=-1)
+                    mass = torch.zeros(q.shape[0], self.clusters, device=q.device).scatter_add_(1, self.cluster_of[None].expand(q.shape[0], vocab), q).clamp_min(1e-30)
+                    y_c = self.cluster_of[y][:, None]
+                    g = 1.0 - (self.cluster_of[None] == y_c).float() / mass.gather(1, y_c)
                 if self.mix is not None:
                     log_ratio = F.log_softmax(teacher_logits.detach().float().reshape(-1, vocab), -1) + (inv.clamp_min(1e-30)).log()
                     g = (1.0 - self.mix) * (1.0 - log_ratio.clamp(max=float(np.log(100.0))).exp()) + self.mix * g
@@ -107,7 +134,12 @@ class SamplesRwEmaLoss:
                 with torch.no_grad():
                     averaged = self.ema.averaged()
                     nll_norm, avg_norm = global_norm([g_nll[i] for i in scoped]), global_norm(averaged)
-                    s = torch.clamp(nll_norm / (lam * avg_norm).clamp_min(1e-30), max=1.0)
+                    if self.fixed_gain:
+                        self.norm_history[0].append(float(nll_norm)); self.norm_history[1].append(float(avg_norm))
+                        del self.norm_history[0][:-200], self.norm_history[1][:-200]
+                        s = torch.as_tensor(min(1.0, float(np.median(self.norm_history[0])) / max(lam * float(np.median(self.norm_history[1])), 1e-30)), device=flat.device)
+                    else:
+                        s = torch.clamp(nll_norm / (lam * avg_norm).clamp_min(1e-30), max=1.0)
                     total = list(g_nll)
                     for i, a in zip(scoped, averaged):
                         total[i] = total[i] + lam * s * a
