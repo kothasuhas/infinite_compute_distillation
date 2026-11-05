@@ -36,14 +36,14 @@ from train import train
 TRAIN_FLOPS, FORWARD_FLOPS = 6, 2
 # Rows per update. The baseline used 4096; smaller batches spend the same tokens
 # and teacher forwards on proportionally more updates.
-ROWS = 16384
+ROWS = 1024
 MICRO_ROWS = 1024
 # Row order: "all" draws the rows uniformly without replacement from all of samples_train,
 # "prefix" permutes the baseline's contiguous prefix; None keeps the stored order.
 ROW_ORDER = "all"
 # Training rows: "samples_train" (67.1M rows), or "samples_trainx16" (1.07B fresh rows from the same
 # sampler with its own seed, experiments/true_target/sample_shards.py split trainx16; stored order).
-TRAIN_SPLIT = "samples_trainx16"
+TRAIN_SPLIT = "samples_train"
 # first row read, so that runs of one grid do not all read the same rows
 ROW_OFFSET = 0
 # read past the split's end by wrapping around (a second pass with a moved student)
@@ -52,9 +52,9 @@ ROW_WRAP = False
 ROW_SEED_SHIFT = True
 # Updates = BUDGET_MULT x the budget's update count: the loop's budgets stop at B4 (67.1M rows), so
 # a run past one pass of samples_train multiplies (its harness FLOP count understates by this factor).
-BUDGET_MULT = 8
+BUDGET_MULT = 1
 # Task t015: auxiliary T=2 KL weight, held for 50% of updates, linearly to 0 by 80%.
-AUX_LAMBDA0 = 1.0
+AUX_LAMBDA0 = 0.0
 AUX_TEMPERATURE = 2.0
 # Understanding experiment (not a loop candidate): start the student from WARM (a model
 # directory under the shared workdir: the golden teacher, or a snapshot of its own training
@@ -120,7 +120,7 @@ MSE_LAMBDA0 = 4.0
 # "logits" is the recipe's logit distillation. The update count still charges the teacher
 # forward (6 + 2 FLOPs per parameter and position), so every objective sees the budget's
 # tokens: comparisons are at equal training tokens, and samples-only spends 0.75 x the FLOPs.
-OBJECTIVE = "samples"
+OBJECTIVE = "logits"
 # The samples objective's annealed auxiliary (SampleNllLoss keywords): lambda0, alpha
 # (self-whitening exponent, None = off), gamma (tail reweighting); {} is plain NLL.
 SAMPLE_AUX = {}
