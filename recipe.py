@@ -60,7 +60,7 @@ AUX_TEMPERATURE = 2.0
 # directory under the shared workdir: the golden teacher, or a snapshot of its own training
 # run) instead of the seed-42 initialization, with a fresh optimizer; None keeps the random
 # init. EVAL_ONLY evaluates WARM itself, without training (the KL a warm start begins from).
-WARM = "ckpts/warm/prune-rw-b4-s42"
+WARM = "ckpts/warm/d8-bb-s44"
 EVAL_ONLY = False
 # "teacher": rescale every matrix the MuonH/AdamH Hyperball keeps at a fixed norm (the
 # hidden linear weights and the output head) to the golden teacher's Frobenius norm, after
