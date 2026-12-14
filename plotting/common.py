@@ -33,6 +33,11 @@ METHODS = {
 }
 METHODS.update({f'adamw_{model}_seed123': 'AdamW sample training, batch 4096, seed 123'
                 for model in MODEL_SIZE_STUDENTS})
+PLOT_TITLES = {
+    'adamw_seed123': 'AdamW',
+    'muonh': 'MuonH',
+    'adamw_logits_seed42': 'AdamW with logits',
+}
 COMPLETED_METHODS = [method for method in METHODS
                      if method not in {'adamw_logits_from_teacher', 'adamw_logits_dclm_seed42', 'adamw_random_target'}
                      and not method.startswith(('adamw_wmse_', 'adamw_wce_', 'adamw_d'))]
@@ -76,29 +81,43 @@ class PowerScalingLaw:
         a, b, c = self.parameters
         return f"$L_\\infty={self.asymptote:.4f},\\ \\beta={b:.2f}$"
 
-def plot_lr_sweeps(ax, results, interpolated, training_label="Fresh target tokens"):
+def plot_lr_sweeps(ax, results, interpolated, training_label="Fresh target tokens", metric="tune_nll"):
+    """Draw the same LR estimates used for the held-out KL stars and scaling fit."""
+    if metric not in {"tune_nll", "conditional_kl"}:
+        raise ValueError(f"Unsupported LR plot metric: {metric}")
+    show_kl = metric == "conditional_kl"
     estimates_by_tokens = {r["predicted_tokens"]: r for r in interpolated}
     for color, tokens in zip(COLORS, HORIZONS):
         group = sorted([r for r in results if r["predicted_tokens"] == tokens], key=lambda r: r["lr"])
         if group:
-            ax.plot([r["lr"] for r in group], [r["final_validation_nll"] for r in group], "o:",
-                    color=color, alpha=.55, lw=1, label=f"{tokens / 1e6:.1f}M", zorder=3)
             estimate = estimates_by_tokens[tokens]
+            values = ([r["test"]["conditional_kl"]["mean"] for r in group] if show_kl
+                      else [r["final_validation_nll"] for r in group])
+            ax.plot([r["lr"] for r in group], values, "o:",
+                    color=color, alpha=.55, lw=1,
+                    label=f"{tokens / 1e6:.1f}M" +
+                          (" (leftmost 3)" if estimate.get("fit_selection") == "leftmost_three" else ""),
+                    zorder=3)
             if estimate["status"] == "interpolated":
                 grid = np.geomspace(min(estimate["source_lrs"]), max(estimate["source_lrs"]), 200)
-                ax.plot(grid, evaluate_lr_curve(estimate, grid), "--", color=color, lw=1.5, zorder=4)
-                ax.scatter(estimate["lr"], estimate["tune_nll"], marker="*", color=RED,
+                ax.plot(grid, evaluate_lr_curve(estimate, grid, metric=metric), "--", color=color, lw=1.5, zorder=4)
+                ax.scatter(estimate["lr"], estimate[metric], marker="*", color=RED,
                            edgecolors=RED, s=135, zorder=6)
-    ax.scatter([], [], marker="*", color=RED, s=100, label="Interpolated minimum")
+    ax.scatter([], [], marker="*", color=RED, s=100,
+               label="Tune-selected LR" if show_kl else "Interpolated minimum")
     ax.set_xscale("log")
     observed_lrs = sorted({r["lr"] for r in results})
     ax.set_xticks(observed_lrs, [f"{lr:g}" for lr in observed_lrs])
     ax.xaxis.set_minor_formatter(NullFormatter())
     ax.set_xlabel("Peak learning rate")
-    ax.set_ylabel("Target-sample validation loss (nats / token)")
+    ax.set_ylabel("Conditional KL to true target (nats / token)" if show_kl
+                  else "Target-sample validation loss (nats / token)")
+    if show_kl:
+        ax.set_ylim(bottom=0)
     ax.grid(True, ls=":", alpha=.3)
     ax.legend(title=training_label, fontsize=9)
-    ax.set_title("Local quadratic fits in log learning rate")
+    ax.set_title("Tuning learning rate per token budget" if show_kl
+                 else "Local quadratic fits in log learning rate")
 
 
 def load_results(method, results_dir=None, allow_partial=False):
@@ -130,6 +149,7 @@ def make_plots(method, results_dir=None, output_dir=None, allow_partial=False):
     bundle, rows, estimates = load_results(method, results_dir, allow_partial)
     teacher_start = method.endswith('from_teacher')
     dclm_inputs = method == 'adamw_logits_dclm_seed42'
+    lr_metric = 'conditional_kl' if method in PLOT_TITLES else 'tune_nll'
     training_label = 'DCLM training-token presentations' if dclm_inputs else 'Fresh target tokens'
     partial = len(estimates) != len(HORIZONS) or bool(set(map(tuple, bundle.get('required', []))) -
         {(r['predicted_tokens'], r['lr']) for r in bundle['runs'] if r.get('complete')})
@@ -139,7 +159,7 @@ def make_plots(method, results_dir=None, output_dir=None, allow_partial=False):
     output = Path(output_dir or REPO / 'plots') / method
     output.mkdir(parents=True, exist_ok=True)
     fig, axes = plt.subplots(1, 2, figsize=(12, 5.3))
-    plot_lr_sweeps(axes[0], rows, estimates, training_label)
+    plot_lr_sweeps(axes[0], rows, estimates, training_label, metric=lr_metric)
     ax = axes[1]
     ax.scatter([r['predicted_tokens'] for r in rows], [r['test']['conditional_kl']['mean'] for r in rows],
                color=PURPLE, alpha=.18, s=35, label='All measured LRs')
@@ -157,10 +177,13 @@ def make_plots(method, results_dir=None, output_dir=None, allow_partial=False):
     ax.set_xlabel('DCLM training-token presentations, $D$' if dclm_inputs
                   else 'Fresh target-sample training tokens, $D$')
     ax.set_ylabel('Conditional KL to true target (nats / token)')
-    ax.set_title('KL after teacher initialization' if teacher_start else 'Conditional KL vs. training tokens')
+    ax.set_title('KL vs. token budget' if method in PLOT_TITLES
+                 else 'KL after teacher initialization' if teacher_start
+                 else 'Conditional KL vs. training tokens')
     ax.grid(True, linestyle=':', alpha=.3)
     ax.legend(fontsize=8, loc='best')
-    fig.suptitle(rows[0].get('student_model', 'd8')+', context 16: '+METHODS[method]+(' — partial' if partial else ''))
+    title = PLOT_TITLES.get(method, rows[0].get('student_model', 'd8')+', context 16: '+METHODS[method])
+    fig.suptitle(title+(' — partial' if partial else ''))
     if teacher_start:
         fig.text(.5, .01, 'Unchanged-teacher KL = 0. Positive-LR drift; no asymptotic recovery fit.', ha='center', fontsize=9)
     if dclm_inputs:
@@ -171,7 +194,7 @@ def make_plots(method, results_dir=None, output_dir=None, allow_partial=False):
     plt.close(fig)
     if not method.startswith(('adamw_wmse_', 'adamw_wce_', 'adamw_d')):
         fig, ax = plt.subplots(figsize=(6, 4.7))
-        plot_lr_sweeps(ax, rows, estimates, training_label)
+        plot_lr_sweeps(ax, rows, estimates, training_label, metric=lr_metric)
         fig.tight_layout()
         fig.savefig(output / 'lr_sweep.png', dpi=300, bbox_inches='tight')
         plt.close(fig)

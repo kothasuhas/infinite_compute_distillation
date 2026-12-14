@@ -1,5 +1,7 @@
 # Infinite compute distillation
 
+The following repo accompanies the blog post [Distillation under infinite compute and data](https://kothasuhas.github.io/writing/distillation-under-infinite-compute.html). The rest of the README is an AI-generated introduction to setting up the codebase, don't hesitate to reach out to us if anything is sloppy/unclear!
+
 How does a small language model approach a fixed target distribution as training compute grows? This repository contains the context-16 d8 distillation experiments, measured LR sweeps, and plotting code extracted from `hard_dl`.
 
 The target is a frozen 34.6M-parameter d8 model trained on DCLM. After it is fixed, students learn from its samples or logits. Students have the same architecture as the teacher. The original teacher and evaluated student checkpoints are public on [Hugging Face](https://huggingface.co/kothasuhas/infinite_compute_distillation), together with the exact tokenizer. The original sweeps use teacher-sampled inputs; the DCLM-input logit ablation labels the original teacher-training data with teacher probabilities. Evaluation uses the same independent teacher samples for both.
